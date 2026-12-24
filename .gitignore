@@ -1,0 +1,20 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_presets.cfg
+export_credentials.cfg
+
+# Derleme çıktıları
+/build/
+*.apk
+*.aab
+
+# İmza anahtarları
+*.keystore
+*.jks
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
