@@ -3,6 +3,7 @@
   "name": "Hasan Usta",
   "age": 62,
   "daily_wage": 1300,
+  "appearance": { "shirt": "#5d6d7e", "hair": "#d5d8dc", "skin": "#c68e6a" },
   "first_impression": "Yavaş",
   "stats": {
     "speed": 35,

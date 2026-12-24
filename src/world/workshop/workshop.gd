@@ -1,7 +1,12 @@
 class_name Workshop
 extends Node2D
-## Atölye odası: izometrik zemini çizer, istasyonları ve biten ürün yığınını yerleştirir,
-## üretim sistemini dinleyerek istasyonları ve taşınan ürünleri günceller.
+## Atölye odası: zemini ve duvarları çizer; istasyonları, biten ürün yığınını ve işçileri
+## yerleştirir. Sistemleri dinleyerek görüntüyü günceller, dokunmaları sinyale çevirir.
+## Hesap yapmaz.
+
+signal worker_tapped(worker_id: StringName)
+signal station_tapped(station_id: StringName)
+signal floor_tapped(cell: Vector2i)
 
 const FLOOR_SOURCE_ID := 0
 const LIGHT_TILE := Vector2i(0, 0)
@@ -9,6 +14,9 @@ const DARK_TILE := Vector2i(1, 0)
 const STATION_SCENE := preload("res://src/entities/station/station.tscn")
 const PILE_SCENE := preload("res://src/entities/finished_pile/finished_pile.tscn")
 const ITEM_SCENE := preload("res://src/entities/product_item/product_item.tscn")
+const WORKER_SCENE := preload("res://src/entities/worker/worker.tscn")
+## Parmak bu kadar pikselden az kayarsa dokunma sayılır, fazlası kaydırmadır.
+const TAP_MAX_DISTANCE := 12.0
 
 ## Sahne tek başına açıldığında kullanılan oda boyutu. Oyunda setup() ile
 ## data/config/game.json içindeki "workshop_size" verilir.
@@ -16,11 +24,16 @@ const ITEM_SCENE := preload("res://src/entities/product_item/product_item.tscn")
 
 var grid: IsoGrid
 var stations: Dictionary[StringName, Station] = {}
+var workers: Dictionary[StringName, Worker] = {}
 var finished_pile: FinishedPile
 var _production: ProductionSystem
+var _worker_system: WorkerSystem
+var _idle_cells: Array[Vector2i] = []
+var _touch_start := {}
 
 @onready var _floor: TileMapLayer = $Floor
-## Derinlik sıralı (y-sort) katman: istasyonlar, yığın, ileride işçiler.
+@onready var _walls: WorkshopWalls = $Walls
+## Derinlik sıralı (y-sort) katman: istasyonlar, yığın, işçiler.
 @onready var _objects: Node2D = $Objects
 ## Taşınan ürünler; her şeyin üstünde çizilir.
 @onready var _moving_items: Node2D = $MovingItems
@@ -34,6 +47,7 @@ func _ready() -> void:
 func setup(data: GameData) -> void:
 	rebuild(data.config.workshop_size)
 	_clear_objects()
+	_idle_cells = data.layout.idle_cells.duplicate()
 	for station_id in data.layout.station_cells:
 		if data.stations.has(station_id):
 			_add_station(data.stations[station_id], data.layout.station_cells[station_id])
@@ -54,6 +68,19 @@ func bind_production(production: ProductionSystem) -> void:
 	finished_pile.set_count(production.finished.size())
 
 
+## İşçi karakterlerini oluşturur ve atamaları izler.
+func bind_workers(worker_system: WorkerSystem) -> void:
+	_worker_system = worker_system
+	for worker_state in worker_system.worker_list():
+		var worker: Worker = WORKER_SCENE.instantiate()
+		_objects.add_child(worker)
+		workers[worker_state.id()] = worker
+		worker.setup(worker_state.definition, _home_point(worker_state))
+	worker_system.assignment_changed.connect(_on_assignment_changed)
+	for station_id in stations:
+		_refresh_station(station_id)
+
+
 func rebuild(size: Vector2i) -> void:
 	grid_size = size
 	grid = IsoGrid.new(_floor.tile_set.tile_size, grid_size)
@@ -61,14 +88,54 @@ func rebuild(size: Vector2i) -> void:
 	for cell in grid.cells():
 		var tile := LIGHT_TILE if (cell.x + cell.y) % 2 == 0 else DARK_TILE
 		_floor.set_cell(cell, FLOOR_SOURCE_ID, tile)
+	_walls.setup(grid)
 
 
+## Zemin ve duvarları kapsayan dikdörtgen (kamera sınırı ve sığdırma için).
 func get_world_rect() -> Rect2:
-	return grid.world_rect()
+	return grid.world_rect().grow_side(SIDE_TOP, WorkshopWalls.WALL_HEIGHT)
 
 
 func get_center() -> Vector2:
 	return grid.world_rect().get_center()
+
+
+## Seçili işçiyi vurgular ve istasyonları atanabilir olarak işaretler.
+func set_selected_worker(worker_id: StringName) -> void:
+	for id in workers:
+		workers[id].selected = id == worker_id
+	for station in stations.values():
+		station.highlighted = worker_id != &""
+
+
+## Dünya noktasındaki nesneyi bulup ilgili sinyali yayar. Önce işçiler (önde dururlar).
+func handle_tap(world_point: Vector2) -> void:
+	for id in workers:
+		if workers[id].hit_test(world_point):
+			worker_tapped.emit(id)
+			return
+	var cell := grid.world_to_cell(world_point)
+	for station in stations.values():
+		if station.cell == cell:
+			station_tapped.emit(station.station_id)
+			return
+	if grid.has_cell(cell):
+		floor_tapped.emit(cell)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventScreenTouch:
+		return
+	var touch := event as InputEventScreenTouch
+	if touch.pressed:
+		_touch_start[touch.index] = touch.position
+		return
+	var start: Variant = _touch_start.get(touch.index)
+	_touch_start.erase(touch.index)
+	if start == null or not _touch_start.is_empty():
+		return
+	if (start as Vector2).distance_to(touch.position) <= TAP_MAX_DISTANCE:
+		handle_tap(get_canvas_transform().affine_inverse() * touch.position)
 
 
 func _add_station(definition: StationDef, cell: Vector2i) -> void:
@@ -83,15 +150,30 @@ func _clear_objects() -> void:
 	for child in _objects.get_children():
 		child.queue_free()
 	stations.clear()
+	workers.clear()
 	finished_pile = null
 
 
+## İşçinin durması gereken yer: atandıysa tezgahının önü, değilse sıradaki bekleme hücresi.
+func _home_point(worker_state: WorkerState) -> Vector2:
+	if worker_state.is_assigned() and stations.has(worker_state.station_id):
+		return stations[worker_state.station_id].worker_point()
+	var index := _worker_system.worker_list().find(worker_state)
+	if _idle_cells.is_empty():
+		return finished_pile.position
+	return grid.cell_to_world(_idle_cells[index % _idle_cells.size()])
+
+
 func _refresh_station(station_id: StringName) -> void:
-	if not stations.has(station_id):
+	if not stations.has(station_id) or _production == null:
 		return
 	var state := _production.stations[station_id]
 	stations[station_id].set_progress(state.progress_ratio(), state.is_busy())
 	stations[station_id].set_queue_count(state.queue.size())
+	if _worker_system != null:
+		var occupant := _worker_system.worker_at(station_id)
+		if occupant != null and workers.has(occupant.id()):
+			workers[occupant.id()].set_working(state.is_busy())
 
 
 func _spawn_item(from: Vector2, to: Vector2) -> ProductItem:
@@ -99,6 +181,18 @@ func _spawn_item(from: Vector2, to: Vector2) -> ProductItem:
 	_moving_items.add_child(item)
 	item.travel(from, to)
 	return item
+
+
+func _on_assignment_changed(
+	worker_id: StringName, station_id: StringName, previous: StringName
+) -> void:
+	var worker := workers[worker_id]
+	worker.set_working(false)
+	var state := _worker_system.workers[worker_id]
+	var look := stations[station_id].global_position if stations.has(station_id) else Vector2.INF
+	worker.walk_to(_home_point(state), look)
+	_refresh_station(station_id)
+	_refresh_station(previous)
 
 
 func _on_station_progressed(station_id: StringName, _ratio: float) -> void:

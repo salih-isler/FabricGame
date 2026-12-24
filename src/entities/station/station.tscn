@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/entities/station/station.gd" id="1_station"]
 
 [node name="Station" type="Node2D"]
+scale = Vector2(1.15, 1.15)
 script = ExtResource("1_station")
 
 [node name="NameLabel" type="Label" parent="."]
@@ -19,10 +20,10 @@ horizontal_alignment = 1
 
 [node name="QueueLabel" type="Label" parent="."]
 visible = false
-offset_left = 40.0
-offset_top = -40.0
-offset_right = 90.0
-offset_bottom = -14.0
+offset_left = 34.0
+offset_top = -62.0
+offset_right = 84.0
+offset_bottom = -36.0
 theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4

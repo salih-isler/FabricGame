@@ -1,6 +1,7 @@
 {
   "id": "cutting",
   "name": "Kesim",
+  "visual": "saw",
   "color": "#c0392b",
   "defects": ["Eğri kesim", "Ölçü hatası"]
 }

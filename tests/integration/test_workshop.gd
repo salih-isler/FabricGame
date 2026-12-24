@@ -25,7 +25,7 @@ func test_iso_grid_matches_tile_map_layer() -> void:
 
 func test_world_to_cell_matches_tile_map_layer() -> void:
 	var floor_layer: TileMapLayer = _workshop.get_node("Floor")
-	var rect := _workshop.get_world_rect()
+	var rect := _workshop.grid.world_rect()
 	# Kesirli adım ve başlangıç: iki hücrenin tam sınırına (yuvarlama eşitliği) denk gelmemek için.
 	# Sınır üzerindeki noktalarda iki uygulama farklı komşuyu seçebilir; bu oyun için önemsizdir.
 	var step := Vector2(37.3, 23.7)

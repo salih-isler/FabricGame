@@ -114,9 +114,11 @@ func test_signals_for_move_and_finish() -> void:
 
 func test_session_only_produces_during_workday() -> void:
 	var session := GameSession.new(1, _data)
+	session.workers.assign(&"fatma", &"cutting")
 	session.production.release(&"chair")
 	session.tick_minute()
 	assert_eq(session.production.stations[&"cutting"].progress, 0.0, "Sabah üretim yok")
 	session.time.start_workday()
 	session.tick_minute()
-	assert_eq(session.production.stations[&"cutting"].progress, 1.0)
+	var expected := session.workers.speed_multiplier(session.workers.workers[&"fatma"])
+	assert_almost_eq(session.production.stations[&"cutting"].progress, expected, 0.0001)

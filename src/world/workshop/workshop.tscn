@@ -1,13 +1,17 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/world/workshop/workshop.gd" id="1_script"]
 [ext_resource type="TileSet" path="res://src/world/workshop/floor_tile_set.tres" id="2_tiles"]
+[ext_resource type="Script" path="res://src/world/workshop/workshop_walls.gd" id="3_walls"]
 
 [node name="Workshop" type="Node2D"]
 script = ExtResource("1_script")
 
 [node name="Floor" type="TileMapLayer" parent="."]
 tile_set = ExtResource("2_tiles")
+
+[node name="Walls" type="Node2D" parent="."]
+script = ExtResource("3_walls")
 
 [node name="Objects" type="Node2D" parent="."]
 y_sort_enabled = true

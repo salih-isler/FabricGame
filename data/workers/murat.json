@@ -3,6 +3,7 @@
   "name": "Murat",
   "age": 30,
   "daily_wage": 1100,
+  "appearance": { "shirt": "#2e4053", "hair": "#1b1b1b", "skin": "#c99470" },
   "first_impression": "Çalışkan, konuşkan",
   "stats": {
     "speed": 70,

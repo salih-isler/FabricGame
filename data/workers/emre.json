@@ -3,6 +3,7 @@
   "name": "Emre",
   "age": 22,
   "daily_wage": 900,
+  "appearance": { "shirt": "#e67e22", "hair": "#2c1e14", "skin": "#e0ac85" },
   "first_impression": "Çok hızlı",
   "stats": {
     "speed": 90,

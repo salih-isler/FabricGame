@@ -16,6 +16,8 @@ signal station_progressed(station_id: StringName, ratio: float)
 
 var stations: Dictionary[StringName, StationState] = {}
 var finished: Array[ProductionJob] = []
+## Verilirse istasyon hızı atanan işçiden gelir; verilmezse her istasyon 1.0 hızda çalışır.
+var workers: WorkerSystem
 var _data: GameData
 var _station_order: Array[StringName] = []
 var _next_job_id := 1
@@ -58,7 +60,10 @@ func tick_minute() -> void:
 		var station := stations[station_id]
 		if not station.is_busy():
 			continue
-		station.progress += work_rate(station_id)
+		var rate := work_rate(station_id)
+		if rate <= 0.0:
+			continue
+		station.progress += rate
 		station.busy_minutes += 1
 		station_progressed.emit(station_id, station.progress_ratio())
 		if station.progress >= station.current.current_step().minutes:
@@ -69,9 +74,10 @@ func tick_minute() -> void:
 
 
 ## İstasyonun dakikada ne kadar iş çıkardığı. 1.0 = reçetedeki süreyle aynı hız.
-## Görev 1.5'te atanan işçiye göre değişecek.
-func work_rate(_station_id: StringName) -> float:
-	return 1.0
+func work_rate(station_id: StringName) -> float:
+	if workers == null:
+		return 1.0
+	return workers.station_rate(station_id)
 
 
 ## İstasyonda bekleyen ve çalışılan iş sayısı.

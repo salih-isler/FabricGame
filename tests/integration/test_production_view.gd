@@ -11,6 +11,8 @@ var _panel: ProductionPanel
 
 func before_each() -> void:
 	_session = GameSession.new(1, GameData.load_from(GameData.DEFAULT_ROOT))
+	# Görüntü testleri işçiden bağımsız: her istasyon reçete hızında çalışsın.
+	_session.production.workers = null
 	_workshop = WORKSHOP_SCENE.instantiate()
 	_panel = PANEL_SCENE.instantiate()
 	add_child_autofree(_workshop)

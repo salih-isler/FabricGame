@@ -1,0 +1,137 @@
+class_name Worker
+extends Node2D
+## Bir işçinin görüntüsü: kodla çizilen karakter, adı ve duruma göre animasyon.
+## Konumu ayaklarının bastığı noktadır. Hedefe yürüyerek gider.
+
+enum State { IDLE, WALKING, WORKING, BREAK }
+
+const BODY_HEIGHT := 46.0
+const WALK_SPEED := 150.0
+const SHADOW_COLOR := Color(0, 0, 0, 0.25)
+const PANTS_COLOR := Color(0.2, 0.22, 0.28)
+const SHOE_COLOR := Color(0.12, 0.1, 0.09)
+const SELECT_COLOR := Color(1.0, 0.85, 0.3, 0.95)
+## Dokunma algılama yarıçapı (dünya pikseli), gövde ortasından.
+const TAP_RADIUS := 26.0
+
+var worker_id: StringName
+var state: State = State.IDLE
+var selected := false:
+	set(value):
+		selected = value
+		queue_redraw()
+var working := false
+var facing := 1.0
+var _shirt := Color.GRAY
+var _hair := Color.BLACK
+var _skin := Color.TAN
+var _time := 0.0
+var _target := Vector2.ZERO
+var _moving := false
+
+@onready var _name_label: Label = $NameLabel
+
+
+func setup(definition: WorkerDef, start_position: Vector2) -> void:
+	worker_id = definition.id
+	name = String(definition.id).to_pascal_case()
+	_shirt = definition.shirt_color
+	_hair = definition.hair_color
+	_skin = definition.skin_color
+	_name_label.text = definition.display_name
+	position = start_position
+	_target = start_position
+	# Aynı anda başlamasınlar diye animasyon zamanı işçiye göre kaydırılır.
+	_time = float(hash(definition.id) % 1000) / 100.0
+
+
+## Hedef noktaya yürür. Vardığında working bayrağına göre çalışır ya da bekler.
+func walk_to(target: Vector2, look_at_point: Vector2 = Vector2.INF) -> void:
+	_target = target
+	_moving = position.distance_to(target) > 1.0
+	if look_at_point != Vector2.INF:
+		facing = 1.0 if look_at_point.x >= target.x else -1.0
+	elif _moving:
+		facing = 1.0 if target.x >= position.x else -1.0
+
+
+func set_working(value: bool) -> void:
+	working = value
+
+
+func is_moving() -> bool:
+	return _moving
+
+
+## Dünya noktası karaktere dokunuyor mu?
+func hit_test(world_point: Vector2) -> bool:
+	var center := global_position + Vector2(0, -BODY_HEIGHT / 2.0) * global_scale.y
+	return world_point.distance_to(center) <= TAP_RADIUS * global_scale.y
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _moving:
+		position = position.move_toward(_target, WALK_SPEED * delta)
+		if position.distance_to(_target) < 0.5:
+			position = _target
+			_moving = false
+	if _moving:
+		state = State.WALKING
+	elif working:
+		state = State.WORKING
+	else:
+		state = State.IDLE
+	queue_redraw()
+
+
+func _draw() -> void:
+	var bob := 0.0
+	var leg_swing := 0.0
+	var arm_angle := 0.2
+	match state:
+		State.WALKING:
+			bob = absf(sin(_time * 12.0)) * 2.0
+			leg_swing = sin(_time * 12.0) * 4.0
+			arm_angle = sin(_time * 12.0) * 0.6
+		State.WORKING:
+			arm_angle = -0.9 + sin(_time * 9.0) * 0.5
+		State.IDLE:
+			bob = sin(_time * 2.0) * 0.6
+	if selected:
+		var ring := IsoDraw.ellipse_points(Vector2.ZERO, 20.0)
+		ring.append(ring[0])
+		draw_polyline(ring, SELECT_COLOR, 3.0)
+	draw_colored_polygon(IsoDraw.ellipse_points(Vector2.ZERO, 13.0), SHADOW_COLOR)
+	var lift := Vector2(0, -bob)
+	# Bacaklar.
+	_draw_leg(Vector2(-4, 0) + lift, leg_swing)
+	_draw_leg(Vector2(4, 0) + lift, -leg_swing)
+	# Gövde.
+	var torso := Rect2(Vector2(-9, -34) + lift, Vector2(18, 20))
+	draw_rect(torso, _shirt)
+	draw_rect(Rect2(torso.position + Vector2(0, 16), Vector2(18, 4)), _shirt.darkened(0.25))
+	# Kollar: biri öne (bakış yönüne) uzanır.
+	var shoulder_front := Vector2(7 * facing, -31) + lift
+	var shoulder_back := Vector2(-7 * facing, -31) + lift
+	_draw_arm(shoulder_back, -arm_angle * 0.6, _shirt.darkened(0.2))
+	_draw_arm(shoulder_front, arm_angle, _shirt.darkened(0.05))
+	# Baş.
+	var head := Vector2(0, -41) + lift
+	draw_circle(head, 7.5, _skin)
+	draw_circle(head + Vector2(0, -3), 7.0, _hair, true, -1.0, true)
+	draw_rect(Rect2(head + Vector2(-7.5, -3), Vector2(15, 3)), _skin)
+	draw_circle(head + Vector2(3.0 * facing, 0.5), 1.1, Color(0.1, 0.08, 0.06))
+
+
+func _draw_leg(hip: Vector2, swing: float) -> void:
+	var foot := hip + Vector2(swing, 0)
+	draw_line(hip + Vector2(0, -14), foot + Vector2(0, -2), PANTS_COLOR, 5.0)
+	draw_line(foot + Vector2(-2, -1), foot + Vector2(2 + 2 * facing, -1), SHOE_COLOR, 3.0)
+
+
+func _draw_arm(shoulder: Vector2, angle: float, color: Color) -> void:
+	var direction := Vector2(sin(angle) * facing, cos(angle))
+	var hand := shoulder + direction * 13.0
+	draw_line(shoulder, hand, color, 4.0)
+	draw_circle(hand, 2.2, _skin)

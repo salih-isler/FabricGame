@@ -87,6 +87,20 @@ func read_color(data: Dictionary, key: String) -> Color:
 	return Color.html(text)
 
 
+## Alan yoksa varsayılanı döndürür; varsa metin olmalıdır.
+func read_optional_string(data: Dictionary, key: String, default_value: String) -> String:
+	if not data.has(key):
+		return default_value
+	return read_string(data, key)
+
+
+## Alan yoksa varsayılanı döndürür; varsa geçerli bir renk olmalıdır.
+func read_optional_color(data: Dictionary, key: String, default_value: Color) -> Color:
+	if not data.has(key):
+		return default_value
+	return read_color(data, key)
+
+
 ## "08:30" biçimindeki saati günün dakikasına çevirir.
 func read_clock(data: Dictionary, key: String) -> int:
 	var text := read_string(data, key)

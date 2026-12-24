@@ -1,6 +1,7 @@
 {
   "id": "assembly",
   "name": "Montaj",
+  "visual": "assembly",
   "color": "#2e86c1",
   "defects": ["Sallanan ayak"]
 }

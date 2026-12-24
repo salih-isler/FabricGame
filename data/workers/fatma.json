@@ -3,6 +3,7 @@
   "name": "Fatma",
   "age": 41,
   "daily_wage": 1100,
+  "appearance": { "shirt": "#16a085", "hair": "#5b3a24", "skin": "#d9a07c" },
   "first_impression": "Dengeli",
   "stats": {
     "speed": 60,

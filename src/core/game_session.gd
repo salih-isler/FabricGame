@@ -8,6 +8,7 @@ var rng := RandomNumberGenerator.new()
 var data: GameData
 var time: TimeSystem
 var production: ProductionSystem
+var workers: WorkerSystem
 
 
 ## p_data verilmezse data/ klasöründeki varsayılan veriler kullanılır.
@@ -17,6 +18,10 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	data = p_data if p_data != null else GameData.load_default()
 	time = TimeSystem.new(data.config.work_start, data.config.work_end)
 	production = ProductionSystem.new(data)
+	var station_ids: Array[StringName] = []
+	station_ids.assign(production.stations.keys())
+	workers = WorkerSystem.new(data, station_ids)
+	production.workers = workers
 
 
 ## Bir oyun dakikası. Yeni sistemler eklendikçe burada sırayla çağrılır.

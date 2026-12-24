@@ -1,6 +1,7 @@
 {
   "id": "sanding",
   "name": "Zımpara",
+  "visual": "sander",
   "color": "#d4ac0d",
   "defects": ["Pürüzlü yüzey"]
 }

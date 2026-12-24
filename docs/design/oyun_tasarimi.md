@@ -243,7 +243,7 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 - [x] **1.2** Veri dosyaları: işçi, istasyon, ürün. Biter: dosyadaki değer değişince oyun da değişiyor.
 - [x] **1.3** Dört istasyon: kesim, zımpara, montaj, boya. Biter: kutu şeklindeki istasyonlar zeminde duruyor.
 - [ ] **1.4** İş akışı ve kuyruklar. Biter: bir sandalye dört istasyondan geçiyor. Gerçek bir Android telefonda da denendi.
-- [ ] **1.5** 4 işçiyi istasyonlara atama. Biter: işçi yer değiştirince üretim süresi değişiyor.
+- [x] **1.5** 4 işçiyi istasyonlara atama. Biter: işçi yer değiştirince üretim süresi değişiyor.
 - [ ] **1.6** Hız ve dikkat hesabı. Biter: dikkatsiz işçi daha çok hatalı ürün çıkarıyor.
 - [ ] **1.7** Sipariş, teslimat, para, maaş. Biter: gün sonunda gelir ve gider görünüyor.
 - [ ] **1.8** Borç taksiti ve kaybetme. Biter: 7. gün ödenemezse oyun bitiyor.
