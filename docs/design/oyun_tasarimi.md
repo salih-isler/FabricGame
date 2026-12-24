@@ -269,9 +269,9 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 
 ## Aşama 4: Yöneticiler ve ihracat
 
-- [ ] **4.1** Yönetici sınıfları ve etkileri. Biter: ustabaşı hatayı azaltıyor.
-- [ ] **4.2** Başvuru, CV, referans, teklif. Biter: bir aday işe alınabiliyor.
-- [ ] **4.3** Maaş ve yan hak sözleri. Biter: tutulmayan söz morali düşürüyor.
+- [x] **4.1** Yönetici sınıfları ve etkileri. Biter: ustabaşı hatayı azaltıyor.
+- [x] **4.2** Başvuru, CV, referans, teklif. Biter: bir aday işe alınabiliyor.
+- [x] **4.3** Maaş ve yan hak sözleri. Biter: tutulmayan söz morali düşürüyor.
 - [ ] **4.4** Dünya haritası ve pazarlar. Biter: bir ülkeye satış yapılıyor.
 - [ ] **4.5** Kur, gümrük, nakliye süresi. Biter: kârı etkiliyor.
 

@@ -3,6 +3,7 @@ extends MarginContainer
 ## Üst çubuk: gün, saat, kasa, mağaza, hız düğmeleri ve "Günü başlat". Hesap yapmaz.
 
 signal shop_requested
+signal people_requested
 
 var _session: GameSession
 var _speed_buttons: Dictionary[int, Button] = {}
@@ -22,6 +23,7 @@ func _ready() -> void:
 		_speed_buttons[speed].pressed.connect(_on_speed_button_pressed.bind(speed))
 	_start_day_button.pressed.connect(_on_start_day_button_pressed)
 	%ShopButton.pressed.connect(shop_requested.emit)
+	%PeopleButton.pressed.connect(people_requested.emit)
 	for button: Button in [
 		%ShopButton, _start_day_button, %PauseButton, %Speed1Button, %Speed2Button, %Speed4Button
 	]:

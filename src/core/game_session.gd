@@ -11,10 +11,16 @@ signal machine_bought(placement: MachinePlacement)
 signal stage_advanced(stage: int)
 ## Depo ya da teslimat kapasitesi değişti.
 signal capacities_changed
+## Adaylar sabırları tükenip rakibe gitti.
+signal candidates_lost(names: Array[String])
 ## Oyun bitti; ending_id data/endings içindeki sonu gösterir. report gün sonu bitişlerinde var.
 signal game_over(ending_id: StringName, report: DayReport)
 
 const ENDING_BANKRUPT := &"bankrupt"
+## İşten çıkarmada diğerlerinin moral kaybı.
+const FIRING_MORALE_PENALTY := 4
+## Sözü verilen yan hak kaldırılınca moral kaybı.
+const BROKEN_PROMISE_MORALE := 15
 
 var seed_value: int
 var rng := RandomNumberGenerator.new()
@@ -27,6 +33,8 @@ var effects: EffectSystem
 var knowledge: KnowledgeSystem
 var story: StorySystem
 var facility: FacilitySystem
+var managers: ManagerSystem
+var hiring: HiringSystem
 ## Gün sonunda teslim edilebilecek en fazla ürün.
 var delivery_capacity: int = -1
 ## Satın alınmış eklentiler.
@@ -54,6 +62,8 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	knowledge = KnowledgeSystem.new(data, workers, rng.randi())
 	economy = EconomySystem.new(data)
 	story = StorySystem.new(data)
+	managers = ManagerSystem.new(effects)
+	hiring = HiringSystem.new(data, rng.randi())
 	facility.machine_placed.connect(_on_machine_placed)
 	refresh_capacities()
 	time.day_ended.connect(_on_day_ended)
@@ -174,6 +184,73 @@ func refresh_capacities() -> void:
 	capacities_changed.emit()
 
 
+## Günün toplam maaş ve yan hak gideri.
+func payroll() -> int:
+	return workers.payroll(data.perks) + managers.payroll(data.perks)
+
+
+## Adayın referansını arar: küçük bir bedel karşılığında özgeçmişin arkasındaki gerçek açılır.
+func call_reference(candidate_id: StringName) -> bool:
+	if is_over or candidate_id in hiring.referenced or not data.candidates.has(candidate_id):
+		return false
+	economy.adjust_money(-HiringSystem.REFERENCE_COST)
+	hiring.mark_referenced(candidate_id)
+	return true
+
+
+## Teklif verir; kabul edilirse işe alır (işçi ya da yönetici).
+func make_offer(
+	candidate_id: StringName, wage: int, perks: Array[StringName]
+) -> HiringSystem.Result:
+	if is_over:
+		return HiringSystem.Result.UNAVAILABLE
+	var result := hiring.evaluate_offer(candidate_id, wage, perks)
+	if result != HiringSystem.Result.ACCEPTED:
+		return result
+	var candidate := data.candidates[candidate_id]
+	hiring.close(candidate_id)
+	var perk_morale := 0
+	for perk in perks:
+		if data.perks.has(perk):
+			perk_morale += data.perks[perk].morale
+	if candidate.is_manager():
+		managers.hire(candidate, data.manager_classes[candidate.role], wage, time.day, perks)
+		_refresh_observation()
+	else:
+		var worker := workers.add_worker(candidate.worker, wage, perks)
+		worker.change_morale(perk_morale)
+		knowledge.add_worker(worker)
+	return result
+
+
+## İşten çıkarır. Diğerlerinin morali biraz düşer.
+func fire_worker(worker_id: StringName) -> void:
+	if not workers.workers.has(worker_id):
+		return
+	workers.remove_worker(worker_id)
+	workers.change_morale_all(-FIRING_MORALE_PENALTY)
+
+
+func fire_manager(manager_id: StringName) -> void:
+	managers.remove(manager_id, "İşten çıkarıldı")
+	_refresh_observation()
+
+
+## Söz verilen yan hakkı kaldırır: işçinin morali çok düşer, yönetici istifa eder.
+func revoke_perk(person_id: StringName, perk: StringName) -> void:
+	if workers.workers.has(person_id):
+		var worker := workers.workers[person_id]
+		if perk in worker.perks:
+			worker.perks.erase(perk)
+			worker.change_morale(-BROKEN_PROMISE_MORALE)
+			workers.condition_changed.emit(person_id)
+		return
+	var manager := managers.get_manager(person_id)
+	if manager != null and perk in manager.perks:
+		managers.remove(person_id, "Söz verilen yan hak kaldırıldı, istifa etti")
+		_refresh_observation()
+
+
 ## Mevcut hikaye kartında seçeneğin seçilebilir olup olmadığı.
 func is_choice_available(choice: EventDef.Choice) -> bool:
 	return story.is_choice_available(choice, production.rejected.size(), economy.money)
@@ -226,9 +303,18 @@ func finish(p_ending_id: StringName, report: DayReport) -> void:
 
 
 func _apply_upgrade(upgrade: UpgradeDef) -> void:
-	knowledge.observation_multiplier *= upgrade.observation_multiplier
+	_refresh_observation()
 	for stat in upgrade.reveal:
 		knowledge.reveal_all(stat, upgrade.reveal[stat])
+
+
+## İzlemenin bilgi çarpanı: eklentiler ve ustabaşıların raporu.
+func _refresh_observation() -> void:
+	var factor := managers.observation_multiplier() if managers != null else 1.0
+	for upgrade_id in owned_upgrades:
+		if data.upgrades.has(upgrade_id):
+			factor *= data.upgrades[upgrade_id].observation_multiplier
+	knowledge.observation_multiplier = factor
 
 
 func _open_morning() -> void:
@@ -242,7 +328,16 @@ func _on_machine_placed(placement: MachinePlacement) -> void:
 
 
 func _on_day_ended(day: int) -> void:
-	last_report = economy.close_day(day, production, workers, delivery_capacity)
+	var theft := managers.end_day()
+	if theft > 0:
+		economy.adjust_money(-theft)
+	last_report = economy.close_day(day, production, payroll(), delivery_capacity)
+	var lost := hiring.expire(day)
+	if not lost.is_empty():
+		var names: Array[String] = []
+		for candidate in lost:
+			names.append(candidate.worker.display_name)
+		candidates_lost.emit(names)
 	workers.end_day()
 	effects.end_day()
 	day_closed.emit(last_report)
@@ -254,5 +349,6 @@ func _on_day_ended(day: int) -> void:
 
 func _on_phase_changed(phase: TimeSystem.Phase) -> void:
 	if phase == TimeSystem.Phase.MORNING:
+		time.work_end = data.config.work_end + managers.work_minutes_bonus()
 		workers.start_day()
 		_open_morning()

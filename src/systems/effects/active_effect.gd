@@ -24,7 +24,7 @@ static func from_dict(data: Dictionary, reader: DataReader) -> ActiveEffect:
 	effect.title = reader.read_string(data, "title")
 	var raw_target := reader.read_optional_string(data, "target", "all")
 	effect.target = &"" if raw_target == "all" else StringName(raw_target)
-	effect.days_left = reader.read_int(data, "days", 1, 30)
+	effect.days_left = reader.read_int(data, "days", -1, 30)
 	if data.has("speed"):
 		effect.speed_multiplier = reader.read_float(data, "speed", 0.0, 5.0)
 	if data.has("defect"):

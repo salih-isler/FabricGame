@@ -42,6 +42,10 @@ var fatigue := 0.0
 var morale := 50.0
 var facing := 1.0
 var bubble: Bubble = Bubble.NONE
+## Yönetici: kravatlı çizilir, tezgahlar arasında dolaşır.
+var is_manager := false
+var patrol_points: Array[Vector2] = []
+var _patrol_wait := 0.0
 var _shirt := Color.GRAY
 var _hair := Color.BLACK
 var _skin := Color.TAN
@@ -97,6 +101,19 @@ func show_bubble(kind: Bubble) -> void:
 	_bubble_left = BUBBLE_SECONDS
 
 
+## Yeni gelen yavaşça belirir.
+func fade_in() -> void:
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.5)
+
+
+## Ayrılan yavaşça kaybolur ve silinir.
+func fade_out() -> void:
+	var tween := create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(queue_free)
+
+
 func is_moving() -> bool:
 	return _moving
 
@@ -123,6 +140,11 @@ func _process(delta: float) -> void:
 			position = _target
 			_moving = false
 			_speed = 0.0
+	if is_manager and not _moving and not patrol_points.is_empty():
+		_patrol_wait -= delta
+		if _patrol_wait <= 0.0:
+			_patrol_wait = randf_range(3.0, 7.0)
+			walk_to(patrol_points[randi() % patrol_points.size()])
 	if _moving:
 		state = State.WALKING
 	elif on_break:
@@ -169,6 +191,20 @@ func _draw() -> void:
 	var torso := Rect2(Vector2(-9, -34) + lift, Vector2(18, 20))
 	draw_rect(torso, _shirt)
 	draw_rect(Rect2(torso.position + Vector2(0, 16), Vector2(18, 4)), _shirt.darkened(0.25))
+	if is_manager:
+		var collar := torso.position + Vector2(9, 1)
+		draw_colored_polygon(
+			PackedVector2Array(
+				[
+					collar + Vector2(-2, 0),
+					collar + Vector2(2, 0),
+					collar + Vector2(1.5, 12),
+					collar + Vector2(0, 14),
+					collar + Vector2(-1.5, 12)
+				]
+			),
+			Color(0.7, 0.12, 0.12)
+		)
 	# Kollar: biri öne (bakış yönüne) uzanır.
 	var shoulder_front := Vector2(7 * facing, -31) + lift
 	var shoulder_back := Vector2(-7 * facing, -31) + lift

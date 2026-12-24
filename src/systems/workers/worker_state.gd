@@ -14,11 +14,18 @@ var fatigue: float = 0.0
 var morale: float
 ## Moladaysa kalan dakika.
 var break_left: int = 0
+## Günlük maaş (işe alırken anlaşılan; ilk ekip için veri dosyasındaki).
+var wage: int
+## Söz verilen yan haklar.
+var perks: Array[StringName] = []
+## Babadan kalan ilk ekipten mi (sonlar için önemli).
+var original := true
 
 
 func _init(p_definition: WorkerDef) -> void:
 	definition = p_definition
 	morale = definition.stat(&"morale")
+	wage = definition.daily_wage
 
 
 func id() -> StringName:

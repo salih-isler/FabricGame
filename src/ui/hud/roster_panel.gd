@@ -53,6 +53,21 @@ func _ready() -> void:
 
 func bind(session: GameSession) -> void:
 	_session = session
+	session.workers.worker_added.connect(_rebuild_cards.unbind(1))
+	session.workers.worker_removed.connect(_on_worker_removed)
+	session.workers.assignment_changed.connect(_refresh.unbind(3))
+	session.knowledge.estimate_changed.connect(_on_estimate_changed)
+	_rebuild_cards()
+
+
+func _on_worker_removed(worker_id: StringName) -> void:
+	if _selected == worker_id:
+		_selected = &""
+	_rebuild_cards()
+
+
+func _rebuild_cards() -> void:
+	var session := _session
 	for child in _cards_box.get_children():
 		_cards_box.remove_child(child)
 		child.queue_free()
@@ -67,8 +82,6 @@ func bind(session: GameSession) -> void:
 		card.pressed.connect(_on_card_pressed.bind(worker.id()))
 		_cards_box.add_child(card)
 		_cards[worker.id()] = card
-	session.workers.assignment_changed.connect(_refresh.unbind(3))
-	session.knowledge.estimate_changed.connect(_on_estimate_changed)
 	_refresh()
 
 

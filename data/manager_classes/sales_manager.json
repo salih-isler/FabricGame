@@ -1,0 +1,6 @@
+{
+  "id": "sales_manager",
+  "name": "Satış müdürü",
+  "description": "Her gün daha çok sipariş teklifi gelir.",
+  "effects": { "extra_offers": 2 }
+}

@@ -34,6 +34,21 @@ func _init(data: GameData, workers: WorkerSystem, seed_value: int) -> void:
 				_reveal(worker, stat, _config.knowledge_initial_width)
 
 
+## İşe alınan işçi için tahminler: baştan bilinenler açık, gerisi "?".
+func add_worker(worker: WorkerState) -> void:
+	if estimates.has(worker.id()):
+		return
+	var per_stat := {}
+	for stat in WorkerDef.STAT_KEYS:
+		var estimate := StatEstimate.new()
+		estimate.next_shrink_at = _config.knowledge_observe_minutes
+		per_stat[stat] = estimate
+	estimates[worker.id()] = per_stat
+	for stat in WorkerDef.STAT_KEYS:
+		if _config.knowledge_reveal_minutes.get(stat, -1) == 0:
+			_reveal(worker, stat, _config.knowledge_initial_width)
+
+
 func estimate(worker_id: StringName, stat: StringName) -> StatEstimate:
 	return estimates[worker_id][stat]
 

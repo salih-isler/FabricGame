@@ -56,10 +56,20 @@ func morale_change(worker_id: StringName) -> float:
 	return total
 
 
-## Gün sonu: süreleri bir azaltır, dolanları kaldırır.
+func remove(effect_id: StringName) -> void:
+	for effect in effects.duplicate():
+		if effect.id == effect_id:
+			effects.erase(effect)
+			effects_changed.emit()
+
+
+## Gün sonu: süreleri bir azaltır, dolanları kaldırır. Süresi negatif olanlar kalıcıdır
+## (yönetici etkileri gibi) ve ancak remove() ile kalkar.
 func end_day() -> void:
 	var changed := false
 	for effect in effects.duplicate():
+		if effect.days_left < 0:
+			continue
 		effect.days_left -= 1
 		if effect.days_left <= 0:
 			effects.erase(effect)

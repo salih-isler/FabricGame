@@ -1,0 +1,24 @@
+{
+  "id": "ayse",
+  "name": "Ayşe",
+  "age": 27,
+  "role": "worker",
+  "available_day": 2,
+  "stage": 1,
+  "patience_days": 3,
+  "expected_wage": 1000,
+  "daily_wage": 1000,
+  "perks": [],
+  "first_impression": "Titiz",
+  "appearance": { "shirt": "#7d3c98", "hair": "#3b2416", "skin": "#e3b08f" },
+  "stats": { "speed": 55, "attention": 85, "stamina": 60, "morale": 70, "teamwork": 75 },
+  "traits": [],
+  "cv": {
+    "education": "Meslek lisesi, mobilya bölümü",
+    "history": ["Kayseri OSB, bir mobilya fabrikası, 4 yıl"],
+    "claim": "Hatalı ürün oranımı yüzde birin altında tuttum."
+  },
+  "reference_truth": "Eski ustabaşı: Gerçekten titizdir, ama yavaştır; acele işte bunalır.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

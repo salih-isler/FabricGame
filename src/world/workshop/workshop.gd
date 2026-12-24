@@ -27,6 +27,7 @@ const TAP_MAX_DISTANCE := 12.0
 var grid: IsoGrid
 var stations: Dictionary[StringName, Station] = {}
 var workers: Dictionary[StringName, Worker] = {}
+var managers: Dictionary[StringName, Worker] = {}
 var finished_pile: FinishedPile
 var reject_bin: FinishedPile
 var _production: ProductionSystem
@@ -116,6 +117,8 @@ func bind_workers(worker_system: WorkerSystem) -> void:
 		workers[worker_state.id()] = worker
 		worker.setup(worker_state.definition, _home_point(worker_state))
 	worker_system.assignment_changed.connect(_on_assignment_changed)
+	worker_system.worker_added.connect(_on_worker_added)
+	worker_system.worker_removed.connect(_on_worker_removed)
 	worker_system.break_started.connect(_on_worker_condition_changed)
 	worker_system.break_ended.connect(_on_worker_condition_changed)
 	worker_system.condition_changed.connect(_on_worker_condition_changed)
@@ -123,6 +126,45 @@ func bind_workers(worker_system: WorkerSystem) -> void:
 		_on_worker_condition_changed(worker_id)
 	for station_id in stations:
 		_refresh_station(station_id)
+
+
+## Yöneticileri atölyede dolaşan karakterler olarak gösterir.
+func bind_managers(manager_system: ManagerSystem) -> void:
+	for manager in manager_system.managers:
+		_spawn_manager(manager)
+	manager_system.manager_hired.connect(
+		func(manager_id: StringName) -> void: _spawn_manager(manager_system.get_manager(manager_id))
+	)
+	manager_system.manager_left.connect(
+		func(manager_id: StringName, _reason: String) -> void: _despawn(managers, manager_id)
+	)
+
+
+func _spawn_manager(manager: ManagerState) -> void:
+	if manager == null or managers.has(manager.id()):
+		return
+	var view: Worker = WORKER_SCENE.instantiate()
+	_objects.add_child(view)
+	view.setup(manager.candidate.worker, finished_pile.position + Vector2(-60, 30))
+	view.is_manager = true
+	view.patrol_points = _patrol_points()
+	view.fade_in()
+	managers[manager.id()] = view
+
+
+func _patrol_points() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for station in stations.values():
+		points.append(station.worker_point() + Vector2(50, 10))
+	return points
+
+
+func _despawn(views: Dictionary, view_id: StringName) -> void:
+	if not views.has(view_id):
+		return
+	var view: Worker = views[view_id]
+	views.erase(view_id)
+	view.fade_out()
 
 
 ## Saat durduğunda (duraklatma, mesai dışı) işçiler çalışma animasyonunu bırakır.
@@ -281,7 +323,23 @@ func _on_blocked_changed(station_id: StringName, is_blocked: bool) -> void:
 		stations[station_id].blocked = is_blocked
 
 
+func _on_worker_added(worker_id: StringName) -> void:
+	var state := _worker_system.workers[worker_id]
+	var view: Worker = WORKER_SCENE.instantiate()
+	_objects.add_child(view)
+	workers[worker_id] = view
+	view.setup(state.definition, _home_point(state))
+	view.fade_in()
+	_on_worker_condition_changed(worker_id)
+
+
+func _on_worker_removed(worker_id: StringName) -> void:
+	_despawn(workers, worker_id)
+
+
 func _on_worker_condition_changed(worker_id: StringName) -> void:
+	if not _worker_system.workers.has(worker_id) or not workers.has(worker_id):
+		return
 	var state := _worker_system.workers[worker_id]
 	workers[worker_id].set_condition(state.fatigue, state.morale, state.is_on_break())
 

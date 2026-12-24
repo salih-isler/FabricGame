@@ -1,0 +1,24 @@
+{
+  "id": "foreman_nuri",
+  "name": "Nuri (ustabaşı)",
+  "age": 50,
+  "role": "foreman",
+  "available_day": 8,
+  "stage": 2,
+  "patience_days": 4,
+  "expected_wage": 2000,
+  "daily_wage": 2000,
+  "perks": ["lunch"],
+  "first_impression": "Babacan",
+  "appearance": { "shirt": "#784212", "hair": "#7b7d7d", "skin": "#c99470" },
+  "stats": { "speed": 55, "attention": 80, "stamina": 60, "morale": 70, "teamwork": 85 },
+  "traits": [],
+  "cv": {
+    "education": "Meslek lisesi",
+    "history": ["Bir atölyede ustabaşı, 12 yıl"],
+    "claim": "Çıraklarımın hepsi usta oldu."
+  },
+  "reference_truth": "Eski atölye: Çırak yetiştirmede iyidir; bazı işçileri kayırır.",
+  "manager_strength": 1,
+  "hidden_traits": ["favoritism"]
+}

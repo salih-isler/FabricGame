@@ -1,0 +1,24 @@
+{
+  "id": "baris",
+  "name": "Barış",
+  "age": 29,
+  "role": "worker",
+  "available_day": 12,
+  "stage": 2,
+  "patience_days": 2,
+  "expected_wage": 1300,
+  "daily_wage": 1300,
+  "perks": ["bonus"],
+  "first_impression": "Çok iddialı",
+  "appearance": { "shirt": "#17202a", "hair": "#2c1e14", "skin": "#d9a07c" },
+  "stats": { "speed": 85, "attention": 40, "stamina": 65, "morale": 50, "teamwork": 40 },
+  "traits": [],
+  "cv": {
+    "education": "Meslek yüksekokulu",
+    "history": ["Üç ayrı atölye, son iki yılda"],
+    "claim": "Üretimi iki katına çıkardım."
+  },
+  "reference_truth": "Referans: O sırada fabrikaya yeni bir CNC alınmıştı; artış makineden geldi. Barış sık iş değiştirir.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

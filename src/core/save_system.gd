@@ -50,6 +50,7 @@ static func to_dict(session: GameSession) -> Dictionary:
 			"session": str(session.rng.state),
 			"production": str(production.rng.state),
 			"knowledge": str(session.knowledge.rng.state),
+			"hiring": str(session.hiring.rng.state),
 		},
 		"time":
 		{
@@ -72,6 +73,7 @@ static func to_dict(session: GameSession) -> Dictionary:
 		},
 		"facility": _facility_to_dict(session.facility),
 		"production": _production_to_dict(production),
+		"people": _people_to_dict(session),
 		"workers": _workers_to_dict(session.workers),
 		"knowledge": _knowledge_to_dict(session.knowledge),
 		"effects": session.effects.effects.map(_effect_to_dict),
@@ -98,6 +100,7 @@ static func from_dict(save: Dictionary, data: GameData = null) -> GameSession:
 	session.rng.state = int(rng.get("session", "0"))
 	session.production.rng.state = int(rng.get("production", "0"))
 	session.knowledge.rng.state = int(rng.get("knowledge", "0"))
+	session.hiring.rng.state = int(rng.get("hiring", str(session.hiring.rng.state)))
 
 	var time_data: Dictionary = save.get("time", {})
 	session.time.day = int(time_data.get("day", 1))
@@ -108,6 +111,7 @@ static func from_dict(save: Dictionary, data: GameData = null) -> GameSession:
 	_load_economy(session, save.get("economy", {}))
 	_load_facility(session, save.get("facility", {}))
 	_load_production(session, save.get("production", {}))
+	_load_people(session, save.get("people", {}))
 	_load_workers(session, save.get("workers", {}))
 	_load_knowledge(session, save.get("knowledge", {}))
 
@@ -213,6 +217,95 @@ static func _production_to_dict(production: ProductionSystem) -> Dictionary:
 	}
 
 
+static func _strings(items: Array) -> Array:
+	return items.map(func(item: Variant) -> String: return String(item))
+
+
+static func _manager_to_dict(manager: ManagerState) -> Dictionary:
+	return {
+		"id": String(manager.id()),
+		"wage": manager.wage,
+		"perks": _strings(manager.perks),
+		"hired_day": manager.hired_day,
+		"days_worked": manager.days_worked,
+	}
+
+
+static func _people_to_dict(session: GameSession) -> Dictionary:
+	var hired: Array = []
+	var removed: Array = []
+	for worker in session.workers.worker_list():
+		if not worker.original:
+			hired.append({"id": String(worker.id())})
+	for worker_id in session.data.workers:
+		if not session.workers.workers.has(worker_id):
+			removed.append(String(worker_id))
+	var ranges := {}
+	for candidate_id in session.hiring.interview_ranges:
+		var found := session.hiring.interview_ranges[candidate_id]
+		ranges[String(candidate_id)] = [found.x, found.y]
+	return {
+		"hired": hired,
+		"removed": removed,
+		"managers": session.managers.managers.map(_manager_to_dict),
+		"referenced": _strings(session.hiring.referenced),
+		"interviewed": _strings(session.hiring.interviewed),
+		"countered": _strings(session.hiring.countered),
+		"closed": _strings(session.hiring.closed),
+		"interview_ranges": ranges,
+	}
+
+
+static func _load_people(session: GameSession, raw: Dictionary) -> void:
+	var data := session.data
+	for worker_id in raw.get("removed", []):
+		session.workers.remove_worker(StringName(worker_id))
+	for saved in raw.get("hired", []):
+		var candidate_id := StringName(saved.get("id", ""))
+		if data.candidates.has(candidate_id):
+			var empty: Array[StringName] = []
+			var worker := session.workers.add_worker(data.candidates[candidate_id].worker, 0, empty)
+			session.knowledge.add_worker(worker)
+	for saved in raw.get("managers", []):
+		var candidate_id := StringName(saved.get("id", ""))
+		if not data.candidates.has(candidate_id):
+			continue
+		var candidate := data.candidates[candidate_id]
+		if not data.manager_classes.has(candidate.role):
+			continue
+		var perks: Array[StringName] = []
+		perks.assign(
+			saved.get("perks", []).map(func(perk: String) -> StringName: return StringName(perk))
+		)
+		var manager := session.managers.hire(
+			candidate,
+			data.manager_classes[candidate.role],
+			int(saved.get("wage", 0)),
+			int(saved.get("hired_day", 1)),
+			perks
+		)
+		manager.days_worked = int(saved.get("days_worked", 0))
+	var hiring := session.hiring
+	hiring.referenced.assign(
+		raw.get("referenced", []).map(func(i: String) -> StringName: return StringName(i))
+	)
+	hiring.interviewed.assign(
+		raw.get("interviewed", []).map(func(i: String) -> StringName: return StringName(i))
+	)
+	hiring.countered.assign(
+		raw.get("countered", []).map(func(i: String) -> StringName: return StringName(i))
+	)
+	hiring.closed.assign(
+		raw.get("closed", []).map(func(i: String) -> StringName: return StringName(i))
+	)
+	var ranges: Dictionary = raw.get("interview_ranges", {})
+	for candidate_id in ranges:
+		hiring.interview_ranges[StringName(candidate_id)] = Vector2i(
+			int(ranges[candidate_id][0]), int(ranges[candidate_id][1])
+		)
+	session._refresh_observation()
+
+
 static func _workers_to_dict(workers: WorkerSystem) -> Dictionary:
 	var result := {}
 	for worker in workers.worker_list():
@@ -221,6 +314,8 @@ static func _workers_to_dict(workers: WorkerSystem) -> Dictionary:
 			"fatigue": worker.fatigue,
 			"morale": worker.morale,
 			"break_left": worker.break_left,
+			"wage": worker.wage,
+			"perks": worker.perks.map(func(perk: StringName) -> String: return String(perk)),
 		}
 	return result
 
@@ -339,6 +434,10 @@ static func _load_workers(session: GameSession, raw: Dictionary) -> void:
 		worker.fatigue = float(saved.get("fatigue", 0.0))
 		worker.morale = float(saved.get("morale", worker.morale))
 		worker.break_left = int(saved.get("break_left", 0))
+		worker.wage = int(saved.get("wage", worker.wage))
+		worker.perks.assign(
+			saved.get("perks", []).map(func(perk: String) -> StringName: return StringName(perk))
+		)
 
 
 static func _load_knowledge(session: GameSession, raw: Dictionary) -> void:

@@ -13,6 +13,9 @@ const ORDERS_DIR := "orders"
 const UPGRADES_DIR := "upgrades"
 const EVENTS_DIR := "events"
 const ENDINGS_DIR := "endings"
+const PERKS_DIR := "perks"
+const MANAGER_CLASSES_DIR := "manager_classes"
+const CANDIDATES_DIR := "candidates"
 
 static var _default: GameData
 
@@ -25,6 +28,9 @@ var orders: Dictionary[StringName, OrderDef] = {}
 var upgrades: Dictionary[StringName, UpgradeDef] = {}
 var events: Dictionary[StringName, EventDef] = {}
 var endings: Dictionary[StringName, EndingDef] = {}
+var perks: Dictionary[StringName, PerkDef] = {}
+var manager_classes: Dictionary[StringName, ManagerClassDef] = {}
+var candidates: Dictionary[StringName, CandidateDef] = {}
 var errors: Array[String] = []
 
 
@@ -55,6 +61,12 @@ static func load_from(root: String) -> GameData:
 		data._add(data.events, EventDef.from_dict(raw.data, raw.reader), raw)
 	for raw in data._read_folder(root.path_join(ENDINGS_DIR), true):
 		data._add(data.endings, EndingDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(PERKS_DIR), true):
+		data._add(data.perks, PerkDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(MANAGER_CLASSES_DIR), true):
+		data._add(data.manager_classes, ManagerClassDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(CANDIDATES_DIR), true):
+		data._add(data.candidates, CandidateDef.from_dict(raw.data, raw.reader), raw)
 	data._check_references()
 	return data
 
@@ -87,6 +99,13 @@ func upgrade_list() -> Array[UpgradeDef]:
 	var result: Array[UpgradeDef] = []
 	for upgrade_id in IdSort.sorted(upgrades.keys()):
 		result.append(upgrades[upgrade_id])
+	return result
+
+
+func candidate_list() -> Array[CandidateDef]:
+	var result: Array[CandidateDef] = []
+	for candidate_id in IdSort.sorted(candidates.keys()):
+		result.append(candidates[candidate_id])
 	return result
 
 
@@ -183,6 +202,15 @@ func _check_references() -> void:
 	for ending_id in [&"bankrupt"]:
 		if not endings.is_empty() and not endings.has(ending_id):
 			errors.append("endings: '%s' sonu eksik" % ending_id)
+	for candidate: CandidateDef in candidates.values():
+		var context := "candidates/%s" % candidate.id
+		if candidate.role != CandidateDef.ROLE_WORKER and not manager_classes.has(candidate.role):
+			errors.append("%s: bilinmeyen rol '%s'" % [context, candidate.role])
+		if workers.has(candidate.id):
+			errors.append("%s: işçi kimliğiyle çakışıyor" % context)
+		for perk in candidate.perks:
+			if not perks.has(perk):
+				errors.append("%s: bilinmeyen yan hak '%s'" % [context, perk])
 	for order: OrderDef in orders.values():
 		if not products.has(order.product_id):
 			errors.append("orders/%s: bilinmeyen ürün '%s'" % [order.id, order.product_id])

@@ -5,6 +5,8 @@ extends Node
 ## Oyun bitince kayıt silinir.
 
 signal session_started(session: GameSession)
+## Oyuncuya kısa bildirim (ana sahne gösterir).
+signal notification_requested(text: String)
 
 var session: GameSession
 var clock: GameClock
@@ -23,6 +25,10 @@ func _ready() -> void:
 func new_game(seed_value: int = randi()) -> GameSession:
 	_attach(GameSession.new(seed_value))
 	return session
+
+
+func notify(text: String) -> void:
+	notification_requested.emit(text)
 
 
 func has_save() -> bool:

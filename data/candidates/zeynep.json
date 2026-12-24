@@ -1,0 +1,24 @@
+{
+  "id": "zeynep",
+  "name": "Zeynep",
+  "age": 24,
+  "role": "worker",
+  "available_day": 5,
+  "stage": 1,
+  "patience_days": 3,
+  "expected_wage": 950,
+  "daily_wage": 950,
+  "perks": ["training"],
+  "first_impression": "Hevesli",
+  "appearance": { "shirt": "#c0392b", "hair": "#5b3a24", "skin": "#e8b896" },
+  "stats": { "speed": 60, "attention": 70, "stamina": 55, "morale": 85, "teamwork": 80 },
+  "traits": [],
+  "cv": {
+    "education": "Endüstri meslek lisesi",
+    "history": ["Bir döşemecide çıraklık, 2 yıl"],
+    "claim": "Döşeme işinden anlarım."
+  },
+  "reference_truth": "Döşemeci usta: Eli yatkın, öğrenmeye açık; iyi yetiştirilirse çok iyi olur.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

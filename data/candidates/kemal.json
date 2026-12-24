@@ -1,0 +1,24 @@
+{
+  "id": "kemal",
+  "name": "Kemal",
+  "age": 35,
+  "role": "worker",
+  "available_day": 3,
+  "stage": 1,
+  "patience_days": 2,
+  "expected_wage": 1200,
+  "daily_wage": 1200,
+  "perks": ["lunch"],
+  "first_impression": "Güçlü kuvvetli",
+  "appearance": { "shirt": "#5d6d7e", "hair": "#111111", "skin": "#c08060" },
+  "stats": { "speed": 80, "attention": 45, "stamina": 90, "morale": 55, "teamwork": 50 },
+  "traits": [],
+  "cv": {
+    "education": "İlkokul",
+    "history": ["İnşaat işçiliği, 10 yıl", "Kısa süre bir marangozda"],
+    "claim": "Her işi yaparım, yorulmam."
+  },
+  "reference_truth": "Eski patronu: Yorulmaz, doğru; ama ince işte dikkatsizdir.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

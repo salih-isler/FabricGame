@@ -1,0 +1,6 @@
+{
+  "id": "foreman",
+  "name": "Ustabaşı",
+  "description": "Hatalı ürün azalır, işçiler hakkında rapor verir (izleme daha çok bilgi verir).",
+  "effects": { "defect": 0.75, "observation": 1.5 }
+}

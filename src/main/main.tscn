@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/components/toast.tscn" id="16_toast"]
 [ext_resource type="Script" path="res://src/world/day_light.gd" id="17_light"]
 [ext_resource type="PackedScene" path="res://src/ui/components/day_transition.tscn" id="18_day"]
+[ext_resource type="PackedScene" path="res://src/ui/dialogs/people/people_dialog.tscn" id="19_people"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -61,6 +62,8 @@ script = ExtResource("8_selection")
 [node name="OffersDialog" parent="UI" instance=ExtResource("10_offers")]
 
 [node name="ShopDialog" parent="UI" instance=ExtResource("12_shop")]
+
+[node name="PeopleDialog" parent="UI" instance=ExtResource("19_people")]
 
 [node name="DayEndScreen" parent="UI" instance=ExtResource("5_day_end")]
 

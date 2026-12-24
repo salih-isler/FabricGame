@@ -88,17 +88,11 @@ func demand_for(product_id: StringName) -> int:
 	return total
 
 
-func daily_wages(workers: WorkerSystem) -> int:
-	var total := 0
-	for worker in workers.worker_list():
-		total += worker.definition.daily_wage
-	return total
-
-
 ## Gün sonu: teslimat, maaş, taksit, süresi geçen siparişler ve rapor.
 ## delivery_capacity: o gün en fazla kaç ürün teslim edilebilir (negatifse sınırsız).
+## payroll: günün toplam maaş ve yan hak gideri.
 func close_day(
-	day: int, production: ProductionSystem, workers: WorkerSystem, delivery_capacity: int = -1
+	day: int, production: ProductionSystem, payroll: int, delivery_capacity: int = -1
 ) -> DayReport:
 	var report := DayReport.new()
 	report.day = day
@@ -132,7 +126,7 @@ func close_day(
 			failed.append(order)
 			report.failed_orders.append(order.definition)
 
-	report.wages = daily_wages(workers)
+	report.wages = payroll
 	_change_money(-report.wages)
 
 	if _data.config.debt_installments.has(day):

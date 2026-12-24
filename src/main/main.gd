@@ -10,6 +10,7 @@ extends Node2D
 @onready var _roster_panel: RosterPanel = $UI/RosterPanel
 @onready var _offers_dialog: OffersDialog = $UI/OffersDialog
 @onready var _shop_dialog: ShopDialog = $UI/ShopDialog
+@onready var _people_dialog: PeopleDialog = $UI/PeopleDialog
 @onready var _day_end_screen: DayEndScreen = $UI/DayEndScreen
 @onready var _story_card: StoryCard = $UI/StoryCard
 @onready var _game_over_screen: GameOverScreen = $UI/GameOverScreen
@@ -36,6 +37,7 @@ func _build(session: GameSession) -> void:
 	_workshop.bind_workers(session.workers)
 	_workshop.bind_time(session.time)
 	_workshop.bind_facility(session.facility)
+	_workshop.bind_managers(session.managers)
 	_day_light.bind(session.time)
 	_day_transition.bind(session.time)
 	_camera.set_bounds(_workshop.get_world_rect())
@@ -47,6 +49,7 @@ func _build(session: GameSession) -> void:
 	_roster_panel.bind(session)
 	_offers_dialog.bind(session)
 	_shop_dialog.bind(session)
+	_people_dialog.bind(session)
 	_day_end_screen.bind(session)
 	_story_card.bind(session)
 	_game_over_screen.bind(session)
@@ -54,6 +57,15 @@ func _build(session: GameSession) -> void:
 
 	_orders_panel.offers_requested.connect(_offers_dialog.open)
 	_hud.shop_requested.connect(_shop_dialog.open)
+	_hud.people_requested.connect(_people_dialog.open)
+	Game.notification_requested.connect(_toast.show_message)
+	session.candidates_lost.connect(
+		func(names: Array[String]) -> void: _toast.show_message("Rakibe gitti: " + ", ".join(names))
+	)
+	session.managers.manager_left.connect(
+		func(_id: StringName, reason: String) -> void:
+			_toast.show_message("Bir yönetici ayrıldı: " + reason)
+	)
 	_game_over_screen.restart_requested.connect(_on_restart_requested)
 	_workshop.world_resized.connect(_on_world_resized)
 	_shop_dialog.machine_purchase_requested.connect(_selection.begin_placement)

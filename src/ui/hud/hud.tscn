@@ -70,6 +70,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Mağaza"
 
+[node name="PeopleButton" type="Button" parent="Bar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Personel"
+
 [node name="PauseButton" type="Button" parent="Bar/Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(56, 48)

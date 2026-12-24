@@ -6,6 +6,8 @@ extends RefCounted
 signal assignment_changed(worker_id: StringName, station_id: StringName, previous: StringName)
 signal break_started(worker_id: StringName)
 signal break_ended(worker_id: StringName)
+signal worker_added(worker_id: StringName)
+signal worker_removed(worker_id: StringName)
 ## Yorgunluk ya da moral değişti (görüntü ifadeleri için).
 signal condition_changed(worker_id: StringName)
 
@@ -56,6 +58,57 @@ func assign(worker_id: StringName, station_id: StringName) -> bool:
 		_set_station(occupant, &"")
 	_set_station(worker, station_id)
 	return true
+
+
+## İşe alınan yeni işçiyi ekler.
+func add_worker(definition: WorkerDef, wage: int, perks: Array[StringName]) -> WorkerState:
+	if workers.has(definition.id):
+		return workers[definition.id]
+	var worker := WorkerState.new(definition)
+	worker.wage = wage
+	worker.perks = perks.duplicate()
+	worker.original = false
+	workers[definition.id] = worker
+	_order.append(definition.id)
+	worker_added.emit(definition.id)
+	return worker
+
+
+## İşten çıkarır: istasyonu boşalır, listeden düşer.
+func remove_worker(worker_id: StringName) -> void:
+	if not workers.has(worker_id):
+		return
+	unassign(worker_id)
+	workers.erase(worker_id)
+	_order.erase(worker_id)
+	worker_removed.emit(worker_id)
+
+
+func payroll(perks: Dictionary) -> int:
+	var total := 0
+	for worker in workers.values():
+		total += worker.wage
+		for perk in worker.perks:
+			if perks.has(perk):
+				total += perks[perk].daily_cost
+	return total
+
+
+func original_count() -> int:
+	var total := 0
+	for worker in workers.values():
+		if worker.original:
+			total += 1
+	return total
+
+
+func average_morale() -> float:
+	if workers.is_empty():
+		return 0.0
+	var total := 0.0
+	for worker in workers.values():
+		total += worker.morale
+	return total / workers.size()
 
 
 ## Yeni kurulan makineye işçi atanabilsin.

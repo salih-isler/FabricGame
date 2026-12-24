@@ -1,0 +1,6 @@
+{
+  "id": "production_manager",
+  "name": "Üretim müdürü",
+  "description": "Darboğazlar azalır, herkes hızlanır; hız baskısı morali yer.",
+  "effects": { "speed": 1.12, "morale_per_day": -2 }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "sales_derya",
+  "name": "Derya (satış müdürü)",
+  "age": 33,
+  "role": "sales_manager",
+  "available_day": 14,
+  "stage": 2,
+  "patience_days": 4,
+  "expected_wage": 2600,
+  "daily_wage": 2600,
+  "perks": ["car"],
+  "first_impression": "Konuşkan, ikna edici",
+  "appearance": { "shirt": "#943126", "hair": "#5b3a24", "skin": "#e3b08f" },
+  "stats": { "speed": 60, "attention": 55, "stamina": 60, "morale": 70, "teamwork": 60 },
+  "traits": [],
+  "cv": {
+    "education": "İktisat",
+    "history": ["Bir mobilya mağaza zincirinde satış, 7 yıl"],
+    "claim": "Bölgenin en büyük müşterilerini getirdim."
+  },
+  "reference_truth": "Eski firma: İyi satıcı; bazen fabrikanın yetiştiremeyeceği sözler verir.",
+  "manager_strength": 1,
+  "hidden_traits": ["overpromise"]
+}

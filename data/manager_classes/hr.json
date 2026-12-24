@@ -1,0 +1,6 @@
+{
+  "id": "hr",
+  "name": "İK sorumlusu",
+  "description": "Moral her gün biraz artar; daha iyi adaylar başvurur.",
+  "effects": { "morale_per_day": 2 }
+}

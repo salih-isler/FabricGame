@@ -1,0 +1,24 @@
+{
+  "id": "yusuf",
+  "name": "Yusuf",
+  "age": 45,
+  "role": "worker",
+  "available_day": 9,
+  "stage": 2,
+  "patience_days": 3,
+  "expected_wage": 1400,
+  "daily_wage": 1400,
+  "perks": ["shuttle"],
+  "first_impression": "Sakin, tecrübeli",
+  "appearance": { "shirt": "#1f618d", "hair": "#7b7d7d", "skin": "#c68e6a" },
+  "stats": { "speed": 65, "attention": 75, "stamina": 70, "morale": 60, "teamwork": 85 },
+  "traits": [],
+  "cv": {
+    "education": "Ortaokul",
+    "history": ["Büyük bir mobilya fabrikasında hat ustası, 15 yıl"],
+    "claim": "Bir hattı tek başıma çeviririm."
+  },
+  "reference_truth": "Eski fabrika: İyi ustadır; fabrika kapanınca açıkta kaldı.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

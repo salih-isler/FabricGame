@@ -1,0 +1,24 @@
+{
+  "id": "usta_rifat",
+  "name": "Rıfat Usta (25 yıllık)",
+  "age": 55,
+  "role": "production_manager",
+  "available_day": 12,
+  "stage": 2,
+  "patience_days": 4,
+  "expected_wage": 2400,
+  "daily_wage": 2400,
+  "perks": ["lunch", "shuttle"],
+  "first_impression": "Ağır başlı",
+  "appearance": { "shirt": "#6e2c00", "hair": "#d5d8dc", "skin": "#c68e6a" },
+  "stats": { "speed": 50, "attention": 85, "stamina": 55, "morale": 65, "teamwork": 80 },
+  "traits": [],
+  "cv": {
+    "education": "Çıraklık eğitimi",
+    "history": ["Aynı fabrikada 25 yıl, son 10 yılı şef"],
+    "claim": "Benim hattımdan hatalı mal çıkmaz."
+  },
+  "reference_truth": "Eski fabrika: Kaliteyi yükseltir; yeni makinelere ve yöntemlere direnir.",
+  "manager_strength": 1,
+  "hidden_traits": ["stubborn"]
+}

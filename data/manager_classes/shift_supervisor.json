@@ -1,0 +1,6 @@
+{
+  "id": "shift_supervisor",
+  "name": "Vardiya şefi",
+  "description": "İş günü iki saat uzar; düzen artar ama yorgunluk da.",
+  "effects": { "work_minutes_bonus": 120, "fatigue": 1.15 }
+}
