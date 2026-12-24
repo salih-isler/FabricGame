@@ -1,0 +1,82 @@
+class_name OffersDialog
+extends Control
+## Günün sipariş teklifleri: her teklif için müşteri, açıklama, tutar, son gün ve "Kabul et".
+## Sabah teklif varsa kendiliğinden açılır.
+
+const CARD_FONT_SIZE := 17
+
+var _session: GameSession
+
+@onready var _cards: VBoxContainer = %Cards
+@onready var _close_button: Button = %CloseButton
+@onready var _empty_label: Label = %EmptyLabel
+
+
+func _ready() -> void:
+	_close_button.pressed.connect(hide)
+
+
+func bind(session: GameSession) -> void:
+	_session = session
+	session.economy.offers_changed.connect(_refresh)
+	session.time.phase_changed.connect(_on_phase_changed)
+	_refresh()
+	if not session.economy.offers.is_empty() and session.time.phase == TimeSystem.Phase.MORNING:
+		show()
+
+
+func open() -> void:
+	_refresh()
+	show()
+
+
+func _refresh() -> void:
+	for child in _cards.get_children():
+		child.queue_free()
+	for offer in _session.economy.offers:
+		_cards.add_child(_make_card(offer))
+	_empty_label.visible = _session.economy.offers.is_empty()
+
+
+func _make_card(offer: OrderDef) -> Control:
+	var product := _session.data.products[offer.product_id]
+	var panel := PanelContainer.new()
+	panel.name = String(offer.id).to_pascal_case()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	panel.add_child(row)
+	var text := Label.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_theme_font_size_override("font_size", CARD_FONT_SIZE)
+	text.text = (
+		"%s\n%s\n%d %s × %s = %s · son gün: %d. gün"
+		% [
+			offer.customer,
+			offer.description,
+			offer.quantity,
+			product.display_name,
+			UiFormat.money(offer.unit_price),
+			UiFormat.money(offer.total_price()),
+			offer.due_day,
+		]
+	)
+	row.add_child(text)
+	var accept := Button.new()
+	accept.name = "AcceptButton"
+	accept.text = "Kabul et"
+	accept.custom_minimum_size = Vector2(130, 52)
+	accept.pressed.connect(_on_accept_pressed.bind(offer.id))
+	row.add_child(accept)
+	return panel
+
+
+func _on_accept_pressed(order_id: StringName) -> void:
+	_session.economy.accept(order_id)
+	if _session.economy.offers.is_empty():
+		hide()
+
+
+func _on_phase_changed(phase: TimeSystem.Phase) -> void:
+	if phase == TimeSystem.Phase.MORNING and not _session.economy.offers.is_empty():
+		open()

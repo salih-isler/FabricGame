@@ -30,9 +30,7 @@ func test_worker_list_is_sorted_by_id() -> void:
 	var ids: Array[StringName] = []
 	for worker in GameData.load_from(GameData.DEFAULT_ROOT).worker_list():
 		ids.append(worker.id)
-	var sorted_ids := ids.duplicate()
-	sorted_ids.sort()
-	assert_eq(ids, sorted_ids)
+	assert_eq(ids, [&"emre", &"fatma", &"hasan_usta", &"murat"] as Array[StringName])
 
 
 func test_alternative_data_changes_values() -> void:

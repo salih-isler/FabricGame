@@ -52,7 +52,7 @@ func test_full_day_cycle() -> void:
 	for i in time.work_end - time.work_start:
 		_session.tick_minute()
 	assert_true(_day_end.visible, "Gün sonu ekranı açılmalı")
-	assert_eq(_day_end.get_node("%DayValue").text, "1")
+	assert_eq(_day_end.get_node("%Title").text, "1. gün bitti")
 
 	_day_end.get_node("%NextDayButton").pressed.emit()
 	assert_false(_day_end.visible)

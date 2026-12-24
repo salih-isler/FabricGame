@@ -16,6 +16,8 @@ signal station_progressed(station_id: StringName, ratio: float)
 ## Son istasyondan hatalı çıkan ürün hatalı ürün kutusuna gider.
 signal job_rejected(job: ProductionJob, from_station: StringName)
 signal defect_made(job: ProductionJob, defect: ProductDefect)
+## Biten ürün stoğu değişti (teslimat sonrası).
+signal stock_changed
 signal defect_fixed(job: ProductionJob, defect: ProductDefect, station_id: StringName)
 
 var stations: Dictionary[StringName, StationState] = {}
@@ -35,8 +37,7 @@ func _init(data: GameData) -> void:
 	for station_id in data.layout.station_cells:
 		if data.stations.has(station_id):
 			stations[station_id] = StationState.new(station_id)
-	_station_order.assign(stations.keys())
-	_station_order.sort()
+	_station_order = IdSort.sorted(stations.keys())
 
 
 ## Ürünün bütün adımlarındaki istasyonlar atölyede var mı?
@@ -91,6 +92,29 @@ func work_rate(station_id: StringName) -> float:
 func load_of(station_id: StringName) -> int:
 	var station := stations[station_id]
 	return station.queue.size() + (1 if station.is_busy() else 0)
+
+
+## Stoktaki (biten, sağlam) belirli üründen adet.
+func finished_count(product_id: StringName) -> int:
+	var total := 0
+	for job in finished:
+		if job.product.id == product_id:
+			total += 1
+	return total
+
+
+## Stoktan en fazla max_count adet ürün çıkarır (teslimat); çıkarılan adedi döndürür.
+func take_finished(product_id: StringName, max_count: int) -> int:
+	var taken := 0
+	for job in finished.duplicate():
+		if taken >= max_count:
+			break
+		if job.product.id == product_id:
+			finished.erase(job)
+			taken += 1
+	if taken > 0:
+		stock_changed.emit()
+	return taken
 
 
 func jobs_in_progress() -> int:

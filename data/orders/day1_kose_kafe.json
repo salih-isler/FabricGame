@@ -1,0 +1,10 @@
+{
+  "id": "day1_kose_kafe",
+  "customer": "Köşe Kafe",
+  "product": "chair",
+  "quantity": 4,
+  "unit_price": 2500,
+  "offer_day": 1,
+  "due_day": 2,
+  "description": "Kafenin bahçesi için dört sandalye. Babanın eski müşterisi."
+}

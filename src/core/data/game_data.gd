@@ -9,6 +9,7 @@ const LAYOUT_PATH := "config/workshop_layout.json"
 const WORKERS_DIR := "workers"
 const STATIONS_DIR := "stations"
 const PRODUCTS_DIR := "products"
+const ORDERS_DIR := "orders"
 
 static var _default: GameData
 
@@ -17,6 +18,7 @@ var layout: WorkshopLayout
 var workers: Dictionary[StringName, WorkerDef] = {}
 var stations: Dictionary[StringName, StationDef] = {}
 var products: Dictionary[StringName, ProductDef] = {}
+var orders: Dictionary[StringName, OrderDef] = {}
 var errors: Array[String] = []
 
 
@@ -39,6 +41,8 @@ static func load_from(root: String) -> GameData:
 		data._add(data.stations, StationDef.from_dict(raw.data, raw.reader), raw)
 	for raw in data._read_folder(root.path_join(PRODUCTS_DIR)):
 		data._add(data.products, ProductDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(ORDERS_DIR), true):
+		data._add(data.orders, OrderDef.from_dict(raw.data, raw.reader), raw)
 	data._check_references()
 	return data
 
@@ -48,11 +52,18 @@ func is_valid() -> bool:
 
 
 ## Kimliğe göre sıralı işçi listesi; arayüzde sabit bir sıra sağlar.
+## Belirli bir günde teklif edilen siparişler, kimliğe göre sıralı.
+func orders_offered_on(day: int) -> Array[OrderDef]:
+	var result: Array[OrderDef] = []
+	for order_id in IdSort.sorted(orders.keys()):
+		if orders[order_id].offer_day == day:
+			result.append(orders[order_id])
+	return result
+
+
 func worker_list() -> Array[WorkerDef]:
-	var ids := workers.keys()
-	ids.sort()
 	var result: Array[WorkerDef] = []
-	for worker_id in ids:
+	for worker_id in IdSort.sorted(workers.keys()):
 		result.append(workers[worker_id])
 	return result
 
@@ -72,11 +83,12 @@ func _load_layout(path: String) -> void:
 
 
 ## Klasördeki her .json dosyasını okur: [{path, data, reader}, ...]
-func _read_folder(dir_path: String) -> Array[Dictionary]:
+func _read_folder(dir_path: String, optional: bool = false) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var dir := DirAccess.open(dir_path)
 	if dir == null:
-		errors.append("%s: klasör bulunamadı" % dir_path)
+		if not optional:
+			errors.append("%s: klasör bulunamadı" % dir_path)
 		return result
 	var files := dir.get_files()
 	files.sort()
@@ -135,6 +147,9 @@ func _check_references() -> void:
 			errors.append("workshop_layout: bekleme hücresi atölye dışında %s" % cell)
 	if layout.idle_cells.size() < workers.size():
 		errors.append("workshop_layout: bekleme hücresi işçi sayısından az")
+	for order: OrderDef in orders.values():
+		if not products.has(order.product_id):
+			errors.append("orders/%s: bilinmeyen ürün '%s'" % [order.id, order.product_id])
 	for product: ProductDef in products.values():
 		for step in product.steps:
 			if not stations.has(step.station_id):

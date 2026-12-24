@@ -7,6 +7,7 @@ var _speed_buttons: Dictionary[int, Button] = {}
 
 @onready var _day_value: Label = %DayValue
 @onready var _clock_label: Label = %ClockLabel
+@onready var _money_label: Label = %MoneyLabel
 @onready var _start_day_button: Button = %StartDayButton
 
 
@@ -23,6 +24,7 @@ func bind(session: GameSession) -> void:
 	time.minute_passed.connect(_on_time_changed.unbind(1))
 	time.phase_changed.connect(_on_time_changed.unbind(1))
 	time.speed_changed.connect(_on_time_changed.unbind(1))
+	session.economy.money_changed.connect(_on_time_changed.unbind(1))
 	_refresh()
 
 
@@ -30,6 +32,7 @@ func _refresh() -> void:
 	var time := _session.time
 	_day_value.text = str(time.day)
 	_clock_label.text = TimeSystem.format_clock(time.minute_of_day)
+	_money_label.text = UiFormat.money(_session.economy.money)
 	_start_day_button.visible = time.phase == TimeSystem.Phase.MORNING
 	if _speed_buttons.has(time.speed):
 		_speed_buttons[time.speed].set_pressed_no_signal(true)

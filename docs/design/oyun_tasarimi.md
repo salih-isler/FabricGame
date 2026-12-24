@@ -245,8 +245,8 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 - [ ] **1.4** İş akışı ve kuyruklar. Biter: bir sandalye dört istasyondan geçiyor. Gerçek bir Android telefonda da denendi.
 - [x] **1.5** 4 işçiyi istasyonlara atama. Biter: işçi yer değiştirince üretim süresi değişiyor.
 - [x] **1.6** Hız ve dikkat hesabı. Biter: dikkatsiz işçi daha çok hatalı ürün çıkarıyor.
-- [ ] **1.7** Sipariş, teslimat, para, maaş. Biter: gün sonunda gelir ve gider görünüyor.
-- [ ] **1.8** Borç taksiti ve kaybetme. Biter: 7. gün ödenemezse oyun bitiyor.
+- [x] **1.7** Sipariş, teslimat, para, maaş. Biter: gün sonunda gelir ve gider görünüyor.
+- [x] **1.8** Borç taksiti ve kaybetme. Biter: 7. gün ödenemezse oyun bitiyor.
 
 ## Aşama 2: Oynanabilir hafta
 

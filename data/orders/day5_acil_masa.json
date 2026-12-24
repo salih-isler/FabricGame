@@ -1,0 +1,10 @@
+{
+  "id": "day5_acil_masa",
+  "customer": "Toptancı Rıza",
+  "product": "table",
+  "quantity": 12,
+  "unit_price": 4400,
+  "offer_day": 5,
+  "due_day": 7,
+  "description": "Acil! On iki masa, haftaya kadar. Yetişmezse başkasına giderim."
+}

@@ -4,5 +4,8 @@
   "seconds_per_game_minute": 0.4,
   "workshop_size": [12, 10],
   "defect_base_chance": 0.3,
-  "defect_fix_chance": 0.5
+  "defect_fix_chance": 0.5,
+  "starting_money": 6000,
+  "credit_limit": 10000,
+  "debt_installments": [{ "day": 7, "amount": 40000 }]
 }

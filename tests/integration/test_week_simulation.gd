@@ -1,0 +1,112 @@
+extends GutTest
+## İlk haftayı baştan sona otomatik oynatır. Hem denge hem de hata avı içindir:
+## mantıklı bir oyuncu 7. günü atlatabilmeli, hiçbir şey yapmayan oyuncu iflas etmeli ve
+## hiçbir oyun yolunda değişmezler (invariant) bozulmamalı.
+
+const WEEK := 7
+const SEEDS: Array[int] = [1, 2, 3, 4, 5]
+
+
+## Mantıklı oyuncu: bütün teklifleri kabul eder, işçileri güçlü yanlarına koyar,
+## gün içinde talep kadar ürünü üretime alır.
+func _play_sensible(session: GameSession, days: int) -> void:
+	session.workers.assign(&"emre", &"cutting")
+	session.workers.assign(&"fatma", &"sanding")
+	session.workers.assign(&"hasan_usta", &"assembly")
+	session.workers.assign(&"murat", &"painting")
+	for day in days:
+		if session.is_over:
+			return
+		for offer in session.economy.offers.duplicate():
+			session.economy.accept(offer.id)
+		session.time.start_workday()
+		while session.time.phase == TimeSystem.Phase.WORKDAY and not session.is_over:
+			if session.time.minute_of_day % 30 == 0:
+				_release_for_demand(session)
+			session.tick_minute()
+			_check_invariants(session)
+		if session.is_over:
+			return
+		session.time.next_day()
+
+
+func _release_for_demand(session: GameSession) -> void:
+	for product_id in session.data.products:
+		var needed := session.economy.demand_for(product_id)
+		var have := (
+			session.production.finished_count(product_id) + _in_production(session, product_id)
+		)
+		# Hatalılara karşı küçük bir pay.
+		var target := needed + ceili(needed * 0.25)
+		while have < target and session.can_release(product_id):
+			session.release_product(product_id)
+			have += 1
+
+
+func _in_production(session: GameSession, product_id: StringName) -> int:
+	var total := 0
+	for station in session.production.stations.values():
+		if station.current != null and station.current.product.id == product_id:
+			total += 1
+		for job in station.queue:
+			if job.product.id == product_id:
+				total += 1
+	return total
+
+
+func _play_idle(session: GameSession, days: int) -> void:
+	for day in days:
+		if session.is_over:
+			return
+		session.time.start_workday()
+		while session.time.phase == TimeSystem.Phase.WORKDAY:
+			session.tick_minute()
+		if session.is_over:
+			return
+		session.time.next_day()
+
+
+func _check_invariants(session: GameSession) -> void:
+	var economy := session.economy
+	assert_true(economy.money >= -session.data.config.credit_limit, "Kasa kredi sınırının altında")
+	for station in session.production.stations.values():
+		assert_true(station.progress >= 0.0, "Negatif ilerleme")
+		if station.current == null:
+			assert_eq(station.progress, 0.0, "Boş istasyonda ilerleme kalmış")
+	for order in economy.accepted:
+		assert_true(order.delivered <= order.definition.quantity, "Fazla teslimat")
+
+
+func test_sensible_player_survives_first_week() -> void:
+	for seed_value in SEEDS:
+		var session := GameSession.new(seed_value, GameData.load_from(GameData.DEFAULT_ROOT))
+		_play_sensible(session, WEEK)
+		assert_false(session.is_over, "Tohum %d: mantıklı oyuncu iflas etti" % seed_value)
+		assert_eq(session.time.day, WEEK + 1, "Tohum %d: hafta tamamlanmadı" % seed_value)
+
+
+func test_idle_player_goes_bankrupt_on_day_seven() -> void:
+	var session := GameSession.new(1, GameData.load_from(GameData.DEFAULT_ROOT))
+	watch_signals(session)
+	_play_idle(session, WEEK)
+	assert_true(session.is_over)
+	assert_eq(session.last_report.day, 7)
+	assert_signal_emitted(session, "game_over")
+
+
+func test_sensible_player_completes_most_orders() -> void:
+	var session := GameSession.new(3, GameData.load_from(GameData.DEFAULT_ROOT))
+	_play_sensible(session, WEEK)
+	var completed := session.economy.completed.size()
+	var failed := session.economy.failed.size()
+	gut.p("Tamamlanan: %d, kaçan: %d, kasa: %d" % [completed, failed, session.economy.money])
+	assert_gt(completed, failed)
+
+
+func test_same_seed_same_week() -> void:
+	var first := GameSession.new(11, GameData.load_from(GameData.DEFAULT_ROOT))
+	var second := GameSession.new(11, GameData.load_from(GameData.DEFAULT_ROOT))
+	_play_sensible(first, WEEK)
+	_play_sensible(second, WEEK)
+	assert_eq(first.economy.money, second.economy.money)
+	assert_eq(first.production.rejected.size(), second.production.rejected.size())

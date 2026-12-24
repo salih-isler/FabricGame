@@ -1,0 +1,10 @@
+{
+  "id": "day3_ogretmenevi",
+  "customer": "Öğretmenevi",
+  "product": "table",
+  "quantity": 3,
+  "unit_price": 4500,
+  "offer_day": 3,
+  "due_day": 5,
+  "description": "Toplantı salonu için üç masa."
+}

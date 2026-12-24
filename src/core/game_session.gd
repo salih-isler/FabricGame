@@ -1,7 +1,15 @@
 class_name GameSession
 extends RefCounted
-## Bir oyunun bütün durumu: sistemlerin sahibidir ve her oyun dakikasında onları sırayla işletir.
+## Bir oyunun bütün durumu: sistemlerin sahibidir, her oyun dakikasında onları sırayla işletir
+## ve gün geçişlerini (sabah açılışı, gün sonu kapanışı) yönetir.
 ## Node değildir; testlerde sahne olmadan oluşturulabilir.
+
+## Gün kapandı: teslimat, maaş ve taksit işlendi.
+signal day_closed(report: DayReport)
+## Oyun bitti (şimdilik yalnız iflas).
+signal game_over(reason: StringName, report: DayReport)
+
+const GAME_OVER_BANKRUPT := &"bankrupt"
 
 var seed_value: int
 var rng := RandomNumberGenerator.new()
@@ -9,6 +17,9 @@ var data: GameData
 var time: TimeSystem
 var production: ProductionSystem
 var workers: WorkerSystem
+var economy: EconomySystem
+var is_over := false
+var last_report: DayReport
 
 
 ## p_data verilmezse data/ klasöründeki varsayılan veriler kullanılır.
@@ -23,9 +34,42 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	workers = WorkerSystem.new(data, station_ids)
 	production.workers = workers
 	production.rng.seed = rng.randi()
+	economy = EconomySystem.new(data)
+	time.day_ended.connect(_on_day_ended)
+	time.phase_changed.connect(_on_phase_changed)
+	economy.open_day(time.day)
 
 
 ## Bir oyun dakikası. Yeni sistemler eklendikçe burada sırayla çağrılır.
 func tick_minute() -> void:
+	if is_over:
+		return
 	if time.advance_minute():
 		production.tick_minute()
+
+
+## Ürünü üretime alır: malzemesi ödenir, reçetenin ilk istasyonuna girer.
+func release_product(product_id: StringName) -> ProductionJob:
+	if not can_release(product_id):
+		return null
+	economy.pay_materials(data.products[product_id])
+	return production.release(product_id)
+
+
+func can_release(product_id: StringName) -> bool:
+	if is_over or not production.can_produce(product_id):
+		return false
+	return economy.can_afford(data.products[product_id].material_cost)
+
+
+func _on_day_ended(day: int) -> void:
+	last_report = economy.close_day(day, production, workers)
+	day_closed.emit(last_report)
+	if last_report.installment > 0 and not last_report.installment_paid:
+		is_over = true
+		game_over.emit(GAME_OVER_BANKRUPT, last_report)
+
+
+func _on_phase_changed(phase: TimeSystem.Phase) -> void:
+	if phase == TimeSystem.Phase.MORNING:
+		economy.open_day(time.day)

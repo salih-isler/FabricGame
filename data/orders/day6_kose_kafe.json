@@ -1,0 +1,10 @@
+{
+  "id": "day6_kose_kafe",
+  "customer": "Köşe Kafe",
+  "product": "chair",
+  "quantity": 6,
+  "unit_price": 2500,
+  "offer_day": 6,
+  "due_day": 7,
+  "description": "Kafe genişliyor, altı sandalye daha."
+}

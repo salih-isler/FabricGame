@@ -3,10 +3,11 @@ extends MarginContainer
 ## Sol alttaki üretim paneli: her ürün için "üretime al" düğmesi ve üretimdeki/biten sayısı.
 ## Görev 1.7'de siparişlerle birlikte genişleyecek.
 
-const BUTTON_MIN_SIZE := Vector2(150, 52)
-const BUTTON_FONT_SIZE := 20
+const BUTTON_MIN_SIZE := Vector2(150, 64)
+const BUTTON_FONT_SIZE := 18
 
 var _session: GameSession
+var _product_buttons: Dictionary[StringName, Button] = {}
 
 @onready var _buttons: HBoxContainer = %ProductButtons
 @onready var _in_progress_value: Label = %InProgressValue
@@ -18,22 +19,25 @@ func bind(session: GameSession) -> void:
 	_session = session
 	for child in _buttons.get_children():
 		child.queue_free()
-	var product_ids := session.data.products.keys()
-	product_ids.sort()
-	for product_id: StringName in product_ids:
+	for product_id in IdSort.sorted(session.data.products.keys()):
 		if session.production.can_produce(product_id):
-			_buttons.add_child(_make_button(session.data.products[product_id]))
+			var button := _make_button(session.data.products[product_id])
+			_buttons.add_child(button)
+			_product_buttons[product_id] = button
 	var production := session.production
 	production.job_queued.connect(_refresh.unbind(2))
 	production.job_finished.connect(_refresh.unbind(2))
 	production.job_rejected.connect(_refresh.unbind(2))
+	production.stock_changed.connect(_refresh)
+	session.economy.money_changed.connect(_refresh.unbind(1))
 	_refresh()
 
 
 func _make_button(product: ProductDef) -> Button:
 	var button := Button.new()
 	button.name = String(product.id).to_pascal_case() + "Button"
-	button.text = "%s +" % product.display_name
+	button.text = "%s +\n%s" % [product.display_name, UiFormat.money(product.material_cost)]
+	button.tooltip_text = "Malzeme bedeli ödenir, ürün üretime girer."
 	button.custom_minimum_size = BUTTON_MIN_SIZE
 	button.add_theme_font_size_override("font_size", BUTTON_FONT_SIZE)
 	button.pressed.connect(_on_product_button_pressed.bind(product.id))
@@ -44,7 +48,9 @@ func _refresh() -> void:
 	_in_progress_value.text = str(_session.production.jobs_in_progress())
 	_finished_value.text = str(_session.production.finished.size())
 	_rejected_value.text = str(_session.production.rejected.size())
+	for product_id in _product_buttons:
+		_product_buttons[product_id].disabled = not _session.can_release(product_id)
 
 
 func _on_product_button_pressed(product_id: StringName) -> void:
-	_session.production.release(product_id)
+	_session.release_product(product_id)

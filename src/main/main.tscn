@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud/production_panel.tscn" id="6_production"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/roster_panel.tscn" id="7_roster"]
 [ext_resource type="Script" path="res://src/main/selection_controller.gd" id="8_selection"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/orders_panel.tscn" id="9_orders"]
+[ext_resource type="PackedScene" path="res://src/ui/dialogs/offers/offers_dialog.tscn" id="10_offers"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/game_over/game_over_screen.tscn" id="11_game_over"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -35,8 +38,14 @@ script = ExtResource("8_selection")
 
 [node name="Hud" parent="UI" instance=ExtResource("4_hud")]
 
+[node name="OrdersPanel" parent="UI" instance=ExtResource("9_orders")]
+
 [node name="ProductionPanel" parent="UI" instance=ExtResource("6_production")]
 
 [node name="RosterPanel" parent="UI" instance=ExtResource("7_roster")]
 
+[node name="OffersDialog" parent="UI" instance=ExtResource("10_offers")]
+
 [node name="DayEndScreen" parent="UI" instance=ExtResource("5_day_end")]
+
+[node name="GameOverScreen" parent="UI" instance=ExtResource("11_game_over")]
