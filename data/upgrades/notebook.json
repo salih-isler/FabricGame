@@ -1,0 +1,8 @@
+{
+  "id": "notebook",
+  "name": "Not defteri",
+  "description": "Gözlemlerini kaydedersin. İşçileri çalışırken izlemek iki kat daha çok bilgi verir.",
+  "price": 1500,
+  "unlock_day": 4,
+  "effects": { "observation_multiplier": 2.0 }
+}

@@ -2,18 +2,53 @@ class_name RosterPanel
 extends MarginContainer
 ## Sağdaki işçi listesi: her işçi için bir kart (ad, ilk izlenim, çalıştığı yer).
 ## Karta dokunmak işçiyi seçer; seçimden sonra bir tezgaha dokunmak onu oraya atar.
+## Seçili işçinin tahmini değerleri (görev 2.1) kartların altında gösterilir: gerçek sayılar
+## asla gösterilmez.
 
 signal worker_selected(worker_id: StringName)
 
-const CARD_MIN_SIZE := Vector2(230, 62)
-const CARD_FONT_SIZE := 17
+const CARD_MIN_SIZE := Vector2(230, 58)
+const CARD_FONT_SIZE := 16
+const DETAIL_FONT_SIZE := 15
+const STAT_NAMES: Dictionary[StringName, String] = {
+	&"speed": "Hız",
+	&"attention": "Dikkat",
+	&"stamina": "Dayanıklılık",
+	&"morale": "Moral",
+	&"teamwork": "Ekip uyumu",
+}
 
 var _session: GameSession
 var _cards: Dictionary[StringName, Button] = {}
 var _selected: StringName = &""
+var _stat_bars: Dictionary[StringName, StatRangeBar] = {}
+var _stat_values: Dictionary[StringName, Label] = {}
 
 @onready var _cards_box: VBoxContainer = %Cards
 @onready var _hint_label: Label = %HintLabel
+@onready var _details: VBoxContainer = %Details
+@onready var _details_title: Label = %DetailsTitle
+@onready var _stats_grid: GridContainer = %StatsGrid
+
+
+func _ready() -> void:
+	for stat in WorkerDef.STAT_KEYS:
+		var name_label := Label.new()
+		name_label.text = STAT_NAMES[stat]
+		name_label.add_theme_font_size_override("font_size", DETAIL_FONT_SIZE)
+		var bar := StatRangeBar.new()
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var value := Label.new()
+		value.name = String(stat).to_pascal_case() + "Value"
+		value.custom_minimum_size = Vector2(52, 0)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.add_theme_font_size_override("font_size", DETAIL_FONT_SIZE)
+		_stats_grid.add_child(name_label)
+		_stats_grid.add_child(bar)
+		_stats_grid.add_child(value)
+		_stat_bars[stat] = bar
+		_stat_values[stat] = value
 
 
 func bind(session: GameSession) -> void:
@@ -32,12 +67,18 @@ func bind(session: GameSession) -> void:
 		_cards_box.add_child(card)
 		_cards[worker.id()] = card
 	session.workers.assignment_changed.connect(_refresh.unbind(3))
+	session.knowledge.estimate_changed.connect(_on_estimate_changed)
 	_refresh()
 
 
 func set_selected(worker_id: StringName) -> void:
 	_selected = worker_id
 	_refresh()
+
+
+## Seçili işçinin bir değerinin ekranda görünen metni ("40–80", "?").
+func shown_text(stat: StringName) -> String:
+	return _stat_values[stat].text
 
 
 func _refresh() -> void:
@@ -52,6 +93,24 @@ func _refresh() -> void:
 		)
 		card.set_pressed_no_signal(worker.id() == _selected)
 	_hint_label.text = "Şimdi bir tezgaha dokun" if _selected != &"" else "İşçi seç"
+	_refresh_details()
+
+
+func _refresh_details() -> void:
+	_details.visible = _selected != &""
+	if _selected == &"":
+		return
+	var definition := _session.workers.workers[_selected].definition
+	_details_title.text = "%s, %d" % [definition.display_name, definition.age]
+	for stat in WorkerDef.STAT_KEYS:
+		var estimate := _session.knowledge.estimate(_selected, stat)
+		_stat_bars[stat].set_estimate(estimate)
+		_stat_values[stat].text = estimate.text()
+
+
+func _on_estimate_changed(worker_id: StringName, _stat: StringName) -> void:
+	if worker_id == _selected:
+		_refresh_details()
 
 
 func _on_card_pressed(worker_id: StringName) -> void:

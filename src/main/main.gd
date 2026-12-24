@@ -8,6 +8,7 @@ extends Node2D
 @onready var _production_panel: ProductionPanel = $UI/ProductionPanel
 @onready var _roster_panel: RosterPanel = $UI/RosterPanel
 @onready var _offers_dialog: OffersDialog = $UI/OffersDialog
+@onready var _shop_dialog: ShopDialog = $UI/ShopDialog
 @onready var _day_end_screen: DayEndScreen = $UI/DayEndScreen
 @onready var _game_over_screen: GameOverScreen = $UI/GameOverScreen
 @onready var _selection: SelectionController = $SelectionController
@@ -28,11 +29,13 @@ func _ready() -> void:
 	_production_panel.bind(session)
 	_roster_panel.bind(session)
 	_offers_dialog.bind(session)
+	_shop_dialog.bind(session)
 	_day_end_screen.bind(session)
 	_game_over_screen.bind(session)
 	_selection.bind(session, _workshop, _roster_panel)
 
 	_orders_panel.offers_requested.connect(_offers_dialog.open)
+	_hud.shop_requested.connect(_shop_dialog.open)
 	_game_over_screen.restart_requested.connect(_on_restart_requested)
 
 

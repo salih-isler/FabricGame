@@ -19,6 +19,7 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `defect_base_chance` | ondalık (0–1) | Dikkati 0 olan işçinin bir adımda hata yapma olasılığı; dikkat 100'de 0 |
 | `fatigue` | nesne | `per_minute` (çalışılan dakikada yorgunluk), `slowdown` (tam yorgunlukta hız kaybı), `break_threshold`, `break_minutes`, `break_recovery` |
 | `morale` | nesne | `speed_effect`, `defect_effect` (moral 50'den sapmanın etkisi), `daily_drift` (gece olağan morale yaklaşma), `overwork_penalty` |
+| `knowledge` | nesne | Tahmini değerler: `initial_width`, `min_width`, `observe_minutes` (bu kadar izlemede bir daralır), `shrink`, `afternoon_start` (dayanıklılık bu saatten sonra gözlenir), `reveal_minutes` (değer başına: 0 = baştan bilinir, -1 = izlemeyle açılmaz) |
 | `starting_money`, `credit_limit` | sayı | Başlangıç kasası; malzeme alırken inilebilecek en düşük kasa (-credit_limit) |
 | `debt_installments` | liste | `{ "day": 7, "amount": 40000 }`: o günün sonunda ödenemezse iflas |
 | `defect_fix_chance` | ondalık (0–1) | "fixes_others_defects" özellikli işçinin gelen hatayı düzeltme olasılığı |
@@ -74,3 +75,13 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `offer_day` | gün | Teklifin geldiği gün; o gün kabul edilmezse düşer |
 | `due_day` | gün | Bu günün sonuna kadar teslim edilmezse sipariş kaçar |
 | `description` | metin (isteğe bağlı) | Teklif kartındaki açıklama |
+
+## upgrades/*.json
+
+| Alan | Tür | Açıklama |
+| --- | --- | --- |
+| `id`, `name`, `description` | metin | |
+| `price` | sayı | Kasadan peşin ödenir (kredi kullanılmaz) |
+| `unlock_day` | gün | Bu günden itibaren satın alınabilir |
+| `effects.observation_multiplier` | ondalık (isteğe bağlı) | İzlemenin verdiği bilgi çarpanı |
+| `effects.reveal` | nesne (isteğe bağlı) | `{ "stamina": 16 }`: değeri herkes için bu genişlikte açar ya da daraltır |

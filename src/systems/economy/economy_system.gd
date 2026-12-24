@@ -18,6 +18,7 @@ var completed: Array[OrderState] = []
 var failed: Array[OrderState] = []
 var _data: GameData
 var _materials_today := 0
+var _investments_today := 0
 var _rejected_seen := 0
 
 
@@ -58,6 +59,15 @@ func pay_materials(product: ProductDef) -> bool:
 	return true
 
 
+## Eklenti gibi yatırımlar: kredi kullanılmaz, kasada para olmalı.
+func spend_investment(amount: int) -> bool:
+	if money < amount:
+		return false
+	_change_money(-amount)
+	_investments_today += amount
+	return true
+
+
 ## Bir ürün için bekleyen sipariş adedi (kabul edilmiş siparişlerde kalan).
 func demand_for(product_id: StringName) -> int:
 	var total := 0
@@ -78,9 +88,11 @@ func daily_wages(workers: WorkerSystem) -> int:
 func close_day(day: int, production: ProductionSystem, workers: WorkerSystem) -> DayReport:
 	var report := DayReport.new()
 	report.day = day
-	report.money_start = money + _materials_today
+	report.money_start = money + _materials_today + _investments_today
 	report.materials = _materials_today
+	report.investments = _investments_today
 	_materials_today = 0
+	_investments_today = 0
 	report.rejected_today = production.rejected.size() - _rejected_seen
 	_rejected_seen = production.rejected.size()
 

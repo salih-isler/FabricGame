@@ -40,6 +40,8 @@ func show_report(report: DayReport) -> void:
 		_add_line("Bugün teslimat yok", "", Color.WHITE)
 	_add_line("Maaşlar", UiFormat.signed_money(-report.wages), Color.WHITE)
 	_add_line("Malzeme", UiFormat.signed_money(-report.materials), Color.WHITE)
+	if report.investments > 0:
+		_add_line("Yatırım", UiFormat.signed_money(-report.investments), Color.WHITE)
 	if report.installment > 0:
 		if report.installment_paid:
 			_add_line("Borç taksiti", UiFormat.signed_money(-report.installment), Color.WHITE)

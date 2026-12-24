@@ -2,8 +2,12 @@ class_name FinishedPile
 extends Node2D
 ## Biten ürünlerin bırakıldığı yığın: en fazla birkaç küp üst üste ve toplam sayı.
 
-const MAX_VISIBLE_ITEMS := 6
-const STACK_STEP := 12.0
+const MAX_VISIBLE_ITEMS := 8
+## Bir kattaki ürün yerleşimi (2x2, izometrik); katlar üst üste biner.
+const LAYER_OFFSETS: Array[Vector2] = [
+	Vector2(0, -6), Vector2(-13, 0), Vector2(13, 0), Vector2(0, 6)
+]
+const LAYER_HEIGHT := 14.0
 ## Boşken de görünen palet (izometrik elmas).
 const PALLET_SIZE := Vector2(76, 38)
 const PALLET_COLOR := Color(0.45, 0.33, 0.2)
@@ -29,7 +33,13 @@ func set_count(value: int) -> void:
 
 
 func drop_point() -> Vector2:
-	return global_position + Vector2(0, -STACK_STEP * mini(count, MAX_VISIBLE_ITEMS))
+	return global_position + _slot(mini(count, MAX_VISIBLE_ITEMS - 1)) * global_scale.y
+
+
+func _slot(index: int) -> Vector2:
+	@warning_ignore("integer_division")
+	var layer := index / LAYER_OFFSETS.size()
+	return LAYER_OFFSETS[index % LAYER_OFFSETS.size()] + Vector2(0, -LAYER_HEIGHT * layer)
 
 
 func _draw() -> void:
@@ -44,4 +54,4 @@ func _draw() -> void:
 	var item_color := ProductItem.DEFECT_COLOR if reject else ProductItem.COLOR
 	var floor_offset := Vector2(0, -18.0) if reject else Vector2.ZERO
 	for i in mini(count, MAX_VISIBLE_ITEMS):
-		ProductItem.draw_item_cube(self, floor_offset + Vector2(0, -STACK_STEP * i), item_color)
+		ProductItem.draw_item_cube(self, floor_offset + _slot(i), item_color)

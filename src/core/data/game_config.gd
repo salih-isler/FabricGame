@@ -28,6 +28,17 @@ var morale_defect_effect: float
 var morale_daily_drift: float
 ## Günü aşırı yorgun bitiren işçinin moral kaybı.
 var morale_overwork_penalty: int
+## Tahmini değerler (görev 2.1): ilk aralık genişliği, gözlemle inilebilecek en dar genişlik.
+var knowledge_initial_width: int
+var knowledge_min_width: int
+## Bu kadar gözlem dakikasında bir aralık daralır.
+var knowledge_observe_minutes: int
+## Her daralmada genişlikten düşülen oran.
+var knowledge_shrink: float
+## Dayanıklılık yalnız bu saatten sonra gözlenebilir (öğleden sonra yorulma).
+var knowledge_afternoon_start: int
+## Gizli değer kaç gözlem dakikasında açılır. 0 = baştan bilinir, -1 = gözlemle açılmaz.
+var knowledge_reveal_minutes: Dictionary[StringName, int] = {}
 ## Oyun başındaki kasa (₺).
 var starting_money: int
 ## Malzeme alırken kasanın inebileceği en düşük değer: -credit_limit (₺).
@@ -55,6 +66,15 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 	config.morale_defect_effect = reader.read_float(morale, "defect_effect", 0.0, 1.0)
 	config.morale_daily_drift = reader.read_float(morale, "daily_drift", 0.0, 1.0)
 	config.morale_overwork_penalty = reader.read_int(morale, "overwork_penalty", 0, 100)
+	var knowledge := reader.read_dict(data, "knowledge")
+	config.knowledge_initial_width = reader.read_int(knowledge, "initial_width", 1, 100)
+	config.knowledge_min_width = reader.read_int(knowledge, "min_width", 0, 100)
+	config.knowledge_observe_minutes = reader.read_int(knowledge, "observe_minutes", 1, 10000)
+	config.knowledge_shrink = reader.read_float(knowledge, "shrink", 0.0, 1.0)
+	config.knowledge_afternoon_start = reader.read_clock(knowledge, "afternoon_start")
+	var reveal := reader.read_dict(knowledge, "reveal_minutes")
+	for stat in WorkerDef.STAT_KEYS:
+		config.knowledge_reveal_minutes[stat] = reader.read_int(reveal, stat, -1, 100000)
 	config.starting_money = reader.read_int(data, "starting_money", 0, 100000000)
 	config.credit_limit = reader.read_int(data, "credit_limit", 0, 100000000)
 	for raw in reader.read_array(data, "debt_installments", true):

@@ -18,6 +18,14 @@
     "daily_drift": 0.2,
     "overwork_penalty": 5
   },
+  "knowledge": {
+    "initial_width": 40,
+    "min_width": 10,
+    "observe_minutes": 90,
+    "shrink": 0.25,
+    "afternoon_start": "13:00",
+    "reveal_minutes": { "speed": 0, "morale": 0, "attention": 240, "stamina": 300, "teamwork": -1 }
+  },
   "starting_money": 6000,
   "credit_limit": 10000,
   "debt_installments": [{ "day": 7, "amount": 40000 }]

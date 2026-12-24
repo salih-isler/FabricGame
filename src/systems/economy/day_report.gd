@@ -20,6 +20,7 @@ var money_start: int
 var income: int = 0
 var wages: int = 0
 var materials: int = 0
+var investments: int = 0
 var installment: int = 0
 var installment_paid := false
 var deliveries: Array[Delivery] = []
@@ -30,7 +31,7 @@ var money_end: int
 
 
 func expenses() -> int:
-	return wages + materials + (installment if installment_paid else 0)
+	return wages + materials + investments + (installment if installment_paid else 0)
 
 
 func net() -> int:

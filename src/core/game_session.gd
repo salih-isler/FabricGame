@@ -6,6 +6,7 @@ extends RefCounted
 
 ## Gün kapandı: teslimat, maaş ve taksit işlendi.
 signal day_closed(report: DayReport)
+signal upgrade_bought(upgrade_id: StringName)
 ## Oyun bitti (şimdilik yalnız iflas).
 signal game_over(reason: StringName, report: DayReport)
 
@@ -19,6 +20,9 @@ var production: ProductionSystem
 var workers: WorkerSystem
 var economy: EconomySystem
 var effects: EffectSystem
+var knowledge: KnowledgeSystem
+## Satın alınmış eklentiler.
+var owned_upgrades: Array[StringName] = []
 var is_over := false
 var last_report: DayReport
 
@@ -37,6 +41,7 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	effects = EffectSystem.new()
 	workers.effects = effects
 	production.rng.seed = rng.randi()
+	knowledge = KnowledgeSystem.new(data, workers, rng.randi())
 	economy = EconomySystem.new(data)
 	time.day_ended.connect(_on_day_ended)
 	time.phase_changed.connect(_on_phase_changed)
@@ -50,6 +55,7 @@ func tick_minute() -> void:
 	if time.advance_minute():
 		production.tick_minute()
 		workers.tick_minute(production)
+		knowledge.observe_minute(production, time.minute_of_day)
 
 
 ## Ürünü üretime alır: malzemesi ödenir, reçetenin ilk istasyonuna girer.
@@ -64,6 +70,30 @@ func can_release(product_id: StringName) -> bool:
 	if is_over or not production.can_produce(product_id):
 		return false
 	return economy.can_afford(data.products[product_id].material_cost)
+
+
+func can_buy_upgrade(upgrade_id: StringName) -> bool:
+	if is_over or not data.upgrades.has(upgrade_id) or upgrade_id in owned_upgrades:
+		return false
+	var upgrade := data.upgrades[upgrade_id]
+	return time.day >= upgrade.unlock_day and economy.money >= upgrade.price
+
+
+func buy_upgrade(upgrade_id: StringName) -> bool:
+	if not can_buy_upgrade(upgrade_id):
+		return false
+	var upgrade := data.upgrades[upgrade_id]
+	economy.spend_investment(upgrade.price)
+	owned_upgrades.append(upgrade_id)
+	_apply_upgrade(upgrade)
+	upgrade_bought.emit(upgrade_id)
+	return true
+
+
+func _apply_upgrade(upgrade: UpgradeDef) -> void:
+	knowledge.observation_multiplier *= upgrade.observation_multiplier
+	for stat in upgrade.reveal:
+		knowledge.reveal_all(stat, upgrade.reveal[stat])
 
 
 func _on_day_ended(day: int) -> void:

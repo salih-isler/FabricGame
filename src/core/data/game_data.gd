@@ -10,6 +10,7 @@ const WORKERS_DIR := "workers"
 const STATIONS_DIR := "stations"
 const PRODUCTS_DIR := "products"
 const ORDERS_DIR := "orders"
+const UPGRADES_DIR := "upgrades"
 
 static var _default: GameData
 
@@ -19,6 +20,7 @@ var workers: Dictionary[StringName, WorkerDef] = {}
 var stations: Dictionary[StringName, StationDef] = {}
 var products: Dictionary[StringName, ProductDef] = {}
 var orders: Dictionary[StringName, OrderDef] = {}
+var upgrades: Dictionary[StringName, UpgradeDef] = {}
 var errors: Array[String] = []
 
 
@@ -43,6 +45,8 @@ static func load_from(root: String) -> GameData:
 		data._add(data.products, ProductDef.from_dict(raw.data, raw.reader), raw)
 	for raw in data._read_folder(root.path_join(ORDERS_DIR), true):
 		data._add(data.orders, OrderDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(UPGRADES_DIR), true):
+		data._add(data.upgrades, UpgradeDef.from_dict(raw.data, raw.reader), raw)
 	data._check_references()
 	return data
 
@@ -58,6 +62,13 @@ func orders_offered_on(day: int) -> Array[OrderDef]:
 	for order_id in IdSort.sorted(orders.keys()):
 		if orders[order_id].offer_day == day:
 			result.append(orders[order_id])
+	return result
+
+
+func upgrade_list() -> Array[UpgradeDef]:
+	var result: Array[UpgradeDef] = []
+	for upgrade_id in IdSort.sorted(upgrades.keys()):
+		result.append(upgrades[upgrade_id])
 	return result
 
 
