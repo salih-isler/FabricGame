@@ -70,6 +70,7 @@ static func to_dict(session: GameSession) -> Dictionary:
 			"other_today": economy._other_today,
 			"rejected_seen": economy._rejected_seen,
 		},
+		"facility": _facility_to_dict(session.facility),
 		"production": _production_to_dict(production),
 		"workers": _workers_to_dict(session.workers),
 		"knowledge": _knowledge_to_dict(session.knowledge),
@@ -105,6 +106,7 @@ static func from_dict(save: Dictionary, data: GameData = null) -> GameSession:
 	session.time.speed = int(time_data.get("speed", 1))
 
 	_load_economy(session, save.get("economy", {}))
+	_load_facility(session, save.get("facility", {}))
 	_load_production(session, save.get("production", {}))
 	_load_workers(session, save.get("workers", {}))
 	_load_knowledge(session, save.get("knowledge", {}))
@@ -129,6 +131,7 @@ static func from_dict(save: Dictionary, data: GameData = null) -> GameSession:
 	session.owned_upgrades.assign(
 		save.get("owned_upgrades", []).map(func(u: String) -> StringName: return StringName(u))
 	)
+	session.refresh_capacities()
 	session.is_over = save.get("is_over", false) == true
 	session.ending_id = StringName(save.get("ending", ""))
 	return session
@@ -159,6 +162,36 @@ static func _defect_to_dict(defect: ProductDefect) -> Dictionary:
 		"description": defect.description,
 		"worker": String(defect.worker_id),
 	}
+
+
+static func _facility_to_dict(facility: FacilitySystem) -> Dictionary:
+	return {
+		"stage": facility.stage,
+		"grid": [facility.grid_size.x, facility.grid_size.y],
+		"placements": facility.placements.map(_placement_to_dict),
+	}
+
+
+static func _placement_to_dict(item: MachinePlacement) -> Dictionary:
+	return {
+		"id": String(item.instance_id),
+		"type": String(item.type_id),
+		"cell": [item.cell.x, item.cell.y],
+	}
+
+
+static func _load_facility(session: GameSession, raw: Dictionary) -> void:
+	var facility := session.facility
+	facility.stage = int(raw.get("stage", 1))
+	var grid: Array = raw.get("grid", [facility.grid_size.x, facility.grid_size.y])
+	facility.grid_size = Vector2i(int(grid[0]), int(grid[1]))
+	for saved in raw.get("placements", []):
+		var cell: Array = saved.get("cell", [0, 0])
+		facility.restore(
+			StringName(saved.get("id", "")),
+			StringName(saved.get("type", "")),
+			Vector2i(int(cell[0]), int(cell[1]))
+		)
 
 
 static func _production_to_dict(production: ProductionSystem) -> Dictionary:

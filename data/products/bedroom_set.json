@@ -1,0 +1,12 @@
+{
+  "id": "bedroom_set",
+  "name": "Yatak odası takımı",
+  "sale_price": 42000,
+  "material_cost": 14000,
+  "steps": [
+    { "station": "cnc", "minutes": 90 },
+    { "station": "edge_bander", "minutes": 80 },
+    { "station": "assembly", "minutes": 150 },
+    { "station": "painting", "minutes": 90 }
+  ]
+}

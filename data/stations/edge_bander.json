@@ -1,0 +1,9 @@
+{
+  "id": "edge_bander",
+  "name": "Kenar bantlama",
+  "visual": "edge_bander",
+  "color": "#1e8449",
+  "price": 22000,
+  "stage": 3,
+  "defects": ["Kabaran kaplama", "Eğri bant"]
+}

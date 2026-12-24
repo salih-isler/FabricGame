@@ -1,0 +1,9 @@
+{
+  "id": "warehouse",
+  "name": "Depo",
+  "description": "Yandaki kilitli depoyu kirala. Biten ürünler için yer açılır; depo doluyken son makine bekler.",
+  "price": 12000,
+  "unlock_day": 1,
+  "stage": 2,
+  "effects": { "storage": 40 }
+}

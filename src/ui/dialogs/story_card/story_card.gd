@@ -49,6 +49,7 @@ func _show_current() -> void:
 	_title.text = event.title
 	_body.text = event.text
 	for child in _choices.get_children():
+		_choices.remove_child(child)
 		child.queue_free()
 	for index in event.choices.size():
 		var choice := event.choices[index]

@@ -17,7 +17,8 @@ func current_step() -> ProductStep:
 	return product.steps[step_index]
 
 
-func current_station_id() -> StringName:
+## Mevcut adımın istasyon türü (hangi makinede yapılacağı üretim sistemince seçilir).
+func current_station_type() -> StringName:
 	return current_step().station_id
 
 

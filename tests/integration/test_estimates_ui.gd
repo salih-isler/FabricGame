@@ -54,6 +54,8 @@ func test_shop_buttons_reflect_state() -> void:
 	shop.bind(_session)
 	shop.open()
 	await wait_physics_frames(1)
-	var button: Button = shop.get_node("%Cards/Notebook").find_child("BuyButton", true, false)
+	var button: Button = shop.get_node("%UpgradeCards/Notebook").find_child(
+		"BuyButton", true, false
+	)
 	assert_true(button.disabled, "1. gün kilitli")
 	assert_eq(button.text, "4. gün")

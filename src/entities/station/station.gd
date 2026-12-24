@@ -40,6 +40,11 @@ var broken := false:
 	set(value):
 		broken = value
 		queue_redraw()
+## Depo dolu: son adımı biten ürün makinede bekliyor.
+var blocked := false:
+	set(value):
+		blocked = value
+		queue_redraw()
 var highlighted := false:
 	set(value):
 		highlighted = value
@@ -50,13 +55,15 @@ var _time := 0.0
 @onready var _queue_label: Label = $QueueLabel
 
 
-func setup(definition: StationDef, p_cell: Vector2i, world_position: Vector2) -> void:
-	station_id = definition.id
+func setup(
+	definition: StationDef, p_cell: Vector2i, world_position: Vector2, instance_id: StringName = &""
+) -> void:
+	station_id = instance_id if instance_id != &"" else definition.id
 	cell = p_cell
 	position = world_position
 	color = definition.color
 	visual = definition.visual
-	name = String(definition.id).to_pascal_case()
+	name = String(station_id).to_pascal_case()
 	_name_label.text = definition.display_name
 	set_queue_count(0)
 
@@ -106,12 +113,22 @@ func _draw() -> void:
 			_draw_assembly(half)
 		&"paint_booth":
 			_draw_paint_booth(half)
+		&"panel_saw":
+			_draw_panel_saw(half)
+		&"edge_bander":
+			_draw_edge_bander(half)
+		&"upholstery":
+			_draw_upholstery(half)
+		&"cnc":
+			_draw_cnc(half)
 		_:
 			IsoDraw.table(self, Vector2.ZERO, half, BENCH_HEIGHT, WOOD_COLOR)
 	if busy:
 		_draw_progress_bar(Vector2(0, -BAR_HEIGHT))
 	if broken:
 		_draw_broken()
+	if blocked:
+		_draw_blocked()
 
 
 func _draw_saw(half: Vector2) -> void:
@@ -213,6 +230,25 @@ func _draw_progress_bar(anchor: Vector2) -> void:
 	draw_rect(Rect2(origin, fill), PROGRESS_FILL_COLOR)
 
 
+## Yeni kurulan makine yaylanarak belirir.
+func appear() -> void:
+	var base_scale := scale
+	scale = base_scale * 0.2
+	modulate.a = 0.0
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "scale", base_scale, 0.45).set_trans(Tween.TRANS_BACK).set_ease(
+		Tween.EASE_OUT
+	)
+	tween.tween_property(self, "modulate:a", 1.0, 0.25)
+
+
+func _draw_blocked() -> void:
+	var mark := Vector2(26, -BAR_HEIGHT + 2)
+	draw_rect(Rect2(mark - Vector2(10, 10), Vector2(20, 20)), Color(0.95, 0.6, 0.1))
+	draw_line(mark + Vector2(0, -6), mark + Vector2(0, 2), Color.WHITE, 2.5)
+	draw_circle(mark + Vector2(0, 6), 1.5, Color.WHITE)
+
+
 func _draw_broken() -> void:
 	for i in 4:
 		var rise := fmod(_time * 18.0 + i * 9.0, 36.0)
@@ -222,3 +258,62 @@ func _draw_broken() -> void:
 	draw_circle(mark, 11.0, Color(0.75, 0.15, 0.12))
 	draw_line(mark + Vector2(-5, -5), mark + Vector2(5, 5), Color.WHITE, 2.5)
 	draw_line(mark + Vector2(5, -5), mark + Vector2(-5, 5), Color.WHITE, 2.5)
+
+
+func _draw_panel_saw(half: Vector2) -> void:
+	# Geniş masalı daire testere: uzun tabla, ortada bıçak, kenarda paralel cetvel.
+	var wide := Vector2(half.x * 1.2, half.y * 1.2)
+	IsoDraw.box(self, Vector2.ZERO, wide * 0.7, BENCH_HEIGHT - 6.0, color.darkened(0.2))
+	var top := Vector2(0, -BENCH_HEIGHT)
+	IsoDraw.diamond(self, top, wide, METAL_COLOR.lightened(0.1))
+	var blade_center := top + Vector2(0, -8)
+	draw_colored_polygon(
+		IsoDraw.upright_circle_points(blade_center, 10.0), METAL_COLOR.lightened(0.3)
+	)
+	for i in 5:
+		var angle := _time * 14.0 + TAU * i / 5.0
+		var tooth := blade_center + Vector2(cos(angle) * 9.0, sin(angle) * 9.0 + cos(angle) * 4.0)
+		draw_circle(tooth, 1.4, METAL_COLOR.darkened(0.4))
+	draw_line(top + Vector2(-wide.x * 0.6, -2), top + Vector2(0, -wide.y * 0.9), color, 3.0)
+
+
+func _draw_edge_bander(half: Vector2) -> void:
+	# Kenar bantlama: uzun gövde, üstte bant makarası, yandan geçen levha.
+	IsoDraw.box(
+		self, Vector2.ZERO, Vector2(half.x * 1.15, half.y * 0.75), BENCH_HEIGHT + 6.0, color
+	)
+	var top := Vector2(0, -BENCH_HEIGHT - 6.0)
+	var reel := top + Vector2(-10, -10)
+	draw_circle(reel, 9.0, Color(0.25, 0.25, 0.28))
+	draw_circle(reel, 4.0, Color(0.85, 0.75, 0.45))
+	var spin := _time * 6.0
+	draw_line(reel, reel + Vector2(cos(spin), sin(spin)) * 8.0, Color(0.6, 0.6, 0.6), 1.5)
+	IsoDraw.box(self, top + Vector2(12, 4), Vector2(14, 7), 4.0, Color(0.87, 0.72, 0.5))
+
+
+func _draw_upholstery(half: Vector2) -> void:
+	# Döşeme tezgahı: masa üstünde kumaş topu ve yarım kanepe minderi, yanda dikiş makinesi.
+	IsoDraw.table(self, Vector2.ZERO, half * 1.1, BENCH_HEIGHT, WOOD_COLOR.lightened(0.05))
+	var top := Vector2(0, -BENCH_HEIGHT)
+	IsoDraw.box(self, top + Vector2(-8, 0), Vector2(16, 8), 8.0, color.lightened(0.1))
+	draw_circle(top + Vector2(14, -6), 6.0, color.darkened(0.2))
+	var machine := top + Vector2(10, 6)
+	IsoDraw.box(self, machine, Vector2(6, 3), 10.0, Color(0.9, 0.9, 0.88))
+	var needle := sin(_time * 30.0) * 2.0 if busy else 0.0
+	draw_line(machine + Vector2(-4, -10), machine + Vector2(-4, -6 + needle), METAL_COLOR, 1.5)
+
+
+func _draw_cnc(half: Vector2) -> void:
+	# CNC: kapalı kabin, cam kapak, üstte gezen kafa ve yanıp sönen ışık.
+	var cabin := half * 1.1
+	IsoDraw.box(self, Vector2.ZERO, cabin, 48.0, Color(0.85, 0.87, 0.9))
+	var top := Vector2(0, -48.0)
+	IsoDraw.diamond(self, top, cabin * 0.8, color)
+	var travel := sin(_time * 2.5) * cabin.x * 0.4 if busy else 0.0
+	IsoDraw.box(self, top + Vector2(travel, 0), Vector2(6, 3), 8.0, METAL_COLOR.darkened(0.2))
+	var lamp_on := busy and fmod(_time, 1.0) < 0.5
+	draw_circle(
+		top + Vector2(cabin.x * 0.7, -6),
+		3.0,
+		Color(0.3, 1.0, 0.4) if lamp_on else Color(0.2, 0.35, 0.2)
+	)

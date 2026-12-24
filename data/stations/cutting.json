@@ -3,5 +3,7 @@
   "name": "Kesim",
   "visual": "saw",
   "color": "#c0392b",
+  "price": 9000,
+  "stage": 1,
   "defects": ["Eğri kesim", "Ölçü hatası"]
 }

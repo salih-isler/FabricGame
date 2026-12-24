@@ -7,6 +7,8 @@ extends Node2D
 signal worker_tapped(worker_id: StringName)
 signal station_tapped(station_id: StringName)
 signal floor_tapped(cell: Vector2i)
+## Atölye büyüdü; kamera sınırları güncellenmeli.
+signal world_resized(rect: Rect2)
 
 const FLOOR_SOURCE_ID := 0
 const LIGHT_TILE := Vector2i(0, 0)
@@ -31,10 +33,13 @@ var _production: ProductionSystem
 var _worker_system: WorkerSystem
 var _time: TimeSystem
 var _idle_cells: Array[Vector2i] = []
+var _data: GameData
 var _touch_start := {}
 
 @onready var _floor: TileMapLayer = $Floor
 @onready var _walls: WorkshopWalls = $Walls
+## Makine yerleştirirken boş hücreleri gösterir.
+@onready var _placement_overlay: PlacementOverlay = $PlacementOverlay
 ## Derinlik sıralı (y-sort) katman: istasyonlar, yığın, işçiler.
 @onready var _objects: Node2D = $Objects
 ## Taşınan ürünler; her şeyin üstünde çizilir.
@@ -47,12 +52,15 @@ func _ready() -> void:
 
 ## Odayı verideki boyutla kurar; istasyonları ve yığını yerleşim dosyasındaki hücrelere koyar.
 func setup(data: GameData) -> void:
+	_data = data
 	rebuild(data.config.workshop_size)
 	_clear_objects()
 	_idle_cells = data.layout.idle_cells.duplicate()
 	for station_id in data.layout.station_cells:
 		if data.stations.has(station_id):
-			_add_station(data.stations[station_id], data.layout.station_cells[station_id])
+			_add_station(
+				data.stations[station_id], data.layout.station_cells[station_id], station_id
+			)
 	finished_pile = PILE_SCENE.instantiate()
 	_objects.add_child(finished_pile)
 	finished_pile.position = grid.cell_to_world(data.layout.output_cell)
@@ -73,11 +81,30 @@ func bind_production(production: ProductionSystem) -> void:
 	production.station_broken_changed.connect(_on_station_broken_changed)
 	production.defect_made.connect(_on_defect_made)
 	production.defect_fixed.connect(_on_defect_fixed)
+	production.stock_changed.connect(_on_stock_changed)
+	production.blocked_changed.connect(_on_blocked_changed)
 	for station_id in stations:
 		_refresh_station(station_id)
 		stations[station_id].broken = production.stations[station_id].is_broken()
 	finished_pile.set_count(production.finished.size())
 	reject_bin.set_count(production.rejected.size())
+
+
+## Tesisi izler: kayıttan ya da mağazadan gelen makineleri ekler, genişlemede zemini büyütür.
+func bind_facility(facility: FacilitySystem) -> void:
+	if facility.grid_size != grid_size:
+		rebuild(facility.grid_size)
+		world_resized.emit(get_world_rect())
+	for placement in facility.placements:
+		if not stations.has(placement.instance_id):
+			_on_machine_placed(placement)
+	facility.machine_placed.connect(_on_machine_placed)
+	facility.expanded.connect(_on_expanded)
+
+
+## Yerleştirme modu: boş hücreler vurgulanır. Boş liste modu kapatır.
+func set_placement_cells(cells: Array[Vector2i]) -> void:
+	_placement_overlay.show_cells(grid, cells)
 
 
 ## İşçi karakterlerini oluşturur ve atamaları izler.
@@ -165,12 +192,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		handle_tap(get_canvas_transform().affine_inverse() * touch.position)
 
 
-func _add_station(definition: StationDef, cell: Vector2i) -> void:
+func _add_station(definition: StationDef, cell: Vector2i, instance_id: StringName) -> Station:
 	var station: Station = STATION_SCENE.instantiate()
 	_objects.add_child(station)
 	station.tile_size = Vector2(grid.tile_size)
-	station.setup(definition, cell, grid.cell_to_world(cell))
-	stations[definition.id] = station
+	station.setup(definition, cell, grid.cell_to_world(cell), instance_id)
+	stations[instance_id] = station
+	return station
 
 
 func _clear_objects() -> void:
@@ -227,6 +255,30 @@ func _on_assignment_changed(
 	worker.walk_to(_home_point(state), look)
 	_refresh_station(station_id)
 	_refresh_station(previous)
+
+
+func _on_machine_placed(placement: MachinePlacement) -> void:
+	if stations.has(placement.instance_id) or not _data.stations.has(placement.type_id):
+		return
+	var station := _add_station(
+		_data.stations[placement.type_id], placement.cell, placement.instance_id
+	)
+	station.appear()
+	_refresh_station(placement.instance_id)
+
+
+func _on_expanded(_stage: int, new_size: Vector2i) -> void:
+	rebuild(new_size)
+	world_resized.emit(get_world_rect())
+
+
+func _on_stock_changed() -> void:
+	finished_pile.set_count(_production.finished.size())
+
+
+func _on_blocked_changed(station_id: StringName, is_blocked: bool) -> void:
+	if stations.has(station_id):
+		stations[station_id].blocked = is_blocked
 
 
 func _on_worker_condition_changed(worker_id: StringName) -> void:

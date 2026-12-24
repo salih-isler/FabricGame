@@ -1,0 +1,9 @@
+{
+  "id": "pickup_truck",
+  "name": "Kamyonet",
+  "description": "Kendi kamyonetin olur: günde daha çok ürün teslim edilir.",
+  "price": 18000,
+  "unlock_day": 1,
+  "stage": 2,
+  "effects": { "delivery": 30 }
+}

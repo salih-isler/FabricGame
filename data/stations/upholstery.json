@@ -1,0 +1,9 @@
+{
+  "id": "upholstery",
+  "name": "Döşeme ve dikiş",
+  "visual": "upholstery",
+  "color": "#922b21",
+  "price": 18000,
+  "stage": 3,
+  "defects": ["Buruşuk kumaş", "Yamuk dikiş"]
+}

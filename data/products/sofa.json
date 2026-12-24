@@ -1,0 +1,11 @@
+{
+  "id": "sofa",
+  "name": "Kanepe",
+  "sale_price": 14000,
+  "material_cost": 4500,
+  "steps": [
+    { "station": "cutting", "minutes": 50 },
+    { "station": "upholstery", "minutes": 120 },
+    { "station": "assembly", "minutes": 50 }
+  ]
+}

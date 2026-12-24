@@ -1,0 +1,12 @@
+{
+  "id": "wardrobe",
+  "name": "Dolap",
+  "sale_price": 9000,
+  "material_cost": 2800,
+  "steps": [
+    { "station": "panel_saw", "minutes": 50 },
+    { "station": "edge_bander", "minutes": 45 },
+    { "station": "assembly", "minutes": 70 },
+    { "station": "painting", "minutes": 40 }
+  ]
+}

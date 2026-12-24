@@ -1,12 +1,20 @@
 class_name SelectionController
 extends Node
-## İşçi seçme ve atama etkileşimi: işçiye (haritada ya da listede) dokun → seçilir,
-## sonra tezgaha dokun → oraya atanır. Boş zemine dokunmak seçimi kaldırır.
+## Atölyedeki dokunma etkileşimleri:
+##   - İşçi seçme ve atama: işçiye (haritada ya da listede) dokun → seçilir, tezgaha dokun →
+##     oraya atanır. Boş zemine dokunmak seçimi kaldırır.
+##   - Makine yerleştirme: mağazadan makine seçilince boş hücreler yanar; birine dokunmak
+##     makineyi satın alıp oraya kurar.
 ## Görüntü ile sistem arasındaki yapıştırıcıdır; hesap yapmaz.
 
 signal selection_changed(worker_id: StringName)
+## Yerleştirme modu açıldı (tür) ya da kapandı (&"").
+signal placement_changed(type_id: StringName)
+## Yerleştirme denemesi başarısız; neden (ör. "Kasada yeterli para yok").
+signal placement_failed(reason: String)
 
 var selected: StringName = &""
+var placing_type: StringName = &""
 var _session: GameSession
 var _workshop: Workshop
 var _roster: RosterPanel
@@ -18,7 +26,7 @@ func bind(session: GameSession, workshop: Workshop, roster: RosterPanel) -> void
 	_roster = roster
 	workshop.worker_tapped.connect(_on_worker_chosen)
 	workshop.station_tapped.connect(_on_station_tapped)
-	workshop.floor_tapped.connect(_on_floor_tapped.unbind(1))
+	workshop.floor_tapped.connect(_on_floor_tapped)
 	roster.worker_selected.connect(_on_worker_chosen)
 
 
@@ -29,18 +37,48 @@ func select(worker_id: StringName) -> void:
 	selection_changed.emit(worker_id)
 
 
+## Makine yerleştirme modunu açar.
+func begin_placement(type_id: StringName) -> void:
+	if selected != &"":
+		select(&"")
+	placing_type = type_id
+	_workshop.set_placement_cells(_session.facility.free_cells())
+	placement_changed.emit(type_id)
+
+
+func cancel_placement() -> void:
+	if placing_type == &"":
+		return
+	placing_type = &""
+	_workshop.set_placement_cells([])
+	placement_changed.emit(&"")
+
+
 func _on_worker_chosen(worker_id: StringName) -> void:
+	if placing_type != &"":
+		return
 	# Seçili işçiye tekrar dokunmak seçimi kaldırır.
 	select(&"" if worker_id == selected else worker_id)
 
 
 func _on_station_tapped(station_id: StringName) -> void:
+	if placing_type != &"":
+		placement_failed.emit("Hücre dolu")
+		return
 	if selected == &"":
 		return
 	_session.workers.assign(selected, station_id)
 	select(&"")
 
 
-func _on_floor_tapped() -> void:
+func _on_floor_tapped(cell: Vector2i) -> void:
+	if placing_type != &"":
+		var problem := _session.machine_problem(placing_type, cell)
+		if problem != "":
+			placement_failed.emit(problem)
+			return
+		_session.buy_machine(placing_type, cell)
+		cancel_placement()
+		return
 	if selected != &"":
 		select(&"")

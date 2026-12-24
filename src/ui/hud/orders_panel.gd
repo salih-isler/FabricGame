@@ -34,6 +34,7 @@ func bind(session: GameSession) -> void:
 
 func _refresh() -> void:
 	for child in _lines.get_children():
+		_lines.remove_child(child)
 		child.queue_free()
 	var economy := _session.economy
 	var stock_left: Dictionary[StringName, int] = {}

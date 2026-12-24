@@ -1,0 +1,9 @@
+{
+  "id": "panel_saw",
+  "name": "Daire testere",
+  "visual": "panel_saw",
+  "color": "#b9770e",
+  "price": 14000,
+  "stage": 2,
+  "defects": ["Ölçü hatası", "Pürüzlü kenar"]
+}

@@ -3,5 +3,7 @@
   "name": "Boya",
   "visual": "paint_booth",
   "color": "#8e44ad",
+  "price": 8000,
+  "stage": 1,
   "defects": ["Akıntılı boya"]
 }

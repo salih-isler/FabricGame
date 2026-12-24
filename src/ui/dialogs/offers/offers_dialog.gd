@@ -32,6 +32,7 @@ func open() -> void:
 
 func _refresh() -> void:
 	for child in _cards.get_children():
+		_cards.remove_child(child)
 		child.queue_free()
 	for offer in _session.economy.offers:
 		_cards.add_child(_make_card(offer))

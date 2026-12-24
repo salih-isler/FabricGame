@@ -8,6 +8,10 @@ var color: Color
 var defects: Array[String] = []
 ## Geçici çizim türü: bench, saw, sander, assembly, paint_booth.
 var visual: StringName
+## Mağazadan bir tane daha almanın bedeli.
+var price: int
+## Satın alınabildiği en erken büyüme aşaması.
+var stage: int
 
 
 static func from_dict(data: Dictionary, reader: DataReader) -> StationDef:
@@ -17,4 +21,6 @@ static func from_dict(data: Dictionary, reader: DataReader) -> StationDef:
 	station.color = reader.read_color(data, "color")
 	station.defects = reader.read_string_array(data, "defects", false)
 	station.visual = StringName(reader.read_optional_string(data, "visual", "bench"))
+	station.price = reader.read_int(data, "price", 0, 100000000) if data.has("price") else 0
+	station.stage = reader.read_int(data, "stage", 1, 10) if data.has("stage") else 1
 	return station

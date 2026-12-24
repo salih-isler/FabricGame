@@ -3,13 +3,13 @@ extends MarginContainer
 ## Sol alttaki üretim paneli: her ürün için "üretime al" düğmesi ve üretimdeki/biten sayısı.
 ## Görev 1.7'de siparişlerle birlikte genişleyecek.
 
-const BUTTON_MIN_SIZE := Vector2(150, 64)
-const BUTTON_FONT_SIZE := 18
+const BUTTON_MIN_SIZE := Vector2(128, 60)
+const BUTTON_FONT_SIZE := 16
 
 var _session: GameSession
 var _product_buttons: Dictionary[StringName, Button] = {}
 
-@onready var _buttons: HBoxContainer = %ProductButtons
+@onready var _buttons: HFlowContainer = %ProductButtons
 @onready var _in_progress_value: Label = %InProgressValue
 @onready var _finished_value: Label = %FinishedValue
 @onready var _rejected_value: Label = %RejectedValue
@@ -17,13 +17,28 @@ var _product_buttons: Dictionary[StringName, Button] = {}
 
 func bind(session: GameSession) -> void:
 	_session = session
+	session.production.station_added.connect(_rebuild_buttons.unbind(1))
+	_rebuild_buttons()
+	_connect_counters()
+
+
+## Üretilebilen her ürün için bir düğme (yeni makine alınınca yeni ürünler eklenir).
+func _rebuild_buttons() -> void:
+	var session := _session
+	_product_buttons.clear()
 	for child in _buttons.get_children():
+		_buttons.remove_child(child)
 		child.queue_free()
 	for product_id in IdSort.sorted(session.data.products.keys()):
 		if session.production.can_produce(product_id):
 			var button := _make_button(session.data.products[product_id])
 			_buttons.add_child(button)
 			_product_buttons[product_id] = button
+	_refresh()
+
+
+func _connect_counters() -> void:
+	var session := _session
 	var production := session.production
 	production.job_queued.connect(_refresh.unbind(2))
 	production.job_finished.connect(_refresh.unbind(2))

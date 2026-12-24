@@ -3,5 +3,7 @@
   "name": "Zımpara",
   "visual": "sander",
   "color": "#d4ac0d",
+  "price": 5000,
+  "stage": 1,
   "defects": ["Pürüzlü yüzey"]
 }

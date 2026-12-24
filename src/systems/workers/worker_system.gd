@@ -58,6 +58,12 @@ func assign(worker_id: StringName, station_id: StringName) -> bool:
 	return true
 
 
+## Yeni kurulan makineye işçi atanabilsin.
+func add_station(station_id: StringName) -> void:
+	if station_id not in _valid_stations:
+		_valid_stations.append(station_id)
+
+
 func unassign(worker_id: StringName) -> void:
 	if workers.has(worker_id) and workers[worker_id].is_assigned():
 		_set_station(workers[worker_id], &"")

@@ -1,8 +1,10 @@
 class_name StationState
 extends RefCounted
-## Bir istasyonun anlık durumu: bekleyen işler, üzerinde çalışılan iş ve ilerlemesi.
+## Bir makinenin anlık durumu: bekleyen işler, üzerinde çalışılan iş ve ilerlemesi.
+## id makinenin kendi kimliğidir ("assembly_2"); type_id istasyon tanımıdır ("assembly").
 
 var id: StringName
+var type_id: StringName
 var queue: Array[ProductionJob] = []
 var current: ProductionJob
 ## Mevcut işte tamamlanan dakika (işçi hızına göre kesirli olabilir).
@@ -11,10 +13,13 @@ var progress: float = 0.0
 var busy_minutes: int = 0
 ## Arızalıysa kalan iş dakikası; bu sürede istasyon çalışmaz.
 var downtime_left: int = 0
+## İş bitti ama depo dolu olduğu için ürün bırakılamıyor (görev 3.3).
+var blocked := false
 
 
-func _init(p_id: StringName) -> void:
+func _init(p_id: StringName, p_type_id: StringName = &"") -> void:
 	id = p_id
+	type_id = p_type_id if p_type_id != &"" else p_id
 
 
 func is_broken() -> bool:

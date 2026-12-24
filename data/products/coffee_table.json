@@ -1,0 +1,12 @@
+{
+  "id": "coffee_table",
+  "name": "Sehpa",
+  "sale_price": 2200,
+  "material_cost": 600,
+  "steps": [
+    { "station": "panel_saw", "minutes": 30 },
+    { "station": "sanding", "minutes": 20 },
+    { "station": "assembly", "minutes": 25 },
+    { "station": "painting", "minutes": 25 }
+  ]
+}

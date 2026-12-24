@@ -40,6 +40,7 @@ func bind(session: GameSession) -> void:
 func show_report(report: DayReport) -> void:
 	_title.text = "%d. gün bitti" % report.day
 	for child in _lines.get_children():
+		_lines.remove_child(child)
 		child.queue_free()
 	for delivery in report.deliveries:
 		var product := _session.data.products[delivery.order.product_id]

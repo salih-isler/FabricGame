@@ -96,7 +96,10 @@ func daily_wages(workers: WorkerSystem) -> int:
 
 
 ## Gün sonu: teslimat, maaş, taksit, süresi geçen siparişler ve rapor.
-func close_day(day: int, production: ProductionSystem, workers: WorkerSystem) -> DayReport:
+## delivery_capacity: o gün en fazla kaç ürün teslim edilebilir (negatifse sınırsız).
+func close_day(
+	day: int, production: ProductionSystem, workers: WorkerSystem, delivery_capacity: int = -1
+) -> DayReport:
 	var report := DayReport.new()
 	report.day = day
 	report.money_start = money + _materials_today + _investments_today - _other_today
@@ -109,8 +112,11 @@ func close_day(day: int, production: ProductionSystem, workers: WorkerSystem) ->
 	report.rejected_today = production.rejected.size() - _rejected_seen
 	_rejected_seen = production.rejected.size()
 
+	var capacity_left := delivery_capacity if delivery_capacity >= 0 else 2147483647
 	for order: OrderState in accepted.duplicate():
-		var count := production.take_finished(order.definition.product_id, order.remaining())
+		var wanted := mini(order.remaining(), capacity_left)
+		var count := production.take_finished(order.definition.product_id, wanted)
+		capacity_left -= count
 		if count > 0:
 			order.delivered += count
 			var income := count * order.definition.unit_price

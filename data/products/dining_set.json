@@ -1,0 +1,12 @@
+{
+  "id": "dining_set",
+  "name": "Yemek odası takımı",
+  "sale_price": 30000,
+  "material_cost": 9500,
+  "steps": [
+    { "station": "cnc", "minutes": 70 },
+    { "station": "sanding", "minutes": 60 },
+    { "station": "assembly", "minutes": 120 },
+    { "station": "painting", "minutes": 80 }
+  ]
+}

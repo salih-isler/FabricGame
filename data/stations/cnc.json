@@ -1,0 +1,9 @@
+{
+  "id": "cnc",
+  "name": "CNC tezgahı",
+  "visual": "cnc",
+  "color": "#2471a3",
+  "price": 55000,
+  "stage": 4,
+  "defects": ["Yanlış delik", "Renk farkı"]
+}

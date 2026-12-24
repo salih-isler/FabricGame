@@ -9,7 +9,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_top = -118.0
-offset_right = 560.0
+offset_right = 600.0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/margin_left = 12
@@ -33,11 +33,14 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="ProductButtons" type="HBoxContainer" parent="Panel/Margin/Row"]
+[node name="ProductButtons" type="HFlowContainer" parent="Panel/Margin/Row"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 
 [node name="Counts" type="VBoxContainer" parent="Panel/Margin/Row"]
 layout_mode = 2

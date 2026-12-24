@@ -7,6 +7,10 @@ extends RefCounted
 ## Gün kapandı: teslimat, maaş ve taksit işlendi.
 signal day_closed(report: DayReport)
 signal upgrade_bought(upgrade_id: StringName)
+signal machine_bought(placement: MachinePlacement)
+signal stage_advanced(stage: int)
+## Depo ya da teslimat kapasitesi değişti.
+signal capacities_changed
 ## Oyun bitti; ending_id data/endings içindeki sonu gösterir. report gün sonu bitişlerinde var.
 signal game_over(ending_id: StringName, report: DayReport)
 
@@ -22,6 +26,9 @@ var economy: EconomySystem
 var effects: EffectSystem
 var knowledge: KnowledgeSystem
 var story: StorySystem
+var facility: FacilitySystem
+## Gün sonunda teslim edilebilecek en fazla ürün.
+var delivery_capacity: int = -1
 ## Satın alınmış eklentiler.
 var owned_upgrades: Array[StringName] = []
 var is_over := false
@@ -35,6 +42,7 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	rng.seed = p_seed
 	data = p_data if p_data != null else GameData.load_default()
 	time = TimeSystem.new(data.config.work_start, data.config.work_end)
+	facility = FacilitySystem.new(data)
 	production = ProductionSystem.new(data)
 	var station_ids: Array[StringName] = []
 	station_ids.assign(production.stations.keys())
@@ -46,6 +54,8 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	knowledge = KnowledgeSystem.new(data, workers, rng.randi())
 	economy = EconomySystem.new(data)
 	story = StorySystem.new(data)
+	facility.machine_placed.connect(_on_machine_placed)
+	refresh_capacities()
 	time.day_ended.connect(_on_day_ended)
 	time.phase_changed.connect(_on_phase_changed)
 	_open_morning()
@@ -97,7 +107,9 @@ func can_buy_upgrade(upgrade_id: StringName) -> bool:
 	if is_over or not data.upgrades.has(upgrade_id) or upgrade_id in owned_upgrades:
 		return false
 	var upgrade := data.upgrades[upgrade_id]
-	return time.day >= upgrade.unlock_day and economy.money >= upgrade.price
+	if time.day < upgrade.unlock_day or facility.stage < upgrade.stage:
+		return false
+	return economy.money >= upgrade.price
 
 
 func buy_upgrade(upgrade_id: StringName) -> bool:
@@ -107,8 +119,59 @@ func buy_upgrade(upgrade_id: StringName) -> bool:
 	economy.spend_investment(upgrade.price)
 	owned_upgrades.append(upgrade_id)
 	_apply_upgrade(upgrade)
+	refresh_capacities()
 	upgrade_bought.emit(upgrade_id)
 	return true
+
+
+## Makine satın alıp hücreye yerleştirir (görev 3.1). Sorun varsa açıklaması döner, yoksa "".
+func machine_problem(type_id: StringName, cell: Vector2i) -> String:
+	if is_over:
+		return "Oyun bitti"
+	var problem := facility.placement_problem(type_id, cell)
+	if problem != "":
+		return problem
+	if economy.money < data.stations[type_id].price:
+		return "Kasada yeterli para yok"
+	return ""
+
+
+func buy_machine(type_id: StringName, cell: Vector2i) -> MachinePlacement:
+	if machine_problem(type_id, cell) != "":
+		return null
+	economy.spend_investment(data.stations[type_id].price)
+	var placement := facility.place(type_id, cell)
+	machine_bought.emit(placement)
+	return placement
+
+
+func can_advance_stage() -> bool:
+	var target := facility.next_stage()
+	return not is_over and target != null and economy.money >= target.price
+
+
+## Atölyeyi bir sonraki büyüme aşamasına genişletir (görev 3.5).
+func advance_stage() -> bool:
+	if not can_advance_stage():
+		return false
+	economy.spend_investment(facility.next_stage().price)
+	facility.advance_stage()
+	refresh_capacities()
+	stage_advanced.emit(facility.stage)
+	return true
+
+
+## Depo ve teslimat kapasitelerini veri, aşama ve alınmış eklentilerden yeniden hesaplar.
+func refresh_capacities() -> void:
+	var storage := data.config.storage_base
+	var delivery := data.config.delivery_base
+	for upgrade_id in owned_upgrades:
+		if data.upgrades.has(upgrade_id):
+			storage += data.upgrades[upgrade_id].storage
+			delivery += data.upgrades[upgrade_id].delivery
+	production.storage_capacity = storage
+	delivery_capacity = delivery
+	capacities_changed.emit()
 
 
 ## Mevcut hikaye kartında seçeneğin seçilebilir olup olmadığı.
@@ -173,8 +236,13 @@ func _open_morning() -> void:
 	story.check(time.day, EventDef.WHEN_MORNING, production.rejected.size(), economy.money)
 
 
+func _on_machine_placed(placement: MachinePlacement) -> void:
+	production.add_station(placement.instance_id, placement.type_id)
+	workers.add_station(placement.instance_id)
+
+
 func _on_day_ended(day: int) -> void:
-	last_report = economy.close_day(day, production, workers)
+	last_report = economy.close_day(day, production, workers, delivery_capacity)
 	workers.end_day()
 	effects.end_day()
 	day_closed.emit(last_report)

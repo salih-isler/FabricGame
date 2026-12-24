@@ -14,6 +14,8 @@ extends Node2D
 @onready var _story_card: StoryCard = $UI/StoryCard
 @onready var _game_over_screen: GameOverScreen = $UI/GameOverScreen
 @onready var _main_menu: MainMenu = $UI/MainMenu
+@onready var _placement_banner: PanelContainer = $UI/PlacementBanner
+@onready var _toast: Toast = $UI/Toast
 @onready var _selection: SelectionController = $SelectionController
 
 
@@ -31,6 +33,7 @@ func _build(session: GameSession) -> void:
 	_workshop.bind_production(session.production)
 	_workshop.bind_workers(session.workers)
 	_workshop.bind_time(session.time)
+	_workshop.bind_facility(session.facility)
 	_camera.set_bounds(_workshop.get_world_rect())
 	_camera.fit_to(_workshop.get_world_rect())
 
@@ -48,6 +51,33 @@ func _build(session: GameSession) -> void:
 	_orders_panel.offers_requested.connect(_offers_dialog.open)
 	_hud.shop_requested.connect(_shop_dialog.open)
 	_game_over_screen.restart_requested.connect(_on_restart_requested)
+	_workshop.world_resized.connect(_on_world_resized)
+	_shop_dialog.machine_purchase_requested.connect(_selection.begin_placement)
+	_selection.placement_changed.connect(_on_placement_changed)
+	_selection.placement_failed.connect(_toast.show_message)
+	_placement_banner.get_node("%CancelButton").pressed.connect(_selection.cancel_placement)
+	session.stage_advanced.connect(_on_stage_advanced)
+
+
+func _on_world_resized(rect: Rect2) -> void:
+	_camera.set_bounds(rect)
+	_camera.fit_to(rect)
+
+
+func _on_placement_changed(type_id: StringName) -> void:
+	_placement_banner.visible = type_id != &""
+	if type_id != &"":
+		var station := Game.session.data.stations[type_id]
+		_placement_banner.get_node("%Label").text = (
+			"%s (%s): yeşil bir hücreye dokun"
+			% [station.display_name, UiFormat.money(station.price)]
+		)
+
+
+func _on_stage_advanced(_stage: int) -> void:
+	var current := Game.session.facility.current_stage()
+	if current != null:
+		_toast.show_message("Atölye büyüdü: %s" % current.display_name)
 
 
 ## Kayıt varken açılışta menü gösterilir; oyun seçimden sonra sahne yeniden yüklenerek kurulur.

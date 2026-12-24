@@ -1,0 +1,11 @@
+{
+  "id": "armchair",
+  "name": "Koltuk",
+  "sale_price": 7500,
+  "material_cost": 2300,
+  "steps": [
+    { "station": "cutting", "minutes": 35 },
+    { "station": "upholstery", "minutes": 80 },
+    { "station": "assembly", "minutes": 35 }
+  ]
+}

@@ -54,6 +54,7 @@ func _ready() -> void:
 func bind(session: GameSession) -> void:
 	_session = session
 	for child in _cards_box.get_children():
+		_cards_box.remove_child(child)
 		child.queue_free()
 	_cards.clear()
 	for worker in session.workers.worker_list():
@@ -86,7 +87,8 @@ func _refresh() -> void:
 		var card := _cards[worker.id()]
 		var place := "Boşta"
 		if worker.is_assigned():
-			place = _session.data.stations[worker.station_id].display_name
+			var type_id := _session.production.stations[worker.station_id].type_id
+			place = _session.data.stations[type_id].display_name
 		card.text = (
 			"%s\n%s · %s"
 			% [worker.definition.display_name, worker.definition.first_impression, place]

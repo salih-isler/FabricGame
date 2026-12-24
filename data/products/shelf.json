@@ -1,0 +1,12 @@
+{
+  "id": "shelf",
+  "name": "Raf",
+  "sale_price": 1800,
+  "material_cost": 450,
+  "steps": [
+    { "station": "panel_saw", "minutes": 25 },
+    { "station": "sanding", "minutes": 15 },
+    { "station": "assembly", "minutes": 30 },
+    { "station": "painting", "minutes": 20 }
+  ]
+}

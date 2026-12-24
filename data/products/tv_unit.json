@@ -1,0 +1,12 @@
+{
+  "id": "tv_unit",
+  "name": "TV ünitesi",
+  "sale_price": 6000,
+  "material_cost": 1800,
+  "steps": [
+    { "station": "panel_saw", "minutes": 40 },
+    { "station": "edge_bander", "minutes": 35 },
+    { "station": "assembly", "minutes": 45 },
+    { "station": "painting", "minutes": 30 }
+  ]
+}

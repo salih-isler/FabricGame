@@ -1,0 +1,9 @@
+{
+  "id": "showroom",
+  "name": "Mağaza vitrini",
+  "description": "Şehir merkezinde küçük bir vitrin: her gün daha çok teklif gelir.",
+  "price": 50000,
+  "unlock_day": 1,
+  "stage": 5,
+  "effects": { "extra_offers": 2 }
+}

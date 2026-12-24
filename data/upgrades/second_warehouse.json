@@ -1,0 +1,9 @@
+{
+  "id": "second_warehouse",
+  "name": "Büyük depo",
+  "description": "Raflı, forkliftli büyük depo.",
+  "price": 40000,
+  "unlock_day": 1,
+  "stage": 3,
+  "effects": { "storage": 120 }
+}

@@ -261,11 +261,11 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 
 ## Aşama 3: Büyüme
 
-- [ ] **3.1** Mağaza ve makine yerleştirme. Biter: makine alınıp ızgaraya konuyor.
-- [ ] **3.2** Yeni ürünler ve makineler (sehpa, dolap, kanepe). Biter: her biri veri dosyasıyla ekleniyor.
-- [ ] **3.3** Depo ve stok. Biter: depo dolunca üretim duruyor.
-- [ ] **3.4** Araç ve teslimat. Biter: araç yetmezse sipariş gecikiyor.
-- [ ] **3.5** Atölyeyi genişletme. Biter: yeni alan satın alınıyor.
+- [x] **3.1** Mağaza ve makine yerleştirme. Biter: makine alınıp ızgaraya konuyor.
+- [x] **3.2** Yeni ürünler ve makineler (sehpa, dolap, kanepe). Biter: her biri veri dosyasıyla ekleniyor.
+- [x] **3.3** Depo ve stok. Biter: depo dolunca üretim duruyor.
+- [x] **3.4** Araç ve teslimat. Biter: araç yetmezse sipariş gecikiyor.
+- [x] **3.5** Atölyeyi genişletme. Biter: yeni alan satın alınıyor.
 
 ## Aşama 4: Yöneticiler ve ihracat
 

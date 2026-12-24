@@ -39,6 +39,12 @@ var knowledge_shrink: float
 var knowledge_afternoon_start: int
 ## Gizli değer kaç gözlem dakikasında açılır. 0 = baştan bilinir, -1 = gözlemle açılmaz.
 var knowledge_reveal_minutes: Dictionary[StringName, int] = {}
+## Depoda tutulabilecek sağlam ürün (eklentiler artırır).
+var storage_base: int
+## Gün sonunda teslim edilebilecek en fazla ürün (araçlar artırır).
+var delivery_base: int
+## Büyüme aşamaları, aşama numarasına göre sıralı.
+var stages: Array[StageDef] = []
 ## Oyun başındaki kasa (₺).
 var starting_money: int
 ## Malzeme alırken kasanın inebileceği en düşük değer: -credit_limit (₺).
@@ -75,6 +81,12 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 	var reveal := reader.read_dict(knowledge, "reveal_minutes")
 	for stat in WorkerDef.STAT_KEYS:
 		config.knowledge_reveal_minutes[stat] = reader.read_int(reveal, stat, -1, 100000)
+	config.storage_base = reader.read_int(data, "storage_base", 1, 100000)
+	config.delivery_base = reader.read_int(data, "delivery_base", 1, 100000)
+	for raw_stage in reader.read_array(data, "stages", true):
+		if raw_stage is Dictionary:
+			config.stages.append(StageDef.from_dict(raw_stage, reader))
+	config.stages.sort_custom(func(a: StageDef, b: StageDef) -> bool: return a.stage < b.stage)
 	config.starting_money = reader.read_int(data, "starting_money", 0, 100000000)
 	config.credit_limit = reader.read_int(data, "credit_limit", 0, 100000000)
 	for raw in reader.read_array(data, "debt_installments", true):

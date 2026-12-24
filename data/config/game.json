@@ -26,6 +26,15 @@
     "afternoon_start": "13:00",
     "reveal_minutes": { "speed": 0, "morale": 0, "attention": 240, "stamina": 300, "teamwork": -1 }
   },
+  "stages": [
+    { "stage": 1, "name": "Atölye", "size": [12, 10], "price": 0, "description": "Borç taksiti" },
+    { "stage": 2, "name": "İmalathane", "size": [15, 12], "price": 25000, "description": "Depo, ikinci hat; stok ve hırsızlık derdi" },
+    { "stage": 3, "name": "Fabrika", "size": [18, 14], "price": 60000, "description": "Kamyonet, vardiya; teslimat gecikmesi" },
+    { "stage": 4, "name": "Büyük fabrika", "size": [22, 16], "price": 130000, "description": "Tırlar, otomasyon; sendika ve rakipler" },
+    { "stage": 5, "name": "Marka", "size": [22, 16], "price": 220000, "description": "Mağazalar, ihracat; itibar ve basın" }
+  ],
+  "storage_base": 24,
+  "delivery_base": 24,
   "starting_money": 6000,
   "credit_limit": 10000,
   "debt_installments": [{ "day": 7, "amount": 36000 }]

@@ -26,7 +26,12 @@ func before_each() -> void:
 func test_panel_has_button_per_product() -> void:
 	var buttons := _panel.get_node("%ProductButtons")
 	await wait_physics_frames(1)
-	assert_eq(buttons.get_child_count(), _session.data.products.size())
+	var producible := 0
+	for product_id in _session.data.products:
+		if _session.production.can_produce(product_id):
+			producible += 1
+	assert_eq(buttons.get_child_count(), producible, "Yalnız üretilebilen ürünlerin düğmesi")
+	assert_eq(producible, 2, "Başlangıçta sandalye ve masa")
 
 
 func test_panel_button_releases_product() -> void:

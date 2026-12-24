@@ -1,0 +1,9 @@
+{
+  "id": "truck",
+  "name": "Tır",
+  "description": "Büyük siparişler ve uzak müşteriler için tır.",
+  "price": 75000,
+  "unlock_day": 1,
+  "stage": 4,
+  "effects": { "delivery": 120 }
+}
