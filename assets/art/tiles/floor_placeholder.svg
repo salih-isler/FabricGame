@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="64" viewBox="0 0 256 64">
+  <!-- Geçici zemin karoları: 0 = açık, 1 = koyu. Her biri 128x64 izometrik elmas. -->
+  <polygon points="64,1 127,32 64,63 1,32" fill="#b08a5a" stroke="#7a5c38" stroke-width="2"/>
+  <polygon points="192,1 255,32 192,63 129,32" fill="#9c784b" stroke="#7a5c38" stroke-width="2"/>
+</svg>
