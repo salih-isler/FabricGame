@@ -1,0 +1,65 @@
+extends GutTest
+## Ana sahnenin bütünüyle açılıp birkaç oyun günü hatasız çalıştığını doğrular (duman testi).
+
+const MAIN_SCENE := preload("res://src/main/main.tscn")
+
+var _main: Node
+
+
+func before_each() -> void:
+	Game.new_game(5)
+	_main = MAIN_SCENE.instantiate()
+	add_child_autofree(_main)
+	await wait_physics_frames(2)
+
+
+func _session() -> GameSession:
+	return Game.session
+
+
+func test_scene_builds_everything() -> void:
+	var workshop: Workshop = _main.get_node("Workshop")
+	assert_eq(workshop.stations.size(), 4)
+	assert_eq(workshop.workers.size(), 4)
+	assert_true(_main.get_node("UI/OffersDialog").visible, "Sabah teklifler açık")
+
+
+func test_play_two_days_through_ui() -> void:
+	var session := _session()
+	var offers: OffersDialog = _main.get_node("UI/OffersDialog")
+	for offer in session.economy.offers.duplicate():
+		session.economy.accept(offer.id)
+	assert_false(offers.visible, "Bütün teklifler kabul edilince pencere kapanır")
+
+	session.workers.assign(&"emre", &"cutting")
+	session.workers.assign(&"fatma", &"sanding")
+	session.workers.assign(&"hasan_usta", &"assembly")
+	session.workers.assign(&"murat", &"painting")
+	var hud: Hud = _main.get_node("UI/Hud")
+	hud.get_node("%StartDayButton").pressed.emit()
+	var panel: ProductionPanel = _main.get_node("UI/ProductionPanel")
+	panel.get_node("%ProductButtons/ChairButton").pressed.emit()
+	panel.get_node("%ProductButtons/TableButton").pressed.emit()
+	while session.time.phase == TimeSystem.Phase.WORKDAY:
+		session.tick_minute()
+	await wait_physics_frames(1)
+	var day_end: DayEndScreen = _main.get_node("UI/DayEndScreen")
+	assert_true(day_end.visible)
+	day_end.get_node("%NextDayButton").pressed.emit()
+	assert_eq(session.time.day, 2)
+	assert_true(offers.visible, "İkinci günün teklifleri açılır")
+
+
+func test_game_over_screen_and_restart() -> void:
+	var session := _session()
+	session.data.config.debt_installments = {1: 100000000}
+	session.time.start_workday()
+	while session.time.phase == TimeSystem.Phase.WORKDAY:
+		session.tick_minute()
+	var game_over: GameOverScreen = _main.get_node("UI/GameOverScreen")
+	assert_true(game_over.visible)
+	assert_false(_main.get_node("UI/DayEndScreen").visible, "İflasta gün sonu ekranı açılmaz")
+	# Ayarı geri al: varsayılan veri önbellekte paylaşılıyor.
+	session.data.config.debt_installments = (
+		GameData.load_from(GameData.DEFAULT_ROOT).config.debt_installments
+	)

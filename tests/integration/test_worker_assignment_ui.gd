@@ -21,6 +21,7 @@ func before_each() -> void:
 	_workshop.setup(_session.data)
 	_workshop.bind_production(_session.production)
 	_workshop.bind_workers(_session.workers)
+	_workshop.bind_time(_session.time)
 	_roster.bind(_session)
 	_selection.bind(_session, _workshop, _roster)
 
@@ -90,3 +91,16 @@ func test_worker_works_when_station_busy() -> void:
 	_session.production.release(&"chair")
 	_session.tick_minute()
 	assert_true(_workshop.workers[&"emre"].working)
+
+
+func test_worker_stops_when_paused_or_after_hours() -> void:
+	_session.workers.assign(&"emre", &"cutting")
+	_session.time.start_workday()
+	_session.production.release(&"chair")
+	_session.tick_minute()
+	var emre: Worker = _workshop.workers[&"emre"]
+	assert_true(emre.working)
+	_session.time.set_speed(0)
+	assert_false(emre.working, "Duraklatınca çalışma animasyonu durur")
+	_session.time.set_speed(1)
+	assert_true(emre.working)

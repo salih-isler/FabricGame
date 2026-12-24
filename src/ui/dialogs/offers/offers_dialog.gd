@@ -26,8 +26,8 @@ func bind(session: GameSession) -> void:
 
 
 func open() -> void:
-	_refresh()
 	show()
+	_refresh()
 
 
 func _refresh() -> void:
@@ -36,6 +36,8 @@ func _refresh() -> void:
 	for offer in _session.economy.offers:
 		_cards.add_child(_make_card(offer))
 	_empty_label.visible = _session.economy.offers.is_empty()
+	if visible and _session.economy.offers.is_empty():
+		hide()
 
 
 func _make_card(offer: OrderDef) -> Control:
@@ -73,8 +75,6 @@ func _make_card(offer: OrderDef) -> Control:
 
 func _on_accept_pressed(order_id: StringName) -> void:
 	_session.economy.accept(order_id)
-	if _session.economy.offers.is_empty():
-		hide()
 
 
 func _on_phase_changed(phase: TimeSystem.Phase) -> void:

@@ -54,6 +54,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_touch(event: InputEventScreenTouch) -> void:
 	if event.pressed:
+		# İlk parmak yeniden basıldıysa, arayüzün yuttuğu eski bırakmalardan kalan kayıtlar silinir.
+		if event.index == 0:
+			_touches.clear()
 		_touches[event.index] = event.position
 	else:
 		_touches.erase(event.index)

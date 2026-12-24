@@ -66,7 +66,7 @@ mouse_filter = 2
 [node name="FinishedTitle" type="Label" parent="Panel/Margin/Row/Counts/FinishedRow"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Biten:"
+text = "Stok:"
 
 [node name="FinishedValue" type="Label" parent="Panel/Margin/Row/Counts/FinishedRow"]
 unique_name_in_owner = true

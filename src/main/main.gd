@@ -19,6 +19,7 @@ func _ready() -> void:
 	_workshop.setup(session.data)
 	_workshop.bind_production(session.production)
 	_workshop.bind_workers(session.workers)
+	_workshop.bind_time(session.time)
 	_camera.set_bounds(_workshop.get_world_rect())
 	_camera.fit_to(_workshop.get_world_rect())
 

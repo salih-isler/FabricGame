@@ -29,6 +29,7 @@ var finished_pile: FinishedPile
 var reject_bin: FinishedPile
 var _production: ProductionSystem
 var _worker_system: WorkerSystem
+var _time: TimeSystem
 var _idle_cells: Array[Vector2i] = []
 var _touch_start := {}
 
@@ -88,6 +89,14 @@ func bind_workers(worker_system: WorkerSystem) -> void:
 		_refresh_station(station_id)
 
 
+## Saat durduğunda (duraklatma, mesai dışı) işçiler çalışma animasyonunu bırakır.
+func bind_time(time: TimeSystem) -> void:
+	_time = time
+	time.phase_changed.connect(_refresh_all_stations.unbind(1))
+	time.speed_changed.connect(_refresh_all_stations.unbind(1))
+	_refresh_all_stations()
+
+
 func rebuild(size: Vector2i) -> void:
 	grid_size = size
 	grid = IsoGrid.new(_floor.tile_set.tile_size, grid_size)
@@ -135,6 +144,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var touch := event as InputEventScreenTouch
 	if touch.pressed:
+		if touch.index == 0:
+			_touch_start.clear()
 		_touch_start[touch.index] = touch.position
 		return
 	var start: Variant = _touch_start.get(touch.index)
@@ -181,7 +192,13 @@ func _refresh_station(station_id: StringName) -> void:
 	if _worker_system != null:
 		var occupant := _worker_system.worker_at(station_id)
 		if occupant != null and workers.has(occupant.id()):
-			workers[occupant.id()].set_working(state.is_busy())
+			var clock_running := _time == null or _time.is_running()
+			workers[occupant.id()].set_working(state.is_busy() and clock_running)
+
+
+func _refresh_all_stations() -> void:
+	for station_id in stations:
+		_refresh_station(station_id)
 
 
 func _spawn_item(from: Vector2, to: Vector2) -> ProductItem:
