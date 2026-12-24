@@ -128,6 +128,8 @@ func _check_references() -> void:
 			errors.append("workshop_layout: '%s' atölye dışında %s" % [station_id, cell])
 	if not grid_rect.has_point(layout.output_cell):
 		errors.append("workshop_layout: 'output_cell' atölye dışında %s" % layout.output_cell)
+	if not grid_rect.has_point(layout.reject_cell):
+		errors.append("workshop_layout: 'reject_cell' atölye dışında %s" % layout.reject_cell)
 	for cell in layout.idle_cells:
 		if not grid_rect.has_point(cell):
 			errors.append("workshop_layout: bekleme hücresi atölye dışında %s" % cell)

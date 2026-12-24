@@ -1,1 +1,1 @@
-{ "stations": [ { "station": "cutting", "cell": [1, 1] } ], "output_cell": [3, 1], "idle_cells": [[1, 4], [2, 4]] }
+{ "stations": [ { "station": "cutting", "cell": [1, 1] } ], "output_cell": [3, 1], "reject_cell": [4, 1], "idle_cells": [[1, 4], [2, 4]] }

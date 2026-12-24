@@ -13,9 +13,16 @@ signal job_started(job: ProductionJob, station_id: StringName)
 signal job_moved(job: ProductionJob, from_station: StringName, to_station: StringName)
 signal job_finished(job: ProductionJob, from_station: StringName)
 signal station_progressed(station_id: StringName, ratio: float)
+## Son istasyondan hatalı çıkan ürün hatalı ürün kutusuna gider.
+signal job_rejected(job: ProductionJob, from_station: StringName)
+signal defect_made(job: ProductionJob, defect: ProductDefect)
+signal defect_fixed(job: ProductionJob, defect: ProductDefect, station_id: StringName)
 
 var stations: Dictionary[StringName, StationState] = {}
 var finished: Array[ProductionJob] = []
+var rejected: Array[ProductionJob] = []
+## Hata zarları için; oturum kendi tohumlu üretecini verir.
+var rng := RandomNumberGenerator.new()
 ## Verilirse istasyon hızı atanan işçiden gelir; verilmezse her istasyon 1.0 hızda çalışır.
 var workers: WorkerSystem
 var _data: GameData
@@ -104,13 +111,34 @@ func _complete_current(station: StationState) -> void:
 	station.current = null
 	station.progress = 0.0
 	station_progressed.emit(station.id, 0.0)
+	_roll_quality(job, station.id)
 	if job.is_last_step():
-		finished.append(job)
-		job_finished.emit(job, station.id)
+		if job.is_defective():
+			rejected.append(job)
+			job_rejected.emit(job, station.id)
+		else:
+			finished.append(job)
+			job_finished.emit(job, station.id)
 	else:
 		job.step_index += 1
 		job_moved.emit(job, station.id, job.current_station_id())
 		_enqueue(job)
+
+
+## Adım bitince: önce (varsa) gelen bir hata düzeltilir, sonra bu adımda hata olup olmadığı atılır.
+func _roll_quality(job: ProductionJob, station_id: StringName) -> void:
+	if workers == null:
+		return
+	if job.is_defective() and rng.randf() < workers.fix_chance(station_id):
+		var fixed: ProductDefect = job.defects.pop_back()
+		defect_fixed.emit(job, fixed, station_id)
+	if rng.randf() < workers.defect_chance(station_id):
+		var definition := _data.stations[station_id]
+		var description := definition.defects[rng.randi() % definition.defects.size()]
+		var worker_id := workers.worker_at(station_id).id()
+		var defect := ProductDefect.new(station_id, description, worker_id)
+		job.defects.append(defect)
+		defect_made.emit(job, defect)
 
 
 func _start_idle_stations() -> void:

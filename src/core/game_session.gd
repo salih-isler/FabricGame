@@ -22,6 +22,7 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	station_ids.assign(production.stations.keys())
 	workers = WorkerSystem.new(data, station_ids)
 	production.workers = workers
+	production.rng.seed = rng.randi()
 
 
 ## Bir oyun dakikası. Yeni sistemler eklendikçe burada sırayla çağrılır.

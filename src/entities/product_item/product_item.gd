@@ -8,9 +8,12 @@ signal arrived
 const SIZE := Vector2(26, 13)
 const HEIGHT := 14.0
 const COLOR := Color(0.87, 0.72, 0.5)
+const DEFECT_COLOR := Color(0.75, 0.42, 0.35)
 
 ## Taşıma süresi (gerçek saniye). Oyun hızından bağımsızdır; yalnızca görseldir.
 @export var travel_seconds: float = 0.35
+
+var color := COLOR
 
 
 func travel(from: Vector2, to: Vector2) -> void:
@@ -26,11 +29,11 @@ func _on_arrived() -> void:
 
 
 func _draw() -> void:
-	draw_item_cube(self, Vector2.ZERO)
+	draw_item_cube(self, Vector2.ZERO, color)
 
 
 ## Küpü verilen düğüme çizer; biten ürün yığını da aynı görünümü kullanır.
-static func draw_item_cube(canvas: CanvasItem, base: Vector2) -> void:
+static func draw_item_cube(canvas: CanvasItem, base: Vector2, color: Color = COLOR) -> void:
 	var half := SIZE / 2.0
 	var lift := Vector2(0, -HEIGHT)
 	var top := base + Vector2(0, -half.y)
@@ -38,11 +41,11 @@ static func draw_item_cube(canvas: CanvasItem, base: Vector2) -> void:
 	var bottom := base + Vector2(0, half.y)
 	var left := base + Vector2(-half.x, 0)
 	canvas.draw_colored_polygon(
-		PackedVector2Array([left + lift, bottom + lift, bottom, left]), COLOR.darkened(0.2)
+		PackedVector2Array([left + lift, bottom + lift, bottom, left]), color.darkened(0.2)
 	)
 	canvas.draw_colored_polygon(
-		PackedVector2Array([bottom + lift, right + lift, right, bottom]), COLOR.darkened(0.4)
+		PackedVector2Array([bottom + lift, right + lift, right, bottom]), color.darkened(0.4)
 	)
 	canvas.draw_colored_polygon(
-		PackedVector2Array([top + lift, right + lift, bottom + lift, left + lift]), COLOR
+		PackedVector2Array([top + lift, right + lift, bottom + lift, left + lift]), color
 	)

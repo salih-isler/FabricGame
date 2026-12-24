@@ -11,6 +11,7 @@ var _session: GameSession
 @onready var _buttons: HBoxContainer = %ProductButtons
 @onready var _in_progress_value: Label = %InProgressValue
 @onready var _finished_value: Label = %FinishedValue
+@onready var _rejected_value: Label = %RejectedValue
 
 
 func bind(session: GameSession) -> void:
@@ -25,6 +26,7 @@ func bind(session: GameSession) -> void:
 	var production := session.production
 	production.job_queued.connect(_refresh.unbind(2))
 	production.job_finished.connect(_refresh.unbind(2))
+	production.job_rejected.connect(_refresh.unbind(2))
 	_refresh()
 
 
@@ -41,6 +43,7 @@ func _make_button(product: ProductDef) -> Button:
 func _refresh() -> void:
 	_in_progress_value.text = str(_session.production.jobs_in_progress())
 	_finished_value.text = str(_session.production.finished.size())
+	_rejected_value.text = str(_session.production.rejected.size())
 
 
 func _on_product_button_pressed(product_id: StringName) -> void:

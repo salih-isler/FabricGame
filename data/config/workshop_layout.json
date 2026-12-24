@@ -6,5 +6,6 @@
     { "station": "painting", "cell": [8, 4] }
   ],
   "output_cell": [10, 4],
+  "reject_cell": [10, 6],
   "idle_cells": [[2, 8], [3, 8], [4, 8], [5, 8], [6, 8], [7, 8]]
 }

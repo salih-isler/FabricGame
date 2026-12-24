@@ -5,6 +5,7 @@ extends RefCounted
 var id: int
 var product: ProductDef
 var step_index: int = 0
+var defects: Array[ProductDefect] = []
 
 
 func _init(p_id: int, p_product: ProductDef) -> void:
@@ -18,6 +19,10 @@ func current_step() -> ProductStep:
 
 func current_station_id() -> StringName:
 	return current_step().station_id
+
+
+func is_defective() -> bool:
+	return not defects.is_empty()
 
 
 func is_last_step() -> bool:

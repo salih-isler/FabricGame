@@ -9,12 +9,16 @@ signal assignment_changed(worker_id: StringName, station_id: StringName, previou
 const SPEED_MULTIPLIER_MIN := 0.5
 const SPEED_MULTIPLIER_RANGE := 1.0
 
+const TRAIT_FIXES_OTHERS := "fixes_others_defects"
+
 var workers: Dictionary[StringName, WorkerState] = {}
+var _config: GameConfig
 var _valid_stations: Array[StringName] = []
 var _order: Array[StringName] = []
 
 
 func _init(data: GameData, station_ids: Array[StringName]) -> void:
+	_config = data.config
 	for definition in data.worker_list():
 		workers[definition.id] = WorkerState.new(definition)
 		_order.append(definition.id)
@@ -66,6 +70,23 @@ func station_rate(station_id: StringName) -> float:
 func speed_multiplier(worker: WorkerState) -> float:
 	var speed := worker.definition.stat(&"speed") / 100.0
 	return SPEED_MULTIPLIER_MIN + SPEED_MULTIPLIER_RANGE * speed
+
+
+## İstasyondaki işçinin bir adımda hata yapma olasılığı. İşçi yoksa 0.
+func defect_chance(station_id: StringName) -> float:
+	var worker := worker_at(station_id)
+	if worker == null:
+		return 0.0
+	var attention := worker.definition.stat(&"attention") / 100.0
+	return _config.defect_base_chance * (1.0 - attention)
+
+
+## İstasyondaki işçinin, önceki istasyonlardan gelen bir hatayı düzeltme olasılığı.
+func fix_chance(station_id: StringName) -> float:
+	var worker := worker_at(station_id)
+	if worker == null or TRAIT_FIXES_OTHERS not in worker.definition.traits:
+		return 0.0
+	return _config.defect_fix_chance
 
 
 func _set_station(worker: WorkerState, station_id: StringName) -> void:

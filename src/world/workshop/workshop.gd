@@ -26,6 +26,7 @@ var grid: IsoGrid
 var stations: Dictionary[StringName, Station] = {}
 var workers: Dictionary[StringName, Worker] = {}
 var finished_pile: FinishedPile
+var reject_bin: FinishedPile
 var _production: ProductionSystem
 var _worker_system: WorkerSystem
 var _idle_cells: Array[Vector2i] = []
@@ -54,6 +55,10 @@ func setup(data: GameData) -> void:
 	finished_pile = PILE_SCENE.instantiate()
 	_objects.add_child(finished_pile)
 	finished_pile.position = grid.cell_to_world(data.layout.output_cell)
+	reject_bin = PILE_SCENE.instantiate()
+	reject_bin.reject = true
+	_objects.add_child(reject_bin)
+	reject_bin.position = grid.cell_to_world(data.layout.reject_cell)
 
 
 func bind_production(production: ProductionSystem) -> void:
@@ -63,9 +68,11 @@ func bind_production(production: ProductionSystem) -> void:
 	production.job_started.connect(_on_job_started)
 	production.job_moved.connect(_on_job_moved)
 	production.job_finished.connect(_on_job_finished)
+	production.job_rejected.connect(_on_job_rejected)
 	for station_id in stations:
 		_refresh_station(station_id)
 	finished_pile.set_count(production.finished.size())
+	reject_bin.set_count(production.rejected.size())
 
 
 ## İşçi karakterlerini oluşturur ve atamaları izler.
@@ -152,6 +159,7 @@ func _clear_objects() -> void:
 	stations.clear()
 	workers.clear()
 	finished_pile = null
+	reject_bin = null
 
 
 ## İşçinin durması gereken yer: atandıysa tezgahının önü, değilse sıradaki bekleme hücresi.
@@ -216,3 +224,10 @@ func _on_job_finished(_job: ProductionJob, from_station: StringName) -> void:
 	_refresh_station(from_station)
 	var item := _spawn_item(stations[from_station].top_point(), finished_pile.drop_point())
 	item.arrived.connect(func() -> void: finished_pile.set_count(_production.finished.size()))
+
+
+func _on_job_rejected(_job: ProductionJob, from_station: StringName) -> void:
+	_refresh_station(from_station)
+	var item := _spawn_item(stations[from_station].top_point(), reject_bin.drop_point())
+	item.color = ProductItem.DEFECT_COLOR
+	item.arrived.connect(func() -> void: reject_bin.set_count(_production.rejected.size()))
