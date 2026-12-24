@@ -174,8 +174,17 @@ jobs:
       - name: APK dışa aktar
         run: |
           mkdir -p "$(dirname "$APK_PATH")"
+          set +e
           godot --headless --path . --export-debug "Android" "$APK_PATH" 2>&1 | tee export.log
-          test -s "$APK_PATH" || { echo "::error::APK oluşmadı"; exit 1; }
+          status=${PIPESTATUS[0]}
+          set -e
+          # Hata satırlarını GitHub uyarısı olarak göster (giriş yapmadan da görülebilsin).
+          grep -iE "error|failed|missing|not found|invalid" export.log | head -n 10 \
+            | while IFS= read -r line; do echo "::error::${line}"; done || true
+          if [[ "$status" -ne 0 || ! -s "$APK_PATH" ]]; then
+            echo "::error::APK oluşmadı (çıkış kodu ${status})"
+            exit 1
+          fi
           ls -lh "$APK_PATH"
 
       - name: APK'yı yükle
