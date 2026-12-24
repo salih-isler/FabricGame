@@ -1,0 +1,15 @@
+{
+  "id": "russia",
+  "name": "Rusya",
+  "unlock_stage": 4,
+  "entry_cost": 45000,
+  "currency": "RUB",
+  "rate": 0.45,
+  "volatility": 0.03,
+  "customs": 0.12,
+  "shipping_days": 7,
+  "payment_risk": 0.2,
+  "delay_days": 6,
+  "map_position": [0.64, 0.2],
+  "wants": "Dayanıklı ürün, büyük sipariş; kur ve ödeme sorunları"
+}

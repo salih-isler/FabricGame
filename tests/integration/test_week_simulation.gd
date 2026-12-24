@@ -103,11 +103,11 @@ func test_sensible_player_survives_first_week() -> void:
 	for seed_value in SEEDS:
 		var session := GameSession.new(seed_value, GameData.load_from(GameData.DEFAULT_ROOT))
 		_play_sensible(session, WEEK)
-		assert_eq(
-			session.ending_id,
-			&"week_complete",
-			"Tohum %d: son '%s'" % [seed_value, session.ending_id]
+		assert_false(
+			session.is_over,
+			"Tohum %d: ilk hafta atlatılamadı (son: %s)" % [seed_value, session.ending_id]
 		)
+		assert_eq(session.time.day, WEEK + 1)
 
 
 func test_idle_player_goes_bankrupt_on_day_seven() -> void:

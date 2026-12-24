@@ -1,0 +1,15 @@
+{
+  "id": "middle_east",
+  "name": "Irak ve Orta Doğu",
+  "unlock_stage": 3,
+  "entry_cost": 30000,
+  "currency": "USD",
+  "rate": 40,
+  "volatility": 0.01,
+  "customs": 0.05,
+  "shipping_days": 4,
+  "payment_risk": 0.25,
+  "delay_days": 5,
+  "map_position": [0.62, 0.58],
+  "wants": "Bol adet, gösterişli model; sınır beklemesi ve tahsilat riski"
+}

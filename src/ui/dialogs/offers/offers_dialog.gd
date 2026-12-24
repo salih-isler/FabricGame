@@ -64,6 +64,23 @@ func _make_card(offer: OrderDef) -> Control:
 			offer.due_day,
 		]
 	)
+	if offer.is_export():
+		var market := _session.data.markets[offer.market_id]
+		text.text = (
+			"%s · %s\n%s\n%d %s × %.2f %s (bugün ≈ %s, gümrük düşülmüş) · son gün: %d. gün · nakliye %d gün"
+			% [
+				offer.customer,
+				market.display_name,
+				offer.description,
+				offer.quantity,
+				product.display_name,
+				offer.foreign_unit_price,
+				market.currency,
+				UiFormat.money(_session.economy.export_unit_value(offer) * offer.quantity),
+				offer.due_day,
+				market.shipping_days,
+			]
+		)
 	row.add_child(text)
 	var accept := Button.new()
 	accept.name = "AcceptButton"

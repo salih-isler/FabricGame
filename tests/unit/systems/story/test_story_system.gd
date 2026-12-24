@@ -171,7 +171,7 @@ func test_money_effect_in_day_report() -> void:
 	assert_eq(_session.last_report.other, -1200)
 
 
-func test_week_complete_ending_on_day_seven_evening() -> void:
+func test_ledger_card_on_day_seven_evening() -> void:
 	_data.config.debt_installments = {}
 	_to_morning_of(7)
 	while _session.story.has_pending():
@@ -179,4 +179,5 @@ func test_week_complete_ending_on_day_seven_evening() -> void:
 	_end_day()
 	assert_eq(_session.story.current().id, &"day7_evening_ledger")
 	_session.choose(0)
-	assert_eq(_session.ending_id, &"week_complete")
+	assert_false(_session.is_over, "Defter sonu değil, hikaye sürer")
+	assert_true(_session.story.has_flag(&"defter_bulundu"))

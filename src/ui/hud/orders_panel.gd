@@ -29,6 +29,7 @@ func bind(session: GameSession) -> void:
 	session.production.stock_changed.connect(_refresh)
 	session.time.phase_changed.connect(_refresh.unbind(1))
 	session.effects.effects_changed.connect(_refresh)
+	session.economy.reputation_changed.connect(_refresh.unbind(1))
 	_refresh()
 
 
@@ -63,7 +64,7 @@ func _refresh() -> void:
 			label.add_theme_color_override("font_color", LATE_COLOR)
 		_lines.add_child(label)
 	_empty_label.visible = economy.accepted.is_empty()
-	_offers_button.text = "Teklifler (%d)" % economy.offers.size()
+	_offers_button.text = "Teklifler (%d) · İtibar %d" % [economy.offers.size(), economy.reputation]
 	_offers_button.disabled = economy.offers.is_empty()
 	var effect_lines: PackedStringArray = []
 	for effect in _session.effects.effects:

@@ -1,0 +1,10 @@
+{
+  "id": "hotels",
+  "name": "Oteller",
+  "stage_min": 3,
+  "products": ["armchair", "sofa", "bedroom_set", "table"],
+  "quantity": [6, 20],
+  "due_days": [5, 8],
+  "price_factor": [1, 1.15],
+  "descriptions": ["Erciyes eteklerindeki bir otel odalarını yeniliyor."]
+}

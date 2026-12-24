@@ -45,6 +45,12 @@ var storage_base: int
 var delivery_base: int
 ## Büyüme aşamaları, aşama numarasına göre sıralı.
 var stages: Array[StageDef] = []
+## Sipariş üretimi: bu günden itibaren her sabah müşterilerden teklif üretilir.
+var orders_from_day: int
+var orders_base: int
+var orders_per_stage: int
+## İtibar 50'den her bu kadar sapmada günlük teklif sayısı bir artar/azalır.
+var orders_reputation_step: int
 ## Oyun başındaki kasa (₺).
 var starting_money: int
 ## Malzeme alırken kasanın inebileceği en düşük değer: -credit_limit (₺).
@@ -87,6 +93,11 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 		if raw_stage is Dictionary:
 			config.stages.append(StageDef.from_dict(raw_stage, reader))
 	config.stages.sort_custom(func(a: StageDef, b: StageDef) -> bool: return a.stage < b.stage)
+	var generation := reader.read_dict(data, "order_generation")
+	config.orders_from_day = reader.read_int(generation, "from_day", 1, 1000)
+	config.orders_base = reader.read_int(generation, "base_offers", 0, 20)
+	config.orders_per_stage = reader.read_int(generation, "per_stage", 0, 20)
+	config.orders_reputation_step = reader.read_int(generation, "reputation_step", 1, 100)
 	config.starting_money = reader.read_int(data, "starting_money", 0, 100000000)
 	config.credit_limit = reader.read_int(data, "credit_limit", 0, 100000000)
 	for raw in reader.read_array(data, "debt_installments", true):

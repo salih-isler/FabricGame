@@ -9,12 +9,12 @@
     {
       "text": "Hasan Usta'ya sor",
       "result": "Hasan Usta defteri görünce yüzünü çevirdi: \"Bazı şeyleri baban sana kendisi anlatmalıydı.\"",
-      "effects": [{ "type": "flag", "flag": "defter_soruldu" }, { "type": "end_game", "ending": "week_complete" }]
+      "effects": [{ "type": "flag", "flag": "defter_soruldu" }, { "type": "flag", "flag": "defter_bulundu" }]
     },
     {
       "text": "Defteri kapat, yarın bakarsın",
       "result": "Defteri çekmeceye koydun. Ama \"R.\" harfi aklından çıkmıyor.",
-      "effects": [{ "type": "end_game", "ending": "week_complete" }]
+      "effects": [{ "type": "flag", "flag": "defter_bulundu" }]
     }
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "id": "germany",
+  "name": "Almanya",
+  "unlock_stage": 4,
+  "entry_cost": 60000,
+  "currency": "EUR",
+  "rate": 46,
+  "volatility": 0.008,
+  "customs": 0.03,
+  "shipping_days": 5,
+  "payment_risk": 0.02,
+  "delay_days": 2,
+  "map_position": [0.43, 0.3],
+  "wants": "Kalite, belge, zamanında teslim; sıkı denetim"
+}

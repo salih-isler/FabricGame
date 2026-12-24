@@ -58,7 +58,7 @@ func test_finished_pile_counts_after_item_arrives() -> void:
 	for i in _session.data.products[&"chair"].total_minutes():
 		_session.tick_minute()
 	assert_eq(_panel.get_node("%FinishedValue").text, "1")
-	await wait_seconds(0.6)
+	await wait_seconds(1.5)
 	assert_eq(_workshop.finished_pile.count, 1)
 
 

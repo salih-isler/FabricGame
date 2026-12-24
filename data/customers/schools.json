@@ -1,0 +1,10 @@
+{
+  "id": "schools",
+  "name": "Okullar",
+  "stage_min": 1,
+  "products": ["chair", "table"],
+  "quantity": [8, 16],
+  "due_days": [3, 5],
+  "price_factor": [0.85, 0.95],
+  "descriptions": ["Okul sınıfları için toplu alım.", "Kantin yenileniyor; ucuz ve dayanıklı olsun."]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "iraq_dealers",
+  "name": "Erbil bayisi",
+  "market": "middle_east",
+  "stage_min": 3,
+  "products": ["sofa", "armchair", "dining_set", "chair"],
+  "quantity": [20, 50],
+  "due_days": [7, 10],
+  "price_factor": [1.1, 1.3],
+  "descriptions": ["Gösterişli modeller, bol adet. Ödeme sınırda gecikebilir."]
+}

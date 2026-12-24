@@ -16,6 +16,8 @@ const ENDINGS_DIR := "endings"
 const PERKS_DIR := "perks"
 const MANAGER_CLASSES_DIR := "manager_classes"
 const CANDIDATES_DIR := "candidates"
+const MARKETS_DIR := "markets"
+const CUSTOMERS_DIR := "customers"
 
 static var _default: GameData
 
@@ -31,6 +33,8 @@ var endings: Dictionary[StringName, EndingDef] = {}
 var perks: Dictionary[StringName, PerkDef] = {}
 var manager_classes: Dictionary[StringName, ManagerClassDef] = {}
 var candidates: Dictionary[StringName, CandidateDef] = {}
+var markets: Dictionary[StringName, MarketDef] = {}
+var customers: Dictionary[StringName, CustomerDef] = {}
 var errors: Array[String] = []
 
 
@@ -67,6 +71,10 @@ static func load_from(root: String) -> GameData:
 		data._add(data.manager_classes, ManagerClassDef.from_dict(raw.data, raw.reader), raw)
 	for raw in data._read_folder(root.path_join(CANDIDATES_DIR), true):
 		data._add(data.candidates, CandidateDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(MARKETS_DIR), true):
+		data._add(data.markets, MarketDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(CUSTOMERS_DIR), true):
+		data._add(data.customers, CustomerDef.from_dict(raw.data, raw.reader), raw)
 	data._check_references()
 	return data
 
@@ -99,6 +107,20 @@ func upgrade_list() -> Array[UpgradeDef]:
 	var result: Array[UpgradeDef] = []
 	for upgrade_id in IdSort.sorted(upgrades.keys()):
 		result.append(upgrades[upgrade_id])
+	return result
+
+
+func market_list() -> Array[MarketDef]:
+	var result: Array[MarketDef] = []
+	for market_id in IdSort.sorted(markets.keys()):
+		result.append(markets[market_id])
+	return result
+
+
+func customer_list() -> Array[CustomerDef]:
+	var result: Array[CustomerDef] = []
+	for customer_id in IdSort.sorted(customers.keys()):
+		result.append(customers[customer_id])
 	return result
 
 
@@ -202,6 +224,12 @@ func _check_references() -> void:
 	for ending_id in [&"bankrupt"]:
 		if not endings.is_empty() and not endings.has(ending_id):
 			errors.append("endings: '%s' sonu eksik" % ending_id)
+	for customer: CustomerDef in customers.values():
+		for product in customer.products:
+			if not products.has(product):
+				errors.append("customers/%s: bilinmeyen ürün '%s'" % [customer.id, product])
+		if customer.is_export() and not markets.has(customer.market_id):
+			errors.append("customers/%s: bilinmeyen pazar '%s'" % [customer.id, customer.market_id])
 	for candidate: CandidateDef in candidates.values():
 		var context := "candidates/%s" % candidate.id
 		if candidate.role != CandidateDef.ROLE_WORKER and not manager_classes.has(candidate.role):

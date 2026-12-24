@@ -1,0 +1,15 @@
+{
+  "id": "italy",
+  "name": "İtalya",
+  "unlock_stage": 4,
+  "entry_cost": 50000,
+  "currency": "EUR",
+  "rate": 46,
+  "volatility": 0.008,
+  "customs": 0.03,
+  "shipping_days": 4,
+  "payment_risk": 0.05,
+  "delay_days": 3,
+  "map_position": [0.44, 0.44],
+  "wants": "Tasarım ve iyi malzeme; güçlü yerli rakipler"
+}

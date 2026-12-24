@@ -1,0 +1,10 @@
+{
+  "id": "wedding_halls",
+  "name": "Düğün salonları",
+  "stage_min": 2,
+  "products": ["chair"],
+  "quantity": [20, 40],
+  "due_days": [3, 5],
+  "price_factor": [0.9, 1],
+  "descriptions": ["Sezon başladı, düğün salonu sandalye istiyor."]
+}

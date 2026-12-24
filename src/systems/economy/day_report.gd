@@ -29,6 +29,10 @@ var deliveries: Array[Delivery] = []
 var completed_orders: Array[OrderDef] = []
 var failed_orders: Array[OrderDef] = []
 var rejected_today: int = 0
+## Bugün gelen ihracat ödemeleri (tutar income alanında) ve müşterileri.
+var export_payments: Array[Delivery] = []
+var export_payment_customers: Array[String] = []
+var reputation: int = 50
 var money_end: int
 
 

@@ -1,0 +1,10 @@
+{
+  "id": "furniture_stores",
+  "name": "Mobilya mağazaları",
+  "stage_min": 3,
+  "products": ["wardrobe", "tv_unit", "sofa", "armchair", "coffee_table"],
+  "quantity": [6, 14],
+  "due_days": [3, 6],
+  "price_factor": [0.95, 1.1],
+  "descriptions": ["Şehir merkezindeki bir mağaza vitrinini dolduruyor."]
+}

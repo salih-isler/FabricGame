@@ -1,0 +1,10 @@
+{
+  "id": "wholesalers",
+  "name": "Toptancılar",
+  "stage_min": 2,
+  "products": ["chair", "table", "coffee_table", "shelf"],
+  "quantity": [15, 30],
+  "due_days": [4, 6],
+  "price_factor": [0.85, 0.95],
+  "descriptions": ["Toptancı bol adet, ucuz fiyat istiyor."]
+}

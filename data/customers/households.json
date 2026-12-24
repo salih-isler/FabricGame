@@ -1,0 +1,10 @@
+{
+  "id": "households",
+  "name": "Ev müşterileri",
+  "stage_min": 1,
+  "products": ["table", "coffee_table", "shelf", "wardrobe", "tv_unit", "sofa", "armchair"],
+  "quantity": [1, 4],
+  "due_days": [2, 4],
+  "price_factor": [1, 1.2],
+  "descriptions": ["Yeni evli bir çift evini döşüyor.", "Taşınan bir aile acele ediyor."]
+}

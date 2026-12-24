@@ -1,0 +1,10 @@
+{
+  "id": "own_stores",
+  "name": "Kendi mağazaların",
+  "stage_min": 5,
+  "products": ["bedroom_set", "dining_set", "sofa"],
+  "quantity": [3, 8],
+  "due_days": [4, 6],
+  "price_factor": [1.15, 1.35],
+  "descriptions": ["Markanın mağazası yeni takımlar istiyor."]
+}

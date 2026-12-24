@@ -1,0 +1,15 @@
+{
+  "id": "usa",
+  "name": "ABD",
+  "unlock_stage": 5,
+  "entry_cost": 120000,
+  "currency": "USD",
+  "rate": 40,
+  "volatility": 0.01,
+  "customs": 0.15,
+  "shipping_days": 14,
+  "payment_risk": 0.05,
+  "delay_days": 3,
+  "map_position": [0.16, 0.36],
+  "wants": "Çok yüksek adet; uzak nakliye, gümrük vergisi"
+}

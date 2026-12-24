@@ -51,6 +51,7 @@ static func to_dict(session: GameSession) -> Dictionary:
 			"production": str(production.rng.state),
 			"knowledge": str(session.knowledge.rng.state),
 			"hiring": str(session.hiring.rng.state),
+			"economy": str(session.economy.rng.state),
 		},
 		"time":
 		{
@@ -70,6 +71,11 @@ static func to_dict(session: GameSession) -> Dictionary:
 			"investments_today": economy._investments_today,
 			"other_today": economy._other_today,
 			"rejected_seen": economy._rejected_seen,
+			"generated": _generated_orders(economy),
+			"rates": _rates_to_dict(economy.rates),
+			"open_markets": _strings(economy.open_markets),
+			"receivables": economy.receivables.map(_receivable_to_dict),
+			"reputation": economy.reputation,
 		},
 		"facility": _facility_to_dict(session.facility),
 		"production": _production_to_dict(production),
@@ -101,6 +107,7 @@ static func from_dict(save: Dictionary, data: GameData = null) -> GameSession:
 	session.production.rng.state = int(rng.get("production", "0"))
 	session.knowledge.rng.state = int(rng.get("knowledge", "0"))
 	session.hiring.rng.state = int(rng.get("hiring", str(session.hiring.rng.state)))
+	session.economy.rng.state = int(rng.get("economy", str(session.economy.rng.state)))
 
 	var time_data: Dictionary = save.get("time", {})
 	session.time.day = int(time_data.get("day", 1))
@@ -350,9 +357,52 @@ static func _effect_to_dict(effect: ActiveEffect) -> Dictionary:
 	}
 
 
+static func _generated_orders(economy: EconomySystem) -> Array:
+	var result: Array = []
+	for order_id in economy.known_orders:
+		var order := economy.known_orders[order_id]
+		if order.generated:
+			result.append(order.to_dict())
+	return result
+
+
+static func _rates_to_dict(rates: Dictionary) -> Dictionary:
+	var result := {}
+	for market_id in rates:
+		result[String(market_id)] = rates[market_id]
+	return result
+
+
+static func _receivable_to_dict(receivable: EconomySystem.Receivable) -> Dictionary:
+	return {
+		"customer": receivable.customer,
+		"market": String(receivable.market_id),
+		"amount": receivable.foreign_amount,
+		"due": receivable.due_day,
+	}
+
+
 static func _load_economy(session: GameSession, raw: Dictionary) -> void:
 	var economy := session.economy
-	var orders := session.data.orders
+	for saved in raw.get("generated", []):
+		var order := OrderDef.from_saved(saved)
+		economy.known_orders[order.id] = order
+	var orders := economy.known_orders
+	var rates: Dictionary = raw.get("rates", {})
+	for market_id in rates:
+		economy.rates[StringName(market_id)] = float(rates[market_id])
+	economy.open_markets.assign(
+		raw.get("open_markets", []).map(func(m: String) -> StringName: return StringName(m))
+	)
+	economy.receivables.clear()
+	for saved in raw.get("receivables", []):
+		var receivable := EconomySystem.Receivable.new()
+		receivable.customer = String(saved.get("customer", ""))
+		receivable.market_id = StringName(saved.get("market", ""))
+		receivable.foreign_amount = float(saved.get("amount", 0.0))
+		receivable.due_day = int(saved.get("due", 0))
+		economy.receivables.append(receivable)
+	economy.reputation = int(raw.get("reputation", 50))
 	economy.money = int(raw.get("money", economy.money))
 	economy.offers.clear()
 	for order_id in raw.get("offers", []):

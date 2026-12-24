@@ -11,6 +11,7 @@ extends Node2D
 @onready var _offers_dialog: OffersDialog = $UI/OffersDialog
 @onready var _shop_dialog: ShopDialog = $UI/ShopDialog
 @onready var _people_dialog: PeopleDialog = $UI/PeopleDialog
+@onready var _world_dialog: WorldMapDialog = $UI/WorldMapDialog
 @onready var _day_end_screen: DayEndScreen = $UI/DayEndScreen
 @onready var _story_card: StoryCard = $UI/StoryCard
 @onready var _game_over_screen: GameOverScreen = $UI/GameOverScreen
@@ -50,6 +51,7 @@ func _build(session: GameSession) -> void:
 	_offers_dialog.bind(session)
 	_shop_dialog.bind(session)
 	_people_dialog.bind(session)
+	_world_dialog.bind(session)
 	_day_end_screen.bind(session)
 	_story_card.bind(session)
 	_game_over_screen.bind(session)
@@ -58,6 +60,7 @@ func _build(session: GameSession) -> void:
 	_orders_panel.offers_requested.connect(_offers_dialog.open)
 	_hud.shop_requested.connect(_shop_dialog.open)
 	_hud.people_requested.connect(_people_dialog.open)
+	_hud.world_requested.connect(_world_dialog.open)
 	Game.notification_requested.connect(_toast.show_message)
 	session.candidates_lost.connect(
 		func(names: Array[String]) -> void: _toast.show_message("Rakibe gitti: " + ", ".join(names))

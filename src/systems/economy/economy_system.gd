@@ -2,12 +2,31 @@ class_name EconomySystem
 extends RefCounted
 ## Para, sipariş teklifleri ve kabul edilen siparişler. Gün sonunda biten ürünleri
 ## siparişlere teslim eder, maaşları öder, borç taksitini keser ve rapor üretir.
+## İtibar (görev 3–4): tamamlanan sipariş yükseltir, kaçan sipariş düşürür; teklif sayısını etkiler.
+## İhracat (görev 4.4, 4.5): teslim edilen ihracat ürünlerinin parası nakliye süresi sonunda, o
+## günün kuruyla ve gümrük düşülerek gelir; kurlar her gün dalgalanır.
 
 signal money_changed(money: int)
 signal offers_changed
 signal orders_changed
 ## Borç taksiti ödenemedi; oyun biter.
 signal bankrupt(report: DayReport)
+signal markets_changed
+signal reputation_changed(reputation: int)
+
+const REPUTATION_MIN := 0
+const REPUTATION_MAX := 100
+const REPUTATION_COMPLETED := 3
+const REPUTATION_FAILED := -8
+
+
+## Yolda olan ihracat ödemesi.
+class Receivable:
+	var customer: String
+	var market_id: StringName
+	var foreign_amount: float
+	var due_day: int
+
 
 var money: int
 ## Bugün kabul edilebilecek teklifler.
@@ -16,6 +35,15 @@ var offers: Array[OrderDef] = []
 var accepted: Array[OrderState] = []
 var completed: Array[OrderState] = []
 var failed: Array[OrderState] = []
+## Pazar kimliği → 1 birim yabancı paranın ₺ karşılığı.
+var rates: Dictionary[StringName, float] = {}
+## Fuara katılıp açılmış pazarlar.
+var open_markets: Array[StringName] = []
+var receivables: Array[Receivable] = []
+var reputation: int = 50
+## Üretilmiş siparişler dahil bilinen bütün siparişler (kayıttan geri yükleme için).
+var known_orders: Dictionary[StringName, OrderDef] = {}
+var rng := RandomNumberGenerator.new()
 var _data: GameData
 var _materials_today := 0
 var _investments_today := 0
@@ -26,6 +54,10 @@ var _rejected_seen := 0
 func _init(data: GameData) -> void:
 	_data = data
 	money = data.config.starting_money
+	for market in data.market_list():
+		rates[market.id] = market.start_rate
+	for order_id in data.orders:
+		known_orders[order_id] = data.orders[order_id]
 
 
 ## Sabah: o günün tekliflerini açar (koşulu tutanlar). Dünden kalan teklifler düşer.
@@ -35,6 +67,40 @@ func open_day(day: int, flags: Array[StringName] = [], rejected: int = 0) -> voi
 		if order.requirements.is_met(flags, rejected, money):
 			offers.append(order)
 	offers_changed.emit()
+
+
+## Üretilen teklifleri bugünün tekliflerine ekler.
+func add_offers(orders: Array[OrderDef]) -> void:
+	for order in orders:
+		known_orders[order.id] = order
+		offers.append(order)
+	offers_changed.emit()
+
+
+func is_market_open(market_id: StringName) -> bool:
+	return market_id in open_markets
+
+
+func open_market(market_id: StringName) -> void:
+	if market_id not in open_markets:
+		open_markets.append(market_id)
+		markets_changed.emit()
+
+
+## Kurları bir gün ilerletir (rastgele yürüyüş).
+func move_rates() -> void:
+	for market in _data.market_list():
+		var change := rng.randf_range(-market.volatility, market.volatility * 1.1)
+		rates[market.id] = maxf(0.001, rates[market.id] * (1.0 + change))
+	markets_changed.emit()
+
+
+## İhracat siparişinin bugünkü kurla ₺ karşılığı (birim, gümrük düşülmüş).
+func export_unit_value(order: OrderDef) -> int:
+	if not order.is_export():
+		return order.unit_price
+	var market := _data.markets[order.market_id]
+	return roundi(order.foreign_unit_price * rates[order.market_id] * (1.0 - market.customs))
 
 
 func accept(order_id: StringName) -> bool:
@@ -113,19 +179,38 @@ func close_day(
 		capacity_left -= count
 		if count > 0:
 			order.delivered += count
-			var income := count * order.definition.unit_price
-			report.deliveries.append(DayReport.Delivery.new(order.definition, count, income))
-			report.income += income
-			_change_money(income)
+			if order.definition.is_export():
+				# İhracatın parası nakliye süresi sonunda, o günün kuruyla gelir.
+				_ship_export(order.definition, count, day)
+				report.deliveries.append(DayReport.Delivery.new(order.definition, count, 0))
+			else:
+				var income := count * order.definition.unit_price
+				report.deliveries.append(DayReport.Delivery.new(order.definition, count, income))
+				report.income += income
+				_change_money(income)
 		if order.is_complete():
 			accepted.erase(order)
 			completed.append(order)
 			report.completed_orders.append(order.definition)
+			_change_reputation(REPUTATION_COMPLETED)
 		elif order.definition.due_day <= day:
 			accepted.erase(order)
 			failed.append(order)
 			report.failed_orders.append(order.definition)
+			_change_reputation(REPUTATION_FAILED)
 
+	for receivable in receivables.duplicate():
+		if receivable.due_day <= day:
+			receivables.erase(receivable)
+			var market := _data.markets[receivable.market_id]
+			var amount := roundi(
+				receivable.foreign_amount * rates[receivable.market_id] * (1.0 - market.customs)
+			)
+			report.export_payments.append(DayReport.Delivery.new(null, 0, amount))
+			report.export_payment_customers.append(receivable.customer)
+			report.income += amount
+			_change_money(amount)
+	report.reputation = reputation
 	report.wages = payroll
 	_change_money(-report.wages)
 
@@ -142,6 +227,24 @@ func close_day(
 	if report.installment > 0 and not report.installment_paid:
 		bankrupt.emit(report)
 	return report
+
+
+## İhracat sevkiyatı: ödeme nakliye süresi (ve olası gecikme) sonunda gelir.
+func _ship_export(order: OrderDef, count: int, day: int) -> void:
+	var market := _data.markets[order.market_id]
+	var receivable := Receivable.new()
+	receivable.customer = order.customer
+	receivable.market_id = order.market_id
+	receivable.foreign_amount = order.foreign_unit_price * count
+	receivable.due_day = day + market.shipping_days
+	if rng.randf() < market.payment_risk:
+		receivable.due_day += market.delay_days
+	receivables.append(receivable)
+
+
+func _change_reputation(amount: int) -> void:
+	reputation = clampi(reputation + amount, REPUTATION_MIN, REPUTATION_MAX)
+	reputation_changed.emit(reputation)
 
 
 func _change_money(amount: int) -> void:

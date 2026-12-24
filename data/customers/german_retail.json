@@ -1,0 +1,11 @@
+{
+  "id": "german_retail",
+  "name": "Münih mobilya zinciri",
+  "market": "germany",
+  "stage_min": 4,
+  "products": ["wardrobe", "tv_unit", "shelf", "bedroom_set"],
+  "quantity": [15, 30],
+  "due_days": [8, 12],
+  "price_factor": [1.2, 1.4],
+  "descriptions": ["Belgeli, kusursuz ürün ve tam zamanında teslim."]
+}

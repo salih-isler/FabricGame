@@ -64,6 +64,7 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	story = StorySystem.new(data)
 	managers = ManagerSystem.new(effects)
 	hiring = HiringSystem.new(data, rng.randi())
+	economy.rng.seed = rng.randi()
 	facility.machine_placed.connect(_on_machine_placed)
 	refresh_capacities()
 	time.day_ended.connect(_on_day_ended)
@@ -182,6 +183,31 @@ func refresh_capacities() -> void:
 	production.storage_capacity = storage
 	delivery_capacity = delivery
 	capacities_changed.emit()
+
+
+func _upgrade_extra_offers() -> int:
+	var total := 0
+	for upgrade_id in owned_upgrades:
+		if data.upgrades.has(upgrade_id):
+			total += data.upgrades[upgrade_id].extra_offers
+	return total
+
+
+## Pazar fuara katılarak açılabilir mi?
+func can_open_market(market_id: StringName) -> bool:
+	if is_over or not data.markets.has(market_id) or economy.is_market_open(market_id):
+		return false
+	var market := data.markets[market_id]
+	return facility.stage >= market.unlock_stage and economy.money >= market.entry_cost
+
+
+## Fuara katılır: pazar açılır, sonraki sabahlardan itibaren oradan teklif gelir.
+func open_market(market_id: StringName) -> bool:
+	if not can_open_market(market_id):
+		return false
+	economy.spend_investment(data.markets[market_id].entry_cost)
+	economy.open_market(market_id)
+	return true
 
 
 ## Günün toplam maaş ve yan hak gideri.
@@ -319,6 +345,20 @@ func _refresh_observation() -> void:
 
 func _open_morning() -> void:
 	economy.open_day(time.day, story.flags, production.rejected.size())
+	if time.day >= data.config.orders_from_day and economy != null:
+		economy.add_offers(
+			OrderGenerator.generate(
+				data,
+				time.day,
+				facility.stage,
+				economy.reputation,
+				managers.extra_offers() + _upgrade_extra_offers(),
+				managers.overpromises(),
+				economy.open_markets,
+				economy.rates,
+				economy.rng
+			)
+		)
 	story.check(time.day, EventDef.WHEN_MORNING, production.rejected.size(), economy.money)
 
 
@@ -332,6 +372,7 @@ func _on_day_ended(day: int) -> void:
 	if theft > 0:
 		economy.adjust_money(-theft)
 	last_report = economy.close_day(day, production, payroll(), delivery_capacity)
+	economy.move_rates()
 	var lost := hiring.expire(day)
 	if not lost.is_empty():
 		var names: Array[String] = []

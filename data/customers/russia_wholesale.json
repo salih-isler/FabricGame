@@ -1,0 +1,11 @@
+{
+  "id": "russia_wholesale",
+  "name": "Moskova toptancısı",
+  "market": "russia",
+  "stage_min": 4,
+  "products": ["wardrobe", "bedroom_set", "sofa"],
+  "quantity": [25, 60],
+  "due_days": [10, 14],
+  "price_factor": [1.05, 1.25],
+  "descriptions": ["Dayanıklı, büyük sipariş; kur riskine dikkat."]
+}

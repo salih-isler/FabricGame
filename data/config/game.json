@@ -35,7 +35,8 @@
   ],
   "storage_base": 24,
   "delivery_base": 24,
+  "order_generation": { "from_day": 8, "base_offers": 2, "per_stage": 1, "reputation_step": 25 },
   "starting_money": 6000,
   "credit_limit": 10000,
-  "debt_installments": [{ "day": 7, "amount": 36000 }]
+  "debt_installments": [{ "day": 7, "amount": 36000 }, { "day": 14, "amount": 50000 }, { "day": 21, "amount": 70000 }, { "day": 28, "amount": 90000 }]
 }

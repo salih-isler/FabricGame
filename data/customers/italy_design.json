@@ -1,0 +1,11 @@
+{
+  "id": "italy_design",
+  "name": "Milano tasarım evi",
+  "market": "italy",
+  "stage_min": 4,
+  "products": ["dining_set", "armchair", "coffee_table"],
+  "quantity": [8, 16],
+  "due_days": [7, 10],
+  "price_factor": [1.25, 1.45],
+  "descriptions": ["İtalyan tasarımcı, iyi malzeme ve özen bekliyor."]
+}

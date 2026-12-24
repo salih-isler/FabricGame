@@ -42,8 +42,24 @@ func show_report(report: DayReport) -> void:
 	for child in _lines.get_children():
 		_lines.remove_child(child)
 		child.queue_free()
+	for index in report.export_payments.size():
+		_add_line(
+			"İhracat tahsilatı: %s" % report.export_payment_customers[index],
+			UiFormat.signed_money(report.export_payments[index].income),
+			GOOD_COLOR
+		)
 	for delivery in report.deliveries:
 		var product := _session.data.products[delivery.order.product_id]
+		if delivery.order.is_export():
+			_add_line(
+				(
+					"Sevk edildi: %s · %d %s (ödeme yolda)"
+					% [delivery.order.customer, delivery.count, product.display_name]
+				),
+				"",
+				Color(0.75, 0.85, 1.0)
+			)
+			continue
 		_add_line(
 			"Teslim: %s · %d %s" % [delivery.order.customer, delivery.count, product.display_name],
 			UiFormat.signed_money(delivery.income),
