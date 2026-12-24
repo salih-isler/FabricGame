@@ -12,6 +12,8 @@ extends Node2D
 @onready var _shop_dialog: ShopDialog = $UI/ShopDialog
 @onready var _people_dialog: PeopleDialog = $UI/PeopleDialog
 @onready var _world_dialog: WorldMapDialog = $UI/WorldMapDialog
+@onready var _settings_dialog: SettingsDialog = $UI/SettingsDialog
+@onready var _tutorial: TutorialOverlay = $UI/TutorialOverlay
 @onready var _day_end_screen: DayEndScreen = $UI/DayEndScreen
 @onready var _story_card: StoryCard = $UI/StoryCard
 @onready var _game_over_screen: GameOverScreen = $UI/GameOverScreen
@@ -24,6 +26,8 @@ extends Node2D
 
 
 func _ready() -> void:
+	_settings_dialog.bind(Game.settings)
+	_main_menu.settings_requested.connect(_settings_dialog.open)
 	if Game.session == null:
 		if Game.has_save():
 			_show_main_menu()
@@ -61,6 +65,10 @@ func _build(session: GameSession) -> void:
 	_hud.shop_requested.connect(_shop_dialog.open)
 	_hud.people_requested.connect(_people_dialog.open)
 	_hud.world_requested.connect(_world_dialog.open)
+	_hud.settings_requested.connect(_settings_dialog.open)
+	_settings_dialog.tutorial_reset_requested.connect(_start_tutorial.bind(session))
+	if not Game.settings.tutorial_done and session.time.day == 1:
+		_start_tutorial(session)
 	Game.notification_requested.connect(_toast.show_message)
 	session.candidates_lost.connect(
 		func(names: Array[String]) -> void: _toast.show_message("Rakibe gitti: " + ", ".join(names))
@@ -76,6 +84,17 @@ func _build(session: GameSession) -> void:
 	_selection.placement_failed.connect(_toast.show_message)
 	_placement_banner.get_node("%CancelButton").pressed.connect(_selection.cancel_placement)
 	session.stage_advanced.connect(_on_stage_advanced)
+
+
+func _start_tutorial(session: GameSession) -> void:
+	var targets: Dictionary[String, Control] = {
+		"orders": _orders_panel,
+		"roster": _roster_panel,
+		"start": _hud.get_node("%StartDayButton"),
+		"production": _production_panel,
+		"speed": _hud.get_node("%Speed4Button"),
+	}
+	_tutorial.start(session, _selection, Game.settings, targets)
 
 
 func _on_world_resized(rect: Rect2) -> void:
@@ -102,7 +121,7 @@ func _on_stage_advanced(_stage: int) -> void:
 ## Kayıt varken açılışta menü gösterilir; oyun seçimden sonra sahne yeniden yüklenerek kurulur.
 func _show_main_menu() -> void:
 	for child in $UI.get_children():
-		child.visible = child == _main_menu
+		child.visible = child == _main_menu or child == _settings_dialog and child.visible
 	UiAnim.open(_main_menu)
 	_main_menu.continue_requested.connect(_on_continue_requested)
 	_main_menu.new_game_requested.connect(_on_restart_requested)

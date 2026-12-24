@@ -2,6 +2,8 @@ class_name DayTransition
 extends Control
 ## Yeni gün başlarken ekranın ortasında "Gün N" yazısı belirir ve kaybolur. Dokunmayı engellemez.
 
+var _time: TimeSystem
+
 @onready var _label: Label = $Label
 
 
@@ -11,11 +13,13 @@ func _ready() -> void:
 
 
 func bind(time: TimeSystem) -> void:
-	time.phase_changed.connect(
-		func(phase: TimeSystem.Phase) -> void:
-			if phase == TimeSystem.Phase.MORNING:
-				play("%d. gün" % time.day)
-	)
+	_time = time
+	time.phase_changed.connect(_on_phase_changed)
+
+
+func _on_phase_changed(phase: TimeSystem.Phase) -> void:
+	if phase == TimeSystem.Phase.MORNING:
+		play("%d. gün" % _time.day)
 
 
 func play(text: String) -> void:

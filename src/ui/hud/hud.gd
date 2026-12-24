@@ -5,6 +5,7 @@ extends MarginContainer
 signal shop_requested
 signal people_requested
 signal world_requested
+signal settings_requested
 
 var _session: GameSession
 var _speed_buttons: Dictionary[int, Button] = {}
@@ -26,6 +27,7 @@ func _ready() -> void:
 	%ShopButton.pressed.connect(shop_requested.emit)
 	%PeopleButton.pressed.connect(people_requested.emit)
 	%WorldButton.pressed.connect(world_requested.emit)
+	%SettingsButton.pressed.connect(settings_requested.emit)
 	for button: Button in [
 		%ShopButton, _start_day_button, %PauseButton, %Speed1Button, %Speed2Button, %Speed4Button
 	]:

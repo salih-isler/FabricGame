@@ -121,6 +121,13 @@ toggle_mode = true
 button_group = SubResource("ButtonGroup_speed")
 text = "4×"
 
+[node name="SettingsButton" type="Button" parent="Bar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "⚙"
+
 [node name="StartDayButton" type="Button" parent="Bar/Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 48)

@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/components/day_transition.tscn" id="18_day"]
 [ext_resource type="PackedScene" path="res://src/ui/dialogs/people/people_dialog.tscn" id="19_people"]
 [ext_resource type="PackedScene" path="res://src/ui/dialogs/world_map/world_map_dialog.tscn" id="20_world"]
+[ext_resource type="PackedScene" path="res://src/ui/dialogs/settings/settings_dialog.tscn" id="21_settings"]
+[ext_resource type="PackedScene" path="res://src/ui/tutorial/tutorial_overlay.tscn" id="22_tutorial"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -58,6 +60,8 @@ script = ExtResource("8_selection")
 
 [node name="DayTransition" parent="UI" instance=ExtResource("18_day")]
 
+[node name="TutorialOverlay" parent="UI" instance=ExtResource("22_tutorial")]
+
 [node name="PlacementBanner" parent="UI" instance=ExtResource("15_banner")]
 
 [node name="OffersDialog" parent="UI" instance=ExtResource("10_offers")]
@@ -73,6 +77,8 @@ script = ExtResource("8_selection")
 [node name="StoryCard" parent="UI" instance=ExtResource("13_story")]
 
 [node name="GameOverScreen" parent="UI" instance=ExtResource("11_game_over")]
+
+[node name="SettingsDialog" parent="UI" instance=ExtResource("21_settings")]
 
 [node name="Toast" parent="UI" instance=ExtResource("16_toast")]
 

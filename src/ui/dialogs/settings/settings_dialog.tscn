@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/dialogs/settings/settings_dialog.gd" id="1_settings"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
+
+[node name="SettingsDialog" type="Control"]
+visible = false
+theme = ExtResource("90_theme")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Ayarlar"
+
+[node name="Grid" type="GridContainer" parent="Center/Panel/Margin/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="MasterLabel" type="Label" parent="Center/Panel/Margin/Content/Grid"]
+layout_mode = 2
+text = "Ana ses"
+
+[node name="MasterSlider" type="HSlider" parent="Center/Panel/Margin/Content/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 32)
+layout_mode = 2
+size_flags_vertical = 4
+value = 90.0
+
+[node name="MusicLabel" type="Label" parent="Center/Panel/Margin/Content/Grid"]
+layout_mode = 2
+text = "Müzik"
+
+[node name="MusicSlider" type="HSlider" parent="Center/Panel/Margin/Content/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 32)
+layout_mode = 2
+size_flags_vertical = 4
+value = 60.0
+
+[node name="SfxLabel" type="Label" parent="Center/Panel/Margin/Content/Grid"]
+layout_mode = 2
+text = "Efektler"
+
+[node name="SfxSlider" type="HSlider" parent="Center/Panel/Margin/Content/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 32)
+layout_mode = 2
+size_flags_vertical = 4
+value = 80.0
+
+[node name="TutorialButton" type="Button" parent="Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "Öğreticiyi yeniden göster"
+
+[node name="CloseButton" type="Button" parent="Center/Panel/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "Kapat"

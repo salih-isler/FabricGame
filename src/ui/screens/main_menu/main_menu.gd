@@ -4,6 +4,7 @@ extends Control
 
 signal continue_requested
 signal new_game_requested
+signal settings_requested
 
 @onready var _continue_button: Button = %ContinueButton
 @onready var _new_game_button: Button = %NewGameButton
@@ -12,3 +13,4 @@ signal new_game_requested
 func _ready() -> void:
 	_continue_button.pressed.connect(continue_requested.emit)
 	_new_game_button.pressed.connect(new_game_requested.emit)
+	%SettingsButton.pressed.connect(settings_requested.emit)

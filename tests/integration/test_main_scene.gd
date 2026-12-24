@@ -73,3 +73,47 @@ func test_game_over_screen_and_restart() -> void:
 	session.data.config.debt_installments = (
 		GameData.load_from(GameData.DEFAULT_ROOT).config.debt_installments
 	)
+
+
+func _start_with_tutorial() -> TutorialOverlay:
+	Game.settings.tutorial_done = false
+	_main.queue_free()
+	Game.new_game(5)
+	_main = MAIN_SCENE.instantiate()
+	add_child_autofree(_main)
+	return _main.get_node("UI/TutorialOverlay")
+
+
+func test_tutorial_runs_and_advances() -> void:
+	var tutorial := _start_with_tutorial()
+	assert_true(tutorial.is_running(), "İlk gün öğretici açılır")
+	assert_eq(tutorial.step, 0)
+	Game.session.choose(0)
+	await wait_frames(2)
+	assert_eq(tutorial.step, 1, "Kart seçilince sonraki adım")
+	Game.session.economy.accept(Game.session.economy.offers[0].id)
+	await wait_frames(2)
+	assert_eq(tutorial.step, 2, "Sipariş kabul edilince sonraki adım")
+	Game.settings.tutorial_done = true
+
+
+func test_tutorial_skip_marks_done() -> void:
+	var tutorial := _start_with_tutorial()
+	tutorial.get_node("%SkipButton").pressed.emit()
+	assert_false(tutorial.is_running())
+	assert_true(Game.settings.tutorial_done)
+
+
+func test_tutorial_hidden_when_done() -> void:
+	Game.settings.tutorial_done = true
+	assert_false(_main.get_node("UI/TutorialOverlay").is_running())
+
+
+func test_settings_dialog_changes_volume() -> void:
+	var dialog: SettingsDialog = _main.get_node("UI/SettingsDialog")
+	_main.get_node("UI/Hud/%SettingsButton").pressed.emit()
+	await wait_seconds(0.4)
+	assert_true(UiAnim.is_shown(dialog))
+	dialog.get_node("%MusicSlider").value = 20.0
+	assert_almost_eq(Game.settings.music_volume, 0.2, 0.001)
+	Game.settings.set_volumes(0.9, 0.6, 0.8)

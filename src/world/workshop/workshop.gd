@@ -32,6 +32,7 @@ var finished_pile: FinishedPile
 var reject_bin: FinishedPile
 var _production: ProductionSystem
 var _worker_system: WorkerSystem
+var _manager_system: ManagerSystem
 var _time: TimeSystem
 var _idle_cells: Array[Vector2i] = []
 var _data: GameData
@@ -132,12 +133,17 @@ func bind_workers(worker_system: WorkerSystem) -> void:
 func bind_managers(manager_system: ManagerSystem) -> void:
 	for manager in manager_system.managers:
 		_spawn_manager(manager)
-	manager_system.manager_hired.connect(
-		func(manager_id: StringName) -> void: _spawn_manager(manager_system.get_manager(manager_id))
-	)
-	manager_system.manager_left.connect(
-		func(manager_id: StringName, _reason: String) -> void: _despawn(managers, manager_id)
-	)
+	_manager_system = manager_system
+	manager_system.manager_hired.connect(_on_manager_hired)
+	manager_system.manager_left.connect(_on_manager_left)
+
+
+func _on_manager_hired(manager_id: StringName) -> void:
+	_spawn_manager(_manager_system.get_manager(manager_id))
+
+
+func _on_manager_left(manager_id: StringName, _reason: String) -> void:
+	_despawn(managers, manager_id)
 
 
 func _spawn_manager(manager: ManagerState) -> void:
