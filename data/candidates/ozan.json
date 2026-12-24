@@ -1,0 +1,36 @@
+{
+  "id": "ozan",
+  "name": "Ozan",
+  "age": 22,
+  "role": "worker",
+  "available_day": 13,
+  "stage": 2,
+  "patience_days": 3,
+  "expected_wage": 1000,
+  "daily_wage": 1000,
+  "perks": [],
+  "first_impression": "Enerjik",
+  "appearance": {
+    "shirt": "#2874a6",
+    "hair": "#1b1b1b",
+    "skin": "#c98e5e"
+  },
+  "stats": {
+    "speed": 75,
+    "attention": 45,
+    "stamina": 80,
+    "morale": 80,
+    "teamwork": 60
+  },
+  "traits": [],
+  "cv": {
+    "education": "Meslek lisesi (yarım)",
+    "history": [
+      "Kargo deposunda 1 yıl"
+    ],
+    "claim": "Çok çalışkanım, ne verirseniz yaparım."
+  },
+  "reference_truth": "Eski amir: Hızlı ama aceleci; işi yarım bırakabiliyor.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

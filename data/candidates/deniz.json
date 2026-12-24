@@ -1,0 +1,38 @@
+{
+  "id": "deniz",
+  "name": "Deniz",
+  "age": 31,
+  "role": "worker",
+  "available_day": 22,
+  "stage": 3,
+  "patience_days": 3,
+  "expected_wage": 1350,
+  "daily_wage": 1350,
+  "perks": [
+    "lunch"
+  ],
+  "first_impression": "Rahat",
+  "appearance": {
+    "shirt": "#117a65",
+    "hair": "#2e1a0e",
+    "skin": "#d2a27a"
+  },
+  "stats": {
+    "speed": 70,
+    "attention": 60,
+    "stamina": 75,
+    "morale": 65,
+    "teamwork": 70
+  },
+  "traits": [],
+  "cv": {
+    "education": "Lise",
+    "history": [
+      "İki mobilya fabrikasında montaj, 7 yıl"
+    ],
+    "claim": "Montajın her türlüsünü bilirim."
+  },
+  "reference_truth": "Eski şef: İyi montajcı; mesaiyi pek sevmez.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

@@ -281,5 +281,5 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 - [ ] **5.2** Çizimler ve arayüz. Biter: geçici kutular kalmadı.
 - [x] **5.3** Ses ve müzik. Biter: ses ayarı çalışıyor.
 - [x] **5.4** Öğretici bölüm. Biter: yeni oyuncu yardımsız ilk günü bitiriyor.
-- [ ] **5.5** Denge ve hata ayıklama. Biter: baştan sona oynanabiliyor.
+- [x] **5.5** Denge ve hata ayıklama. Biter: baştan sona oynanabiliyor.
 - [ ] **5.6** Google Play hesabı, kapalı test ve mağaza sayfası; CD'ye Google Play kapalı test kanalına otomatik yükleme eklenir; ardından bilgisayar ve iPhone sürümü. Biter: oyun mağazadan indiriliyor.

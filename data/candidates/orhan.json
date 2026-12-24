@@ -1,0 +1,38 @@
+{
+  "id": "orhan",
+  "name": "Orhan",
+  "age": 51,
+  "role": "worker",
+  "available_day": 24,
+  "stage": 4,
+  "patience_days": 4,
+  "expected_wage": 1700,
+  "daily_wage": 1700,
+  "perks": [
+    "car"
+  ],
+  "first_impression": "Otoriter",
+  "appearance": {
+    "shirt": "#1c2833",
+    "hair": "#d0d3d4",
+    "skin": "#c08a64"
+  },
+  "stats": {
+    "speed": 68,
+    "attention": 82,
+    "stamina": 60,
+    "morale": 60,
+    "teamwork": 55
+  },
+  "traits": [],
+  "cv": {
+    "education": "Ortaokul",
+    "history": [
+      "Kendi atölyesi vardı, battı"
+    ],
+    "claim": "Bu işi babandan önce yapıyordum."
+  },
+  "reference_truth": "Çarşı: Ustalığı iyi ama inatçı; kimseyi dinlemez.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

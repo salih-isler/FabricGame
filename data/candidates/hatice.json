@@ -1,0 +1,38 @@
+{
+  "id": "hatice",
+  "name": "Hatice",
+  "age": 38,
+  "role": "worker",
+  "available_day": 11,
+  "stage": 2,
+  "patience_days": 4,
+  "expected_wage": 1250,
+  "daily_wage": 1250,
+  "perks": [
+    "lunch"
+  ],
+  "first_impression": "Titiz",
+  "appearance": {
+    "shirt": "#7d3c98",
+    "hair": "#3b2314",
+    "skin": "#e0ac85"
+  },
+  "stats": {
+    "speed": 55,
+    "attention": 85,
+    "stamina": 65,
+    "morale": 70,
+    "teamwork": 75
+  },
+  "traits": [],
+  "cv": {
+    "education": "Kız meslek lisesi",
+    "history": [
+      "Bir döşeme atölyesinde 10 yıl"
+    ],
+    "claim": "Benden çıkan iş geri dönmez."
+  },
+  "reference_truth": "Atölye sahibi: Çok dikkatli, biraz yavaş; ama hiç hata yapmaz.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

@@ -1,0 +1,36 @@
+{
+  "id": "selim",
+  "name": "Selim",
+  "age": 29,
+  "role": "worker",
+  "available_day": 8,
+  "stage": 1,
+  "patience_days": 4,
+  "expected_wage": 1100,
+  "daily_wage": 1100,
+  "perks": [],
+  "first_impression": "Sessiz, işine bakan",
+  "appearance": {
+    "shirt": "#566573",
+    "hair": "#2c1f14",
+    "skin": "#d6a77a"
+  },
+  "stats": {
+    "speed": 62,
+    "attention": 66,
+    "stamina": 70,
+    "morale": 65,
+    "teamwork": 70
+  },
+  "traits": [],
+  "cv": {
+    "education": "Lise",
+    "history": [
+      "Bir marangozda kalfa, 5 yıl"
+    ],
+    "claim": "Kesimde hızlıyımdır."
+  },
+  "reference_truth": "Eski usta: Dürüst, hızlı ama arada dalgın.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

@@ -1,0 +1,38 @@
+{
+  "id": "melek",
+  "name": "Melek",
+  "age": 33,
+  "role": "worker",
+  "available_day": 16,
+  "stage": 2,
+  "patience_days": 4,
+  "expected_wage": 1300,
+  "daily_wage": 1300,
+  "perks": [
+    "shuttle"
+  ],
+  "first_impression": "Güler yüzlü",
+  "appearance": {
+    "shirt": "#a93226",
+    "hair": "#6e2c00",
+    "skin": "#f0c8a0"
+  },
+  "stats": {
+    "speed": 65,
+    "attention": 70,
+    "stamina": 60,
+    "morale": 85,
+    "teamwork": 90
+  },
+  "traits": [],
+  "cv": {
+    "education": "Lise",
+    "history": [
+      "Tekstil fabrikasında hat lideri, 6 yıl"
+    ],
+    "claim": "Ekip toparlarım."
+  },
+  "reference_truth": "Fabrika: Herkesin sevdiği biri; ekibi çeker.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}

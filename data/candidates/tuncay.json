@@ -1,0 +1,38 @@
+{
+  "id": "tuncay",
+  "name": "Tuncay",
+  "age": 47,
+  "role": "worker",
+  "available_day": 17,
+  "stage": 3,
+  "patience_days": 4,
+  "expected_wage": 1500,
+  "daily_wage": 1500,
+  "perks": [
+    "bonus"
+  ],
+  "first_impression": "Ağır başlı usta",
+  "appearance": {
+    "shirt": "#145a32",
+    "hair": "#909497",
+    "skin": "#b97a57"
+  },
+  "stats": {
+    "speed": 70,
+    "attention": 80,
+    "stamina": 55,
+    "morale": 55,
+    "teamwork": 65
+  },
+  "traits": [],
+  "cv": {
+    "education": "Ortaokul",
+    "history": [
+      "Büyük fabrikada CNC operatörü, 12 yıl"
+    ],
+    "claim": "Makineyi gözüm kapalı kullanırım."
+  },
+  "reference_truth": "Eski fabrika: İyi usta ama prim istemeyi sever.",
+  "manager_strength": 1,
+  "hidden_traits": []
+}
