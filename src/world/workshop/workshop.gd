@@ -71,6 +71,8 @@ func bind_production(production: ProductionSystem) -> void:
 	production.job_finished.connect(_on_job_finished)
 	production.job_rejected.connect(_on_job_rejected)
 	production.station_broken_changed.connect(_on_station_broken_changed)
+	production.defect_made.connect(_on_defect_made)
+	production.defect_fixed.connect(_on_defect_fixed)
 	for station_id in stations:
 		_refresh_station(station_id)
 	finished_pile.set_count(production.finished.size())
@@ -229,6 +231,19 @@ func _on_assignment_changed(
 func _on_worker_condition_changed(worker_id: StringName) -> void:
 	var state := _worker_system.workers[worker_id]
 	workers[worker_id].set_condition(state.fatigue, state.morale, state.is_on_break())
+
+
+func _on_defect_made(_job: ProductionJob, defect: ProductDefect) -> void:
+	if workers.has(defect.worker_id):
+		workers[defect.worker_id].show_bubble(Worker.Bubble.DEFECT)
+
+
+func _on_defect_fixed(_job: ProductionJob, _defect: ProductDefect, station_id: StringName) -> void:
+	if _worker_system == null:
+		return
+	var fixer := _worker_system.worker_at(station_id)
+	if fixer != null and workers.has(fixer.id()):
+		workers[fixer.id()].show_bubble(Worker.Bubble.FIXED)
 
 
 func _on_station_broken_changed(station_id: StringName, is_broken: bool) -> void:

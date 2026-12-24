@@ -253,7 +253,7 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 - [x] **2.1** Tahmini değerler (aralık ve “?”). Biter: oyuncu gerçek sayıyı göremiyor.
 - [x] **2.2** Dayanıklılık ve moral. Biter: yorgun veya mutsuz işçi yavaşlıyor.
 - [x] **2.3** Not defteri ve kart basma sistemi. Biter: satın alınca tahmin aralığı daralıyor.
-- [ ] **2.4** Çalışma, mola ve hata animasyonları. Biter: durum ekrandan anlaşılıyor.
+- [x] **2.4** Çalışma, mola ve hata animasyonları. Biter: durum ekrandan anlaşılıyor.
 - [x] **2.5** Olay ve seçim penceresi, veri dosyasından. Biter: yeni olay kodsuz eklenebiliyor.
 - [x] **2.6** Güçlendirme ve zayıflatma etkileri. Biter: seçim ertesi günü değiştiriyor, süresi dolunca bitiyor.
 - [ ] **2.7** Kayıt ve yükleme. Biter: oyun kapanıp açılınca kaldığı yerden sürüyor.

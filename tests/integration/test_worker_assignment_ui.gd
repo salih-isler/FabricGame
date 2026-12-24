@@ -104,3 +104,17 @@ func test_worker_stops_when_paused_or_after_hours() -> void:
 	assert_false(emre.working, "Duraklatınca çalışma animasyonu durur")
 	_session.time.set_speed(1)
 	assert_true(emre.working)
+
+
+func test_defect_shows_bubble_on_worker() -> void:
+	# "Durum ekrandan anlaşılıyor" şartı: hata yapan işçinin başında baloncuk.
+	_session.data.config.defect_base_chance = 1.0
+	for worker in _session.data.workers.values():
+		worker.stats[&"attention"] = 0
+	_session.workers.assign(&"emre", &"cutting")
+	_session.time.start_workday()
+	_session.production.release(&"chair")
+	while _session.production.stations[&"cutting"].current != null:
+		_session.tick_minute()
+	assert_eq(_workshop.workers[&"emre"].bubble, Worker.Bubble.DEFECT)
+	# Paylaşılan varsayılan veri değil, bu teste özel yüklenmiş veri değiştirildi.

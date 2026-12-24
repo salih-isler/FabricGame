@@ -4,6 +4,7 @@ extends Node2D
 ## Konumu ayaklarının bastığı noktadır. Hedefe yürüyerek gider.
 
 enum State { IDLE, WALKING, WORKING, BREAK }
+enum Bubble { NONE, DEFECT, FIXED }
 
 const BODY_HEIGHT := 46.0
 const WALK_SPEED := 150.0
@@ -14,6 +15,10 @@ const SELECT_COLOR := Color(1.0, 0.85, 0.3, 0.95)
 ## Dokunma algılama yarıçapı (dünya pikseli), gövde ortasından.
 const TAP_RADIUS := 26.0
 const TIRED_THRESHOLD := 0.6
+## Baloncuğun ekranda kalma süresi (gerçek saniye).
+const BUBBLE_SECONDS := 1.6
+const DEFECT_BUBBLE_COLOR := Color(0.85, 0.2, 0.15)
+const FIXED_BUBBLE_COLOR := Color(0.25, 0.7, 0.3)
 const SWEAT_COLOR := Color(0.55, 0.8, 1.0)
 const CUP_COLOR := Color(0.95, 0.95, 0.92)
 const TEA_COLOR := Color(0.6, 0.25, 0.1)
@@ -31,10 +36,12 @@ var fatigue := 0.0
 ## 0–100; ağız ifadesini belirler (görev 2.1: moral davranıştan anlaşılır).
 var morale := 50.0
 var facing := 1.0
+var bubble: Bubble = Bubble.NONE
 var _shirt := Color.GRAY
 var _hair := Color.BLACK
 var _skin := Color.TAN
 var _time := 0.0
+var _bubble_left := 0.0
 var _target := Vector2.ZERO
 var _moving := false
 
@@ -74,6 +81,12 @@ func set_condition(p_fatigue: float, p_morale: float, p_on_break: bool) -> void:
 	on_break = p_on_break
 
 
+## Başın üstünde kısa süreli baloncuk: hata (kırmızı !) ya da düzeltme (yeşil tik).
+func show_bubble(kind: Bubble) -> void:
+	bubble = kind
+	_bubble_left = BUBBLE_SECONDS
+
+
 func is_moving() -> bool:
 	return _moving
 
@@ -86,6 +99,10 @@ func hit_test(world_point: Vector2) -> bool:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _bubble_left > 0.0:
+		_bubble_left -= delta
+		if _bubble_left <= 0.0:
+			bubble = Bubble.NONE
 	if _moving:
 		position = position.move_toward(_target, WALK_SPEED * delta)
 		if position.distance_to(_target) < 0.5:
@@ -145,6 +162,8 @@ func _draw() -> void:
 	if fatigue >= TIRED_THRESHOLD and state != State.BREAK:
 		var drop := head + Vector2(-6.0 * facing, -2.0 + fmod(_time * 6.0, 5.0))
 		draw_circle(drop, 1.8, SWEAT_COLOR)
+	if bubble != Bubble.NONE:
+		_draw_bubble(head + Vector2(0, -16))
 	if state == State.BREAK:
 		_draw_cup(shoulder_front + Vector2(sin(arm_angle) * facing, cos(arm_angle)) * 13.0)
 
@@ -182,3 +201,22 @@ func _draw_cup(hand: Vector2) -> void:
 	for i in 2:
 		var steam := hand + Vector2(-1 + i * 2.5, -9 - fmod(_time * 8.0 + i * 3.0, 6.0))
 		draw_circle(steam, 1.0, Color(1, 1, 1, 0.6))
+
+
+func _draw_bubble(anchor: Vector2) -> void:
+	var pop := 1.0 + maxf(0.0, _bubble_left - BUBBLE_SECONDS + 0.2) * 2.0
+	var radius := 7.0 * pop
+	var color := DEFECT_BUBBLE_COLOR if bubble == Bubble.DEFECT else FIXED_BUBBLE_COLOR
+	draw_circle(anchor, radius, color)
+	if bubble == Bubble.DEFECT:
+		draw_line(anchor + Vector2(0, -4) * pop, anchor + Vector2(0, 1) * pop, Color.WHITE, 2.0)
+		draw_circle(anchor + Vector2(0, 3.5) * pop, 1.1 * pop, Color.WHITE)
+	else:
+		var tick := PackedVector2Array(
+			[
+				anchor + Vector2(-3.5, 0) * pop,
+				anchor + Vector2(-1, 2.5) * pop,
+				anchor + Vector2(3.5, -2.5) * pop
+			]
+		)
+		draw_polyline(tick, Color.WHITE, 2.0)
