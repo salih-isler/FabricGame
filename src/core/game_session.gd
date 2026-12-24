@@ -5,13 +5,16 @@ extends RefCounted
 
 var seed_value: int
 var rng := RandomNumberGenerator.new()
+var data: GameData
 var time: TimeSystem
 
 
-func _init(p_seed: int) -> void:
+## p_data verilmezse data/ klasöründeki varsayılan veriler kullanılır.
+func _init(p_seed: int, p_data: GameData = null) -> void:
 	seed_value = p_seed
 	rng.seed = p_seed
-	time = TimeSystem.new()
+	data = p_data if p_data != null else GameData.load_default()
+	time = TimeSystem.new(data.config.work_start, data.config.work_end)
 
 
 ## Bir oyun dakikası. Yeni sistemler eklendikçe burada sırayla çağrılır.

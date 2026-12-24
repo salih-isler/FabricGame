@@ -18,5 +18,6 @@ func _ready() -> void:
 func new_game(seed_value: int = randi()) -> GameSession:
 	session = GameSession.new(seed_value)
 	clock.session = session
+	clock.seconds_per_game_minute = session.data.config.seconds_per_game_minute
 	session_started.emit(session)
 	return session

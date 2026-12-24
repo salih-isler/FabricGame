@@ -1,0 +1,1 @@
+{ "id": "stool", "name": "Tabure", "sale_price": 900, "material_cost": 200, "steps": [ { "station": "cutting", "minutes": 20 } ] }

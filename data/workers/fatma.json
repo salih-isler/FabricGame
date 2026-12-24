@@ -1,0 +1,15 @@
+{
+  "id": "fatma",
+  "name": "Fatma",
+  "age": 41,
+  "daily_wage": 1100,
+  "first_impression": "Dengeli",
+  "stats": {
+    "speed": 60,
+    "attention": 65,
+    "stamina": 60,
+    "morale": 70,
+    "teamwork": 70
+  },
+  "traits": ["hidden_design_talent"]
+}

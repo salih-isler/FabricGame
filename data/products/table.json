@@ -1,0 +1,12 @@
+{
+  "id": "table",
+  "name": "Masa",
+  "sale_price": 4500,
+  "material_cost": 1400,
+  "steps": [
+    { "station": "cutting", "minutes": 60 },
+    { "station": "sanding", "minutes": 40 },
+    { "station": "assembly", "minutes": 60 },
+    { "station": "painting", "minutes": 45 }
+  ]
+}

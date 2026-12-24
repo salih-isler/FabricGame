@@ -1,0 +1,1 @@
+{ "id": "bad_stats", "name": "Bozuk", "age": 30, "daily_wage": 1000, "first_impression": "?", "stats": { "speed": 150, "attention": "yüksek", "stamina": 50, "morale": 50 }, "traits": [] }

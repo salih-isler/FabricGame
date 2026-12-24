@@ -26,6 +26,8 @@ godot --path .           # doğrudan oyunu çalıştır
 
 - [Oyun tasarımı ve yol haritası](docs/design/oyun_tasarimi.md)
 - [Klasör düzeni ve adlandırma kuralları](docs/project_structure.md)
+- [Veri dosyası biçimi](docs/data_format.md)
+- [Uygulama planı](docs/design/uygulama_plani.md)
 - [Claude Code çalışma kuralları](CLAUDE.md)
 
 ## Teknik özet

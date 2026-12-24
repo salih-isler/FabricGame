@@ -1,0 +1,15 @@
+{
+  "id": "murat",
+  "name": "Murat",
+  "age": 30,
+  "daily_wage": 1100,
+  "first_impression": "Çalışkan, konuşkan",
+  "stats": {
+    "speed": 70,
+    "attention": 55,
+    "stamina": 70,
+    "morale": 60,
+    "teamwork": 45
+  },
+  "traits": ["slacks_when_unwatched", "talks_to_rival"]
+}

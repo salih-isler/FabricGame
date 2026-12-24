@@ -1,0 +1,1 @@
+{ "id": "ghost", "name": "Hayalet", "sale_price": 100, "material_cost": 10, "steps": [ { "station": "welding", "minutes": 10 } ] }

@@ -18,7 +18,7 @@ FabricGame/
 │   │   ├── music/
 │   │   └── sfx/
 │   └── fonts/
-├── data/                 Oyun verileri: işçi, istasyon, ürün, olay, senaryo
+├── data/                 Oyun verileri (JSON). Biçim: docs/data_format.md
 ├── docs/
 │   ├── design/           Oyun tasarım belgesi ve yol haritası
 │   └── decisions/        Alınan teknik ve tasarım kararlarının kaydı
@@ -35,7 +35,8 @@ FabricGame/
 │       └── components/   Tekrar kullanılan arayüz parçaları
 ├── tests/
 │   ├── unit/             systems/ ve core/ için birim testleri
-│   └── integration/      Birden çok sistemin birlikte testi
+│   ├── integration/      Birden çok sistemin birlikte testi
+│   └── fixtures/         Testlere özel örnek veriler (.gdignore ile Godot'dan gizli)
 └── tools/                Geliştirme ve CI betikleri. Oyuna girmez.
     └── ci/               GitHub Actions'ın kullandığı betikler
 ```

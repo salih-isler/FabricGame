@@ -1,0 +1,15 @@
+{
+  "id": "emre",
+  "name": "Emre",
+  "age": 22,
+  "daily_wage": 900,
+  "first_impression": "Çok hızlı",
+  "stats": {
+    "speed": 90,
+    "attention": 30,
+    "stamina": 80,
+    "morale": 65,
+    "teamwork": 50
+  },
+  "traits": ["fast_learner"]
+}

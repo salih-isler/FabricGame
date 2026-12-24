@@ -1,0 +1,15 @@
+{
+  "id": "hasan_usta",
+  "name": "Hasan Usta",
+  "age": 62,
+  "daily_wage": 1300,
+  "first_impression": "Yavaş",
+  "stats": {
+    "speed": 35,
+    "attention": 90,
+    "stamina": 40,
+    "morale": 70,
+    "teamwork": 85
+  },
+  "traits": ["fixes_others_defects", "knows_fathers_secret"]
+}

@@ -1,0 +1,117 @@
+class_name GameData
+extends RefCounted
+## data/ klasöründeki bütün tanımlar. Yüklerken her dosyayı doğrular, dosyalar arası
+## başvuruları (ürün adımındaki istasyon gibi) kontrol eder ve hataları toplar.
+
+const DEFAULT_ROOT := "res://data"
+const CONFIG_PATH := "config/game.json"
+const WORKERS_DIR := "workers"
+const STATIONS_DIR := "stations"
+const PRODUCTS_DIR := "products"
+
+static var _default: GameData
+
+var config: GameConfig
+var workers: Dictionary[StringName, WorkerDef] = {}
+var stations: Dictionary[StringName, StationDef] = {}
+var products: Dictionary[StringName, ProductDef] = {}
+var errors: Array[String] = []
+
+
+## Varsayılan veri klasörünü bir kez yükler ve önbellekte tutar.
+static func load_default() -> GameData:
+	if _default == null:
+		_default = load_from(DEFAULT_ROOT)
+		for message in _default.errors:
+			push_error("Veri hatası: " + message)
+	return _default
+
+
+static func load_from(root: String) -> GameData:
+	var data := GameData.new()
+	data._load_config(root.path_join(CONFIG_PATH))
+	for raw in data._read_folder(root.path_join(WORKERS_DIR)):
+		data._add(data.workers, WorkerDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(STATIONS_DIR)):
+		data._add(data.stations, StationDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(PRODUCTS_DIR)):
+		data._add(data.products, ProductDef.from_dict(raw.data, raw.reader), raw)
+	data._check_references()
+	return data
+
+
+func is_valid() -> bool:
+	return errors.is_empty()
+
+
+## Kimliğe göre sıralı işçi listesi; arayüzde sabit bir sıra sağlar.
+func worker_list() -> Array[WorkerDef]:
+	var ids := workers.keys()
+	ids.sort()
+	var result: Array[WorkerDef] = []
+	for worker_id in ids:
+		result.append(workers[worker_id])
+	return result
+
+
+func _load_config(path: String) -> void:
+	var reader := DataReader.new(path)
+	var raw: Variant = _read_json(path, reader)
+	config = GameConfig.from_dict(raw if raw is Dictionary else {}, reader)
+	errors.append_array(reader.errors)
+
+
+## Klasördeki her .json dosyasını okur: [{path, data, reader}, ...]
+func _read_folder(dir_path: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		errors.append("%s: klasör bulunamadı" % dir_path)
+		return result
+	var files := dir.get_files()
+	files.sort()
+	for file_name in files:
+		if file_name.get_extension() != "json":
+			continue
+		var path := dir_path.path_join(file_name)
+		var reader := DataReader.new(path)
+		var raw: Variant = _read_json(path, reader)
+		if raw is Dictionary:
+			result.append({"path": path, "data": raw, "reader": reader})
+		else:
+			if not reader.has_errors():
+				reader.add_error("kök öğe nesne olmalı")
+			errors.append_array(reader.errors)
+	return result
+
+
+func _read_json(path: String, reader: DataReader) -> Variant:
+	if not FileAccess.file_exists(path):
+		reader.add_error("dosya bulunamadı")
+		return null
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		reader.add_error("satır %d: %s" % [json.get_error_line(), json.get_error_message()])
+		return null
+	return json.data
+
+
+func _add(target: Dictionary, item: Variant, raw: Dictionary) -> void:
+	var reader: DataReader = raw.reader
+	var expected_id := StringName((raw.path as String).get_file().get_basename())
+	if item.id != expected_id:
+		reader.add_error("'id' (%s) dosya adıyla (%s) aynı olmalı" % [item.id, expected_id])
+	if target.has(item.id):
+		reader.add_error("'%s' kimliği tekrar kullanılmış" % item.id)
+	errors.append_array(reader.errors)
+	if not reader.has_errors():
+		target[item.id] = item
+
+
+func _check_references() -> void:
+	for product: ProductDef in products.values():
+		for step in product.steps:
+			if not stations.has(step.station_id):
+				errors.append(
+					"products/%s: bilinmeyen istasyon '%s'" % [product.id, step.station_id]
+				)

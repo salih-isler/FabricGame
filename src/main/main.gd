@@ -8,9 +8,11 @@ extends Node2D
 
 
 func _ready() -> void:
+	var session: GameSession = Game.session if Game.session != null else Game.new_game()
+
+	_workshop.rebuild(session.data.config.workshop_size)
 	_camera.set_bounds(_workshop.get_world_rect())
 	_camera.fit_to(_workshop.get_world_rect())
 
-	var session: GameSession = Game.session if Game.session != null else Game.new_game()
 	_hud.bind(session)
 	_day_end_screen.bind(session)
