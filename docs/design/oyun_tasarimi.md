@@ -239,7 +239,7 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 
 ## Aşama 1: Çekirdek prototip
 
-- [ ] **1.1** Gün döngüsü, duraklatma, hızlandırma. Biter: saat ilerliyor, gün sonu ekranı geliyor.
+- [x] **1.1** Gün döngüsü, duraklatma, hızlandırma. Biter: saat ilerliyor, gün sonu ekranı geliyor.
 - [ ] **1.2** Veri dosyaları: işçi, istasyon, ürün. Biter: dosyadaki değer değişince oyun da değişiyor.
 - [ ] **1.3** Dört istasyon: kesim, zımpara, montaj, boya. Biter: kutu şeklindeki istasyonlar zeminde duruyor.
 - [ ] **1.4** İş akışı ve kuyruklar. Biter: bir sandalye dört istasyondan geçiyor. Gerçek bir Android telefonda da denendi.
