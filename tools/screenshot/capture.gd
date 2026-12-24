@@ -1,0 +1,47 @@
+extends SceneTree
+## Geliştirici aracı: ana sahneyi açar, ilk günü biraz oynatır ve ekran görüntüsü kaydeder.
+## Kullanım (pencereli, başsız değil):
+##   godot --path . -s tools/screenshot/capture.gd -- <çıktı.png> [dakika]
+## Görsel değişiklikleri gözle kontrol etmek içindir; testlerin yerini tutmaz.
+
+const MAIN_SCENE := "res://src/main/main.tscn"
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	var out_path := args[0] if args.size() > 0 else "user://capture.png"
+	var minutes := int(args[1]) if args.size() > 1 else 150
+	_run.call_deferred(out_path, minutes)
+
+
+func _run(out_path: String, minutes: int) -> void:
+	var game: Node = root.get_node("Game")
+	game.settings.tutorial_done = true
+	game.new_game(7)
+	var main: Node = load(MAIN_SCENE).instantiate()
+	root.add_child(main)
+	await process_frame
+	var session: GameSession = game.session
+	session.choose(0)
+	for offer in session.economy.offers.duplicate():
+		session.economy.accept(offer.id)
+	session.workers.assign(&"murat", &"cutting")
+	session.workers.assign(&"fatma", &"sanding")
+	session.workers.assign(&"emre", &"assembly")
+	session.workers.assign(&"hasan_usta", &"painting")
+	session.start_day()
+	for i in 6:
+		session.release_product(&"chair" if i % 2 == 0 else &"table")
+	for i in minutes:
+		session.tick_minute()
+		if i % 10 == 0:
+			await process_frame
+	for card in ["UI/OffersDialog", "UI/StoryCard"]:
+		if main.has_node(card):
+			main.get_node(card).hide()
+	for i in 20:
+		await process_frame
+	var image := root.get_texture().get_image()
+	image.save_png(out_path)
+	print("Kaydedildi: ", out_path)
+	quit()

@@ -176,6 +176,7 @@ func _despawn(views: Dictionary, view_id: StringName) -> void:
 ## Saat durduğunda (duraklatma, mesai dışı) işçiler çalışma animasyonunu bırakır.
 func bind_time(time: TimeSystem) -> void:
 	_time = time
+	_walls.bind_time(time)
 	time.phase_changed.connect(_refresh_all_stations.unbind(1))
 	time.speed_changed.connect(_refresh_all_stations.unbind(1))
 	_refresh_all_stations()
@@ -380,19 +381,22 @@ func _on_job_started(_job: ProductionJob, station_id: StringName) -> void:
 	_refresh_station(station_id)
 
 
-func _on_job_moved(_job: ProductionJob, from_station: StringName, to_station: StringName) -> void:
+func _on_job_moved(job: ProductionJob, from_station: StringName, to_station: StringName) -> void:
 	_refresh_station(from_station)
-	_spawn_item(stations[from_station].top_point(), stations[to_station].top_point())
+	var item := _spawn_item(stations[from_station].top_point(), stations[to_station].top_point())
+	item.show_job(job)
 
 
-func _on_job_finished(_job: ProductionJob, from_station: StringName) -> void:
+func _on_job_finished(job: ProductionJob, from_station: StringName) -> void:
 	_refresh_station(from_station)
 	var item := _spawn_item(stations[from_station].top_point(), finished_pile.drop_point())
+	item.show_job(job)
 	item.arrived.connect(func() -> void: finished_pile.set_count(_production.finished.size()))
 
 
-func _on_job_rejected(_job: ProductionJob, from_station: StringName) -> void:
+func _on_job_rejected(job: ProductionJob, from_station: StringName) -> void:
 	_refresh_station(from_station)
 	var item := _spawn_item(stations[from_station].top_point(), reject_bin.drop_point())
+	item.show_job(job)
 	item.color = ProductItem.DEFECT_COLOR
 	item.arrived.connect(func() -> void: reject_bin.set_count(_production.rejected.size()))

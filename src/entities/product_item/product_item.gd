@@ -1,6 +1,7 @@
 class_name ProductItem
 extends Node2D
-## Bir istasyondan diğerine taşınan ürünün geçici görüntüsü: küçük ahşap renkli küp.
+## Bir istasyondan diğerine taşınan ürünün geçici görüntüsü. Ürün biliniyorsa o aşamadaki biçimi
+## (tahta demeti ya da ürünün kendisi) çizilir; bilinmiyorsa küçük ahşap küp.
 ## Hedefe vardığında kendini siler.
 
 signal arrived
@@ -18,6 +19,8 @@ const DEFECT_COLOR := Color(0.75, 0.42, 0.35)
 @export var arc_ratio: float = 0.25
 
 var color := COLOR
+var product_id: StringName = &""
+var form := ProductShapes.Form.PLANKS
 var _from := Vector2.ZERO
 var _to := Vector2.ZERO
 var _control := Vector2.ZERO
@@ -52,24 +55,22 @@ func _on_arrived() -> void:
 	queue_free()
 
 
+## İşin o anki görünümünü alır (biçim ve renk).
+func show_job(job: ProductionJob) -> void:
+	var look := ProductShapes.look_for(job)
+	product_id = job.product.id
+	form = look[0]
+	color = look[1]
+	queue_redraw()
+
+
 func _draw() -> void:
-	draw_item_cube(self, Vector2.ZERO, color)
+	if product_id == &"":
+		draw_item_cube(self, Vector2.ZERO, color)
+	else:
+		ProductShapes.draw(self, Vector2.ZERO, product_id, form, color)
 
 
-## Küpü verilen düğüme çizer; biten ürün yığını da aynı görünümü kullanır.
+## Küpü verilen düğüme çizer; biten ürün yığını (paketlenmiş koliler) da aynı görünümü kullanır.
 static func draw_item_cube(canvas: CanvasItem, base: Vector2, color: Color = COLOR) -> void:
-	var half := SIZE / 2.0
-	var lift := Vector2(0, -HEIGHT)
-	var top := base + Vector2(0, -half.y)
-	var right := base + Vector2(half.x, 0)
-	var bottom := base + Vector2(0, half.y)
-	var left := base + Vector2(-half.x, 0)
-	canvas.draw_colored_polygon(
-		PackedVector2Array([left + lift, bottom + lift, bottom, left]), color.darkened(0.2)
-	)
-	canvas.draw_colored_polygon(
-		PackedVector2Array([bottom + lift, right + lift, right, bottom]), color.darkened(0.4)
-	)
-	canvas.draw_colored_polygon(
-		PackedVector2Array([top + lift, right + lift, bottom + lift, left + lift]), color
-	)
+	ProductShapes.box(canvas, base, SIZE, HEIGHT, color)

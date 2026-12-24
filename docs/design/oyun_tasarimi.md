@@ -278,7 +278,7 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 ## Aşama 5: Yayına hazırlık
 
 - [x] **5.1** Hikaye bölümleri ve sonlar. Biter: her sona ulaşılabiliyor.
-- [ ] **5.2** Çizimler ve arayüz. Biter: geçici kutular kalmadı.
+- [x] **5.2** Çizimler ve arayüz. Biter: geçici kutular kalmadı.
 - [x] **5.3** Ses ve müzik. Biter: ses ayarı çalışıyor.
 - [x] **5.4** Öğretici bölüm. Biter: yeni oyuncu yardımsız ilk günü bitiriyor.
 - [x] **5.5** Denge ve hata ayıklama. Biter: baştan sona oynanabiliyor.
