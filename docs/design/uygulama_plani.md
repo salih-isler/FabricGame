@@ -91,27 +91,39 @@ Her görevde: mantık + birim testi → görüntü → yerel kontrol (GUT, gdfor
 - 2.7 sonu: oynanabilir haftanın denemesi, ardından 2.8
 - Tasarım belgesinde karşılığı olmayan her oyun kuralı veya sayı (denge değerleri `data/` içinde önerilir, kullanıcı onaylar)
 
-## 6. Durum (2026-12-25)
+## 6. Durum (2026-12-25, gece)
 
-Aşama 0–2'nin kodu tamamlandı (2.8 kullanıcının oyuncu denemesi). 193 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
+Bütün aşamaların kodu tamamlandı; kalan işler kullanıcının hesabını, telefonunu ya da kararını
+gerektiriyor. 253 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
+Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/yayin_kontrol_listesi.md).
 
 | Görev | Durum |
 | --- | --- |
-| 0.1–0.4, 0.3 | Tamam |
+| 0.1–0.4 | Tamam |
 | 0.5 CD | APK derleniyor; telefonda deneme ve `ANDROID_DEBUG_KEYSTORE_BASE64` secret'ı bekleniyor |
 | 1.1–1.3, 1.5–1.8 | Tamam |
 | 1.4 | Kod tamam; telefonda deneme bekleniyor |
 | 2.1–2.7 | Tamam |
 | 2.8 | Kullanıcının işi: 3–5 kişiyle deneme |
+| 3.1–3.5 (büyüme) | Tamam |
+| 4.1–4.5 (yöneticiler, işe alım, ihracat) | Tamam |
+| 5.1 hikaye ve sonlar | Tamam: 4 hafta, 23 olay, 6 son |
+| 5.2 görsel cila | Tamam: ürün biçimleri, duvar saati, takvim, fotoğraf (çizimler hâlâ kodla) |
+| 5.3 ses | Tamam: sentezlenmiş 14 efekt + müzik döngüsü |
+| 5.4 öğretici ve ayarlar | Tamam |
+| 5.5 denge | Tamam (öneri sayılarla): 28 günlük büyüme botu 6/6 tohumda bitiriyor |
+| 5.6 yayın hazırlığı | Belgeler ve görseller hazır; AAB, yayın anahtarı ve Play Console kullanıcı kararı |
 
 **Kalite güvencesi**
-- 7 günlük simülasyon: mantıklı oyuncu 5 tohumda da "İlk hafta bitti" sonuna ulaşır; hiçbir şey yapmayan oyuncu 7. gün iflas eder.
-- Kaos testi: rastgele oyuncu (atama, üretim, kart, eklenti, kaydet-yükle) 8 tohumda değişmezleri bozmaz.
-- Kayıt: yüklenen oyun kaydedilmeyenle birebir aynı sürer.
+- 7 günlük simülasyon: mantıklı oyuncu 5 tohumda da ilk haftayı atlatır; hiçbir şey yapmayan 7. gün iflas eder.
+- 28 günlük simülasyon: büyüyen oyuncu 6 tohumda da dört haftayı bitirir ("Babanın mirası").
+- Son seçimi: koşullara göre gizli son / imparator / babanın mirası doğru seçilir, tek son gelir.
+- Kaos testi: rastgele oyuncu 8 tohumda değişmezleri bozmaz. Kayıt-yükleme birebir aynı sürer.
 
 **Bilinen eksikler / teknik borç**
-- Bazı oyuncu metinleri GDScript içinde (gdscript-stili kuralına aykırı); çeviri altyapısıyla birlikte veri dosyasına taşınacak.
-- Ekip uyumu değeri ve bazı gizli özellikler (`slacks_when_unwatched`, `talks_to_rival`, `hidden_design_talent`, `fast_learner`) henüz oyuna etki etmiyor; hikaye ve Aşama 3–4 için ayrıldı.
+- Bazı oyuncu metinleri GDScript içinde; çeviri altyapısıyla birlikte veri dosyasına taşınacak.
+- Bazı gizli özellikler (`slacks_when_unwatched`, `talks_to_rival`, `fast_learner`) mekanik olarak etkisiz; şimdilik hikaye kartlarıyla temsil ediliyor.
+- Çizimler ve sesler geçici (kodla çizim, sentez ses); gerçek sanat istenirse ayrı karar.
 - İşçiler düz çizgide yürür (yol bulma yok).
 - Bütün denge sayıları öneridir.
 - GUT'un resmi 4.8 sürümü yok (9.7.1, 4.7 için); şimdilik sorunsuz.

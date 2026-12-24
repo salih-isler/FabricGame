@@ -2,7 +2,8 @@
 
 Kayseri'de babadan kalan borçlu bir mobilya atölyesini büyüten, hikayeli, izometrik 2D bir fabrika yönetim oyunu. Oyuncu işçilerini eksik bilgiyle tanır, gözlem ve eklentilerle doğruluğu artırır, seçimleriyle hem parayı hem hikayeyi şekillendirir.
 
-> Durum: erken geliştirme (Aşama 0: Hazırlık).
+> Durum: oynanabilir, 28 günlük tam oyun (4 hafta hikaye, 6 son). Yayın öncesi: telefon denemesi,
+> oyuncu denemesi ve Google Play hazırlığı ([yayın kontrol listesi](docs/release/yayin_kontrol_listesi.md)).
 
 ## Gereksinimler
 
@@ -22,12 +23,20 @@ godot -e project.godot   # editörde aç
 godot --path .           # doğrudan oyunu çalıştır
 ```
 
+## Testler
+
+```sh
+godot --headless --path . --import
+godot --headless --path . -s addons/gut/gut_cmdln.gd
+```
+
 ## Belgeler
 
 - [Oyun tasarımı ve yol haritası](docs/design/oyun_tasarimi.md)
 - [Klasör düzeni ve adlandırma kuralları](docs/project_structure.md)
 - [Veri dosyası biçimi](docs/data_format.md)
-- [Uygulama planı](docs/design/uygulama_plani.md)
+- [Uygulama planı ve durum](docs/design/uygulama_plani.md)
+- [Yayın kontrol listesi](docs/release/yayin_kontrol_listesi.md)
 - [Claude Code çalışma kuralları](CLAUDE.md)
 
 ## Teknik özet

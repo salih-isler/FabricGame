@@ -120,3 +120,38 @@ Siparişler de `requires` alabilir (ör. `{ "not_flag": "kose_kafe_kizgin" }`).
 | --- | --- | --- |
 | `id`, `title`, `text` | metin | `bankrupt` sonu zorunludur (taksit ödenemezse) |
 | `bad` | true/false | Kötü son mu (başlık rengi) |
+
+## perks/*.json
+
+Yan haklar: `id`, `name`, `daily_cost` (kişi başı günlük gider), `morale` (verildiğinde moral).
+Söz verilip geri alınırsa moral düşer.
+
+## manager_classes/*.json
+
+Yönetici sınıfları: `id`, `name`, `description`, `effects` (ör. `defect` çarpanı, `observation`
+çarpanı, `work_minutes` ek mesai, `extra_offers`, `morale_per_day`).
+
+## candidates/*.json
+
+İşe alım adayları. Gerçek değerler (`stats`) gizlidir; oyuncu CV'yi, referansı ve görüşmeyi görür.
+
+| Alan | Açıklama |
+| --- | --- |
+| `id`, `name`, `age`, `role` | `role`: `worker` ya da bir yönetici sınıfı id'si |
+| `available_day`, `stage`, `patience_days` | Başvurunun açıldığı gün, gereken aşama, kaç gün bekleyeceği |
+| `expected_wage`, `daily_wage`, `perks` | Beklediği maaş ve yan haklar |
+| `first_impression`, `appearance`, `stats`, `traits` | İşçi tanımıyla aynı |
+| `cv` | `education`, `history` (liste), `claim` |
+| `reference_truth` | Referans aranınca açılan gerçek |
+| `manager_strength`, `hidden_traits` | Yönetici etkisinin gücü ve gizli huyları |
+
+## markets/*.json
+
+İhracat pazarları: `id`, `name`, `unlock_stage`, `entry_cost` (fuar), `currency`, `rate` (başlangıç
+kuru), `volatility` (günlük kur oynaklığı), `customs`, `shipping_days`, `payment_risk`,
+`delay_days`, `map_position` (0–1), `wants`.
+
+## customers/*.json
+
+Üretilen tekliflerin müşteri tipleri: `id`, `name`, `market` (isteğe bağlı; ihracat müşterisi),
+`stage_min`, `products`, `quantity` `[en az, en çok]`, `due_days`, `price_factor`, `descriptions`.

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Geliştirici aracı: ana sahneyi açar, ilk günü biraz oynatır ve ekran görüntüsü kaydeder.
 ## Kullanım (pencereli, başsız değil):
-##   godot --path . -s tools/screenshot/capture.gd -- <çıktı.png> [dakika]
+##   godot --path . -s tools/screenshot/capture.gd -- <çıktı.png> [dakika] [kart]
+## "kart" verilirse ilk sabahın hikaye kartı açıkken çekilir.
 ## Görsel değişiklikleri gözle kontrol etmek içindir; testlerin yerini tutmaz.
 
 const MAIN_SCENE := "res://src/main/main.tscn"
@@ -11,10 +12,11 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out_path := args[0] if args.size() > 0 else "user://capture.png"
 	var minutes := int(args[1]) if args.size() > 1 else 150
-	_run.call_deferred(out_path, minutes)
+	var card := args.size() > 2 and args[2] == "kart"
+	_run.call_deferred(out_path, minutes, card)
 
 
-func _run(out_path: String, minutes: int) -> void:
+func _run(out_path: String, minutes: int, card: bool) -> void:
 	var game: Node = root.get_node("Game")
 	game.settings.tutorial_done = true
 	game.new_game(7)
@@ -22,6 +24,10 @@ func _run(out_path: String, minutes: int) -> void:
 	root.add_child(main)
 	await process_frame
 	var session: GameSession = game.session
+	if card:
+		main.get_node("UI/OffersDialog").hide()
+		await _save(out_path)
+		return
 	session.choose(0)
 	for offer in session.economy.offers.duplicate():
 		session.economy.accept(offer.id)
@@ -29,17 +35,24 @@ func _run(out_path: String, minutes: int) -> void:
 	session.workers.assign(&"fatma", &"sanding")
 	session.workers.assign(&"emre", &"assembly")
 	session.workers.assign(&"hasan_usta", &"painting")
+	# İşçiler tezgahlarına yürüsün (yürüyüş gerçek zamanlıdır).
+	for i in 180:
+		await process_frame
 	session.start_day()
-	for i in 6:
+	for i in 5:
 		session.release_product(&"chair" if i % 2 == 0 else &"table")
 	for i in minutes:
 		session.tick_minute()
-		if i % 10 == 0:
+		if i % 4 == 0:
 			await process_frame
-	for card in ["UI/OffersDialog", "UI/StoryCard"]:
-		if main.has_node(card):
-			main.get_node(card).hide()
-	for i in 20:
+	for dialog in ["UI/OffersDialog", "UI/StoryCard"]:
+		if main.has_node(dialog):
+			main.get_node(dialog).hide()
+	await _save(out_path)
+
+
+func _save(out_path: String) -> void:
+	for i in 30:
 		await process_frame
 	var image := root.get_texture().get_image()
 	image.save_png(out_path)

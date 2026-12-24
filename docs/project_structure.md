@@ -21,7 +21,8 @@ FabricGame/
 ├── data/                 Oyun verileri (JSON). Biçim: docs/data_format.md
 ├── docs/
 │   ├── design/           Oyun tasarım belgesi ve yol haritası
-│   └── decisions/        Alınan teknik ve tasarım kararlarının kaydı
+│   ├── decisions/        Alınan teknik ve tasarım kararlarının kaydı
+│   └── release/          Yayın kontrol listesi, mağaza metni, gizlilik politikası, mağaza görselleri
 ├── src/                  Tüm oyun kodu ve sahneleri
 │   ├── main/             Giriş sahnesi (main.tscn)
 │   ├── core/             Global servisler, autoload'lar: olay yolu, kayıt, ayarlar
@@ -32,13 +33,16 @@ FabricGame/
 │       ├── hud/          Oyun sırasında sürekli görünen arayüz
 │       ├── screens/      Tam ekranlar: ana menü, gün sonu, ayarlar
 │       ├── dialogs/      Açılır pencereler: olay/seçim, onay
-│       └── components/   Tekrar kullanılan arayüz parçaları
+│       ├── components/   Tekrar kullanılan arayüz parçaları
+│       └── tutorial/     İlk gün öğreticisi
 ├── tests/
 │   ├── unit/             systems/ ve core/ için birim testleri
 │   ├── integration/      Birden çok sistemin birlikte testi
 │   └── fixtures/         Testlere özel örnek veriler (.gdignore ile Godot'dan gizli)
 └── tools/                Geliştirme ve CI betikleri. Oyuna girmez.
-    └── ci/               GitHub Actions'ın kullandığı betikler
+    ├── audio/            Ses ve müzik sentezleyicisi (Python standart kütüphanesi)
+    ├── ci/               GitHub Actions'ın kullandığı betikler
+    └── screenshot/       Ekran görüntüsü ve mağaza görseli araçları
 ```
 
 ## Katmanlar ve bağımlılık yönü
