@@ -1,0 +1,1 @@
+{ "stations": [ { "station": "welding", "cell": [1, 1] }, { "station": "cutting", "cell": [40, 2] }, { "station": "cutting", "cell": [3, 3] } ] }

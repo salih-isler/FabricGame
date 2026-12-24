@@ -1,0 +1,8 @@
+{
+  "stations": [
+    { "station": "cutting", "cell": [2, 4] },
+    { "station": "sanding", "cell": [4, 4] },
+    { "station": "assembly", "cell": [6, 4] },
+    { "station": "painting", "cell": [8, 4] }
+  ]
+}

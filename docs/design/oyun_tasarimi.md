@@ -241,7 +241,7 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 
 - [x] **1.1** Gün döngüsü, duraklatma, hızlandırma. Biter: saat ilerliyor, gün sonu ekranı geliyor.
 - [x] **1.2** Veri dosyaları: işçi, istasyon, ürün. Biter: dosyadaki değer değişince oyun da değişiyor.
-- [ ] **1.3** Dört istasyon: kesim, zımpara, montaj, boya. Biter: kutu şeklindeki istasyonlar zeminde duruyor.
+- [x] **1.3** Dört istasyon: kesim, zımpara, montaj, boya. Biter: kutu şeklindeki istasyonlar zeminde duruyor.
 - [ ] **1.4** İş akışı ve kuyruklar. Biter: bir sandalye dört istasyondan geçiyor. Gerçek bir Android telefonda da denendi.
 - [ ] **1.5** 4 işçiyi istasyonlara atama. Biter: işçi yer değiştirince üretim süresi değişiyor.
 - [ ] **1.6** Hız ve dikkat hesabı. Biter: dikkatsiz işçi daha çok hatalı ürün çıkarıyor.

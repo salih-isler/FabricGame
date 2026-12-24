@@ -10,7 +10,7 @@ extends Node2D
 func _ready() -> void:
 	var session: GameSession = Game.session if Game.session != null else Game.new_game()
 
-	_workshop.rebuild(session.data.config.workshop_size)
+	_workshop.setup(session.data)
 	_camera.set_bounds(_workshop.get_world_rect())
 	_camera.fit_to(_workshop.get_world_rect())
 

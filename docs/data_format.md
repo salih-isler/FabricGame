@@ -17,6 +17,12 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `seconds_per_game_minute` | ondalık (0.01–10) | 1× hızda bir oyun dakikasının gerçek saniyesi |
 | `workshop_size` | `[genişlik, derinlik]` (4–64) | Atölye ızgarası, hücre |
 
+## config/workshop_layout.json
+
+| Alan | Tür | Açıklama |
+| --- | --- | --- |
+| `stations` | liste | `{ "station": "<istasyon id>", "cell": [x, y] }`. Her istasyon bir kez, her hücrede en fazla bir istasyon, hücre atölye içinde olmalı |
+
 ## workers/*.json
 
 | Alan | Tür | Açıklama |

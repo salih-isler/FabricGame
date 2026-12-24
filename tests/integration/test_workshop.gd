@@ -43,3 +43,22 @@ func test_floor_uses_checker_pattern() -> void:
 	assert_eq(floor_layer.get_cell_atlas_coords(Vector2i(0, 0)), Workshop.LIGHT_TILE)
 	assert_eq(floor_layer.get_cell_atlas_coords(Vector2i(1, 0)), Workshop.DARK_TILE)
 	assert_eq(floor_layer.get_cell_atlas_coords(Vector2i(1, 1)), Workshop.LIGHT_TILE)
+
+
+func test_setup_places_stations_from_layout() -> void:
+	var data := GameData.load_from(GameData.DEFAULT_ROOT)
+	_workshop.setup(data)
+	assert_eq(_workshop.stations.size(), data.layout.station_cells.size())
+	for station_id in data.layout.station_cells:
+		var station: Station = _workshop.stations[station_id]
+		var cell := data.layout.station_cells[station_id]
+		assert_eq(station.cell, cell)
+		assert_eq(station.position, _workshop.grid.cell_to_world(cell))
+		assert_eq(station.color, data.stations[station_id].color)
+		assert_eq(station.get_node("NameLabel").text, data.stations[station_id].display_name)
+
+
+func test_setup_uses_data_workshop_size() -> void:
+	_workshop.setup(GameData.load_from("res://tests/fixtures/data_alt"))
+	assert_eq(_workshop.grid_size, Vector2i(8, 6))
+	assert_eq(_workshop.stations.size(), 1)

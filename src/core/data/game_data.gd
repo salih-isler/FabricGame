@@ -5,6 +5,7 @@ extends RefCounted
 
 const DEFAULT_ROOT := "res://data"
 const CONFIG_PATH := "config/game.json"
+const LAYOUT_PATH := "config/workshop_layout.json"
 const WORKERS_DIR := "workers"
 const STATIONS_DIR := "stations"
 const PRODUCTS_DIR := "products"
@@ -12,6 +13,7 @@ const PRODUCTS_DIR := "products"
 static var _default: GameData
 
 var config: GameConfig
+var layout: WorkshopLayout
 var workers: Dictionary[StringName, WorkerDef] = {}
 var stations: Dictionary[StringName, StationDef] = {}
 var products: Dictionary[StringName, ProductDef] = {}
@@ -30,6 +32,7 @@ static func load_default() -> GameData:
 static func load_from(root: String) -> GameData:
 	var data := GameData.new()
 	data._load_config(root.path_join(CONFIG_PATH))
+	data._load_layout(root.path_join(LAYOUT_PATH))
 	for raw in data._read_folder(root.path_join(WORKERS_DIR)):
 		data._add(data.workers, WorkerDef.from_dict(raw.data, raw.reader), raw)
 	for raw in data._read_folder(root.path_join(STATIONS_DIR)):
@@ -58,6 +61,13 @@ func _load_config(path: String) -> void:
 	var reader := DataReader.new(path)
 	var raw: Variant = _read_json(path, reader)
 	config = GameConfig.from_dict(raw if raw is Dictionary else {}, reader)
+	errors.append_array(reader.errors)
+
+
+func _load_layout(path: String) -> void:
+	var reader := DataReader.new(path)
+	var raw: Variant = _read_json(path, reader)
+	layout = WorkshopLayout.from_dict(raw if raw is Dictionary else {}, reader)
 	errors.append_array(reader.errors)
 
 
@@ -109,6 +119,13 @@ func _add(target: Dictionary, item: Variant, raw: Dictionary) -> void:
 
 
 func _check_references() -> void:
+	var grid_rect := Rect2i(Vector2i.ZERO, config.workshop_size)
+	for station_id in layout.station_cells:
+		var cell := layout.station_cells[station_id]
+		if not stations.has(station_id):
+			errors.append("workshop_layout: bilinmeyen istasyon '%s'" % station_id)
+		if not grid_rect.has_point(cell):
+			errors.append("workshop_layout: '%s' atölye dışında %s" % [station_id, cell])
 	for product: ProductDef in products.values():
 		for step in product.steps:
 			if not stations.has(step.station_id):

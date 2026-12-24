@@ -1,0 +1,22 @@
+class_name WorkshopLayout
+extends RefCounted
+## Atölyedeki yerleşim (data/config/workshop_layout.json): hangi istasyon hangi hücrede.
+
+var station_cells: Dictionary[StringName, Vector2i] = {}
+
+
+static func from_dict(data: Dictionary, reader: DataReader) -> WorkshopLayout:
+	var layout := WorkshopLayout.new()
+	for raw in reader.read_array(data, "stations"):
+		if not raw is Dictionary:
+			reader.add_error("'stations' içindeki her öğe nesne olmalı")
+			continue
+		var station_id := StringName(reader.read_string(raw, "station"))
+		var cell := reader.read_vector2i(raw, "cell", 0, 63)
+		if layout.station_cells.has(station_id):
+			reader.add_error("'%s' istasyonu iki kez yerleştirilmiş" % station_id)
+		elif cell in layout.station_cells.values():
+			reader.add_error("%s hücresinde zaten bir istasyon var" % cell)
+		else:
+			layout.station_cells[station_id] = cell
+	return layout

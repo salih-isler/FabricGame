@@ -67,6 +67,9 @@ func test_invalid_data_reports_every_problem() -> void:
 	assert_string_contains(all, "geçerli bir renk değil")
 	assert_string_contains(all, "'defects' boş olmayan liste olmalı")
 	assert_string_contains(all, "bilinmeyen istasyon 'welding'")
+	assert_string_contains(all, "workshop_layout: bilinmeyen istasyon 'welding'")
+	assert_string_contains(all, "'cutting' istasyonu iki kez yerleştirilmiş")
+	assert_string_contains(all, "atölye dışında")
 
 
 func test_invalid_items_are_not_added() -> void:
@@ -74,3 +77,11 @@ func test_invalid_items_are_not_added() -> void:
 	assert_false(data.workers.has(&"bad_stats"))
 	assert_false(data.workers.has(&"baska"))
 	assert_false(data.stations.has(&"cutting"))
+
+
+func test_real_layout_places_four_stations_inside_workshop() -> void:
+	var data := GameData.load_from(GameData.DEFAULT_ROOT)
+	assert_eq(data.layout.station_cells.size(), 4)
+	var grid_rect := Rect2i(Vector2i.ZERO, data.config.workshop_size)
+	for cell in data.layout.station_cells.values():
+		assert_true(grid_rect.has_point(cell))

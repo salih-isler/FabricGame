@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/entities/station/station.gd" id="1_station"]
+
+[node name="Station" type="Node2D"]
+script = ExtResource("1_station")
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -60.0
+offset_top = -82.0
+offset_right = 60.0
+offset_bottom = -56.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "İstasyon"
+horizontal_alignment = 1
