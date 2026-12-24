@@ -10,6 +10,7 @@ extends Node2D
 @onready var _offers_dialog: OffersDialog = $UI/OffersDialog
 @onready var _shop_dialog: ShopDialog = $UI/ShopDialog
 @onready var _day_end_screen: DayEndScreen = $UI/DayEndScreen
+@onready var _story_card: StoryCard = $UI/StoryCard
 @onready var _game_over_screen: GameOverScreen = $UI/GameOverScreen
 @onready var _selection: SelectionController = $SelectionController
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_offers_dialog.bind(session)
 	_shop_dialog.bind(session)
 	_day_end_screen.bind(session)
+	_story_card.bind(session)
 	_game_over_screen.bind(session)
 	_selection.bind(session, _workshop, _roster_panel)
 

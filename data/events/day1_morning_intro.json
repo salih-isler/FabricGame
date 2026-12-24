@@ -1,0 +1,15 @@
+{
+  "id": "day1_morning_intro",
+  "trigger": { "day": 1, "when": "morning" },
+  "speaker": "Hasan Usta",
+  "portrait": "#5d6d7e",
+  "title": "Babanın atölyesi",
+  "text": "Hoş geldin evlat. Baban bu atölyeyi otuz yıl ayakta tuttu. Şimdi borç var, sipariş az, amcan da \"sat kurtul\" diyor. Yedi gün sonra bankaya ilk taksit ödenecek. Ne yapacaksın?",
+  "choices": [
+    {
+      "text": "Atölyeyi ayakta tutacağım",
+      "result": "Önce sabah siparişlerini seç. Sonra bir işçiye, ardından bir tezgaha dokunarak onu oraya yerleştir. \"Günü başlat\"a bas ve aşağıdan üretime al. Kimin neye yatkın olduğunu izleyerek öğreneceksin.",
+      "effects": [{ "type": "morale", "amount": 3 }]
+    }
+  ]
+}

@@ -9,10 +9,16 @@ var current: ProductionJob
 var progress: float = 0.0
 ## Gün boyunca çalışarak geçen dakika; verim ve darboğaz raporu için.
 var busy_minutes: int = 0
+## Arızalıysa kalan iş dakikası; bu sürede istasyon çalışmaz.
+var downtime_left: int = 0
 
 
 func _init(p_id: StringName) -> void:
 	id = p_id
+
+
+func is_broken() -> bool:
+	return downtime_left > 0
 
 
 func is_busy() -> bool:

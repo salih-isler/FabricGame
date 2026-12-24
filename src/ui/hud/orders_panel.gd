@@ -14,6 +14,7 @@ var _session: GameSession
 @onready var _lines: VBoxContainer = %Lines
 @onready var _offers_button: Button = %OffersButton
 @onready var _empty_label: Label = %EmptyLabel
+@onready var _effects_label: Label = %EffectsLabel
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func bind(session: GameSession) -> void:
 	session.production.job_finished.connect(_refresh.unbind(2))
 	session.production.stock_changed.connect(_refresh)
 	session.time.phase_changed.connect(_refresh.unbind(1))
+	session.effects.effects_changed.connect(_refresh)
 	_refresh()
 
 
@@ -62,3 +64,8 @@ func _refresh() -> void:
 	_empty_label.visible = economy.accepted.is_empty()
 	_offers_button.text = "Teklifler (%d)" % economy.offers.size()
 	_offers_button.disabled = economy.offers.is_empty()
+	var effect_lines: PackedStringArray = []
+	for effect in _session.effects.effects:
+		effect_lines.append("%s (%d gün)" % [effect.title, effect.days_left])
+	_effects_label.visible = not effect_lines.is_empty()
+	_effects_label.text = "Etkiler: " + ", ".join(effect_lines)

@@ -1,0 +1,38 @@
+{
+  "id": "day6_morning_saw_breaks",
+  "trigger": { "day": 6, "when": "morning" },
+  "speaker": "Emre",
+  "portrait": "#e67e22",
+  "title": "Testere arızalandı",
+  "text": "Emre telaşla geldi: \"Usta, testere sabah çalışmadı! Motor yandı galiba.\" Kesim olmadan hiçbir ürün ilerlemez.",
+  "choices": [
+    {
+      "text": "Tamirciyi çağır (₺2.500, öğlene kadar)",
+      "result": "Tamirci öğleden önce gelemeyecek. Kesim istasyonu dört saat duracak.",
+      "requires": { "min_money": 2500 },
+      "effects": [
+        { "type": "money", "amount": -2500 },
+        { "type": "station_downtime", "station": "cutting", "minutes": 240 }
+      ]
+    },
+    {
+      "text": "Yenisini al (₺7.000, hemen)",
+      "result": "Yeni testere öğlen olmadan kuruldu. Pahalı ama tezgah durmadı.",
+      "requires": { "min_money": 7000 },
+      "effects": [
+        { "type": "money", "amount": -7000 },
+        { "type": "station_downtime", "station": "cutting", "minutes": 30 },
+        { "type": "flag", "flag": "yeni_testere" }
+      ]
+    },
+    {
+      "text": "Hasan Usta tamir etsin",
+      "result": "Hasan Usta kollarını sıvadı. Testere iki saatte döndü ama usta bugün kendi işine yetişemeyecek.",
+      "effects": [
+        { "type": "station_downtime", "station": "cutting", "minutes": 120 },
+        { "type": "effect", "id": "hasan_tamirde", "title": "Hasan Usta tamirde", "target": "hasan_usta", "days": 1, "speed": 0.5 },
+        { "type": "reveal", "worker": "hasan_usta", "stat": "attention", "width": 12 }
+      ]
+    }
+  ]
+}

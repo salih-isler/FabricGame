@@ -22,6 +22,9 @@ func _ready() -> void:
 func bind(session: GameSession) -> void:
 	_session = session
 	_session.day_closed.connect(_on_day_closed)
+	_session.time.phase_changed.connect(_on_phase_changed)
+	_session.story.event_queued.connect(_refresh_button.unbind(1))
+	_session.story.event_resolved.connect(_refresh_button.unbind(2))
 	visible = _session.time.phase == TimeSystem.Phase.DAY_END and not _session.is_over
 
 
@@ -40,6 +43,8 @@ func show_report(report: DayReport) -> void:
 		_add_line("Bugün teslimat yok", "", Color.WHITE)
 	_add_line("Maaşlar", UiFormat.signed_money(-report.wages), Color.WHITE)
 	_add_line("Malzeme", UiFormat.signed_money(-report.materials), Color.WHITE)
+	if report.other != 0:
+		_add_line("Diğer (olaylar)", UiFormat.signed_money(report.other), Color.WHITE)
 	if report.investments > 0:
 		_add_line("Yatırım", UiFormat.signed_money(-report.investments), Color.WHITE)
 	if report.installment > 0:
@@ -59,6 +64,7 @@ func show_report(report: DayReport) -> void:
 		GOOD_COLOR if report.net() >= 0 else BAD_COLOR
 	)
 	_money_value.text = UiFormat.money(report.money_end)
+	_refresh_button()
 	show()
 
 
@@ -79,11 +85,20 @@ func _add_line(text: String, value: String, color: Color) -> void:
 
 
 func _on_day_closed(report: DayReport) -> void:
-	if _session.is_over or (report.installment > 0 and not report.installment_paid):
+	if report.installment > 0 and not report.installment_paid:
 		return
 	show_report(report)
 
 
+func _on_phase_changed(phase: TimeSystem.Phase) -> void:
+	if phase != TimeSystem.Phase.DAY_END:
+		hide()
+
+
+func _refresh_button() -> void:
+	_next_day_button.disabled = _session.story.has_pending()
+
+
 func _on_next_day_button_pressed() -> void:
-	hide()
-	_session.time.next_day()
+	if _session.advance_day():
+		hide()

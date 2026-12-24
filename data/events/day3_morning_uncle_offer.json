@@ -1,0 +1,32 @@
+{
+  "id": "day3_morning_uncle_offer",
+  "trigger": { "day": 3, "when": "morning" },
+  "speaker": "Necati Amca",
+  "portrait": "#6c3483",
+  "title": "Amcanın teklifi",
+  "text": "Amcan masaya bir kağıt bıraktı: \"Alıcı hazır. Borcu kapatır, sana da biraz kalır. Bu işler artık eskisi gibi değil. İmzala, kurtul.\" Hasan Usta tezgahın başında sessizce dinliyor.",
+  "choices": [
+    {
+      "text": "İmzala, sat",
+      "result": "Kalemi aldın.",
+      "effects": [{ "type": "end_game", "ending": "sold" }]
+    },
+    {
+      "text": "Reddet: burası babamın atölyesi",
+      "result": "Amcan kağıdı katlayıp cebine koydu: \"Taksit gününde görüşürüz.\" Hasan Usta ilk kez gülümsedi.",
+      "effects": [
+        { "type": "flag", "flag": "amca_reddedildi" },
+        { "type": "morale", "amount": 6 },
+        { "type": "morale", "target": "hasan_usta", "amount": 6 }
+      ]
+    },
+    {
+      "text": "Düşüneceğim",
+      "result": "Amcan kağıdı masada bıraktı. Atölyede herkes onu görüyor; kimse ne olacağını bilmiyor.",
+      "effects": [
+        { "type": "flag", "flag": "amca_bekliyor" },
+        { "type": "effect", "id": "belirsizlik", "title": "Belirsizlik", "days": 2, "defect": 1.2, "morale_per_day": -3 }
+      ]
+    }
+  ]
+}

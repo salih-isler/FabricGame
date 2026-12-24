@@ -18,6 +18,8 @@ signal job_rejected(job: ProductionJob, from_station: StringName)
 signal defect_made(job: ProductionJob, defect: ProductDefect)
 ## Biten ürün stoğu değişti (teslimat sonrası).
 signal stock_changed
+## İstasyon arızalandı ya da tamir edildi.
+signal station_broken_changed(station_id: StringName, broken: bool)
 signal defect_fixed(job: ProductionJob, defect: ProductDefect, station_id: StringName)
 
 var stations: Dictionary[StringName, StationState] = {}
@@ -66,6 +68,11 @@ func tick_minute() -> void:
 	var completed: Array[StationState] = []
 	for station_id in _station_order:
 		var station := stations[station_id]
+		if station.is_broken():
+			station.downtime_left -= 1
+			if not station.is_broken():
+				station_broken_changed.emit(station_id, false)
+			continue
 		if not station.is_busy():
 			continue
 		var rate := work_rate(station_id)
@@ -86,6 +93,14 @@ func work_rate(station_id: StringName) -> float:
 	if workers == null:
 		return 1.0
 	return workers.station_rate(station_id)
+
+
+## İstasyonu belirtilen iş dakikası boyunca durdurur (arıza).
+func break_station(station_id: StringName, minutes: int) -> void:
+	if not stations.has(station_id):
+		return
+	stations[station_id].downtime_left = maxi(stations[station_id].downtime_left, minutes)
+	station_broken_changed.emit(station_id, true)
 
 
 ## İstasyonda bekleyen ve çalışılan iş sayısı.

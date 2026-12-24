@@ -19,6 +19,7 @@ var failed: Array[OrderState] = []
 var _data: GameData
 var _materials_today := 0
 var _investments_today := 0
+var _other_today := 0
 var _rejected_seen := 0
 
 
@@ -27,9 +28,12 @@ func _init(data: GameData) -> void:
 	money = data.config.starting_money
 
 
-## Sabah: o günün tekliflerini açar. Dünden kalan kabul edilmemiş teklifler düşer.
-func open_day(day: int) -> void:
-	offers = _data.orders_offered_on(day)
+## Sabah: o günün tekliflerini açar (koşulu tutanlar). Dünden kalan teklifler düşer.
+func open_day(day: int, flags: Array[StringName] = [], rejected: int = 0) -> void:
+	offers.clear()
+	for order in _data.orders_offered_on(day):
+		if order.requirements.is_met(flags, rejected, money):
+			offers.append(order)
 	offers_changed.emit()
 
 
@@ -57,6 +61,13 @@ func pay_materials(product: ProductDef) -> bool:
 	_change_money(-product.material_cost)
 	_materials_today += product.material_cost
 	return true
+
+
+## Hikaye sonuçlarından gelen para değişimi (indirim, tamir, yemek...). Gün sonu raporunda
+## "Diğer" olarak görünür.
+func adjust_money(amount: int) -> void:
+	_change_money(amount)
+	_other_today += amount
 
 
 ## Eklenti gibi yatırımlar: kredi kullanılmaz, kasada para olmalı.
@@ -88,7 +99,9 @@ func daily_wages(workers: WorkerSystem) -> int:
 func close_day(day: int, production: ProductionSystem, workers: WorkerSystem) -> DayReport:
 	var report := DayReport.new()
 	report.day = day
-	report.money_start = money + _materials_today + _investments_today
+	report.money_start = money + _materials_today + _investments_today - _other_today
+	report.other = _other_today
+	_other_today = 0
 	report.materials = _materials_today
 	report.investments = _investments_today
 	_materials_today = 0

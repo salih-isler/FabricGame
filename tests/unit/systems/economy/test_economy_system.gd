@@ -108,7 +108,7 @@ func test_bankrupt_when_installment_unpaid() -> void:
 	assert_false(_session.last_report.installment_paid)
 	assert_true(_session.is_over)
 	assert_signal_emitted_with_parameters(
-		_session, "game_over", [GameSession.GAME_OVER_BANKRUPT, _session.last_report]
+		_session, "game_over", [GameSession.ENDING_BANKRUPT, _session.last_report]
 	)
 
 

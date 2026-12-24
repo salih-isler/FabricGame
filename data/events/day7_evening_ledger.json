@@ -1,0 +1,20 @@
+{
+  "id": "day7_evening_ledger",
+  "trigger": { "day": 7, "when": "evening" },
+  "speaker": "Babanın defteri",
+  "portrait": "#2c3e50",
+  "title": "Açıklanamayan ödeme",
+  "text": "Taksiti ödedikten sonra babanın defterini kapatırken bir sayfa dikkatini çekti: her ay, yıllardır \"R.\" adına bir ödeme yapılmış. Ne fatura var ne açıklama.",
+  "choices": [
+    {
+      "text": "Hasan Usta'ya sor",
+      "result": "Hasan Usta defteri görünce yüzünü çevirdi: \"Bazı şeyleri baban sana kendisi anlatmalıydı.\"",
+      "effects": [{ "type": "flag", "flag": "defter_soruldu" }, { "type": "end_game", "ending": "week_complete" }]
+    },
+    {
+      "text": "Defteri kapat, yarın bakarsın",
+      "result": "Defteri çekmeceye koydun. Ama \"R.\" harfi aklından çıkmıyor.",
+      "effects": [{ "type": "end_game", "ending": "week_complete" }]
+    }
+  ]
+}

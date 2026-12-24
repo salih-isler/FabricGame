@@ -26,7 +26,16 @@ func test_hud_shows_initial_state() -> void:
 	assert_false(_day_end.visible)
 
 
+func test_start_button_blocked_until_story_card_resolved() -> void:
+	assert_true(_session.story.has_pending(), "1. gün tanıtım kartı bekliyor")
+	assert_true(_hud.get_node("%StartDayButton").disabled)
+	_hud.get_node("%StartDayButton").pressed.emit()
+	assert_eq(_session.time.phase, TimeSystem.Phase.MORNING)
+
+
 func test_start_button_starts_workday() -> void:
+	_session.choose(0)
+	assert_false(_hud.get_node("%StartDayButton").disabled)
 	_hud.get_node("%StartDayButton").pressed.emit()
 	assert_eq(_session.time.phase, TimeSystem.Phase.WORKDAY)
 	assert_false(_hud.get_node("%StartDayButton").visible)
@@ -47,6 +56,7 @@ func test_speed_buttons_change_speed() -> void:
 
 
 func test_full_day_cycle() -> void:
+	_session.choose(0)
 	var time := _session.time
 	time.start_workday()
 	for i in time.work_end - time.work_start:
@@ -60,3 +70,13 @@ func test_full_day_cycle() -> void:
 	assert_eq(_hud.get_node("%DayValue").text, "2")
 	assert_eq(_hud.get_node("%ClockLabel").text, "08:00")
 	assert_true(_hud.get_node("%StartDayButton").visible)
+
+
+func test_day_end_hides_when_morning_comes_any_way() -> void:
+	_session.choose(0)
+	_session.time.start_workday()
+	while _session.time.phase == TimeSystem.Phase.WORKDAY:
+		_session.tick_minute()
+	assert_true(_day_end.visible)
+	_session.advance_day()
+	assert_false(_day_end.visible)

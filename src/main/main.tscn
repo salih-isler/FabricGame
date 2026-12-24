@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/dialogs/offers/offers_dialog.tscn" id="10_offers"]
 [ext_resource type="PackedScene" path="res://src/ui/screens/game_over/game_over_screen.tscn" id="11_game_over"]
 [ext_resource type="PackedScene" path="res://src/ui/dialogs/shop/shop_dialog.tscn" id="12_shop"]
+[ext_resource type="PackedScene" path="res://src/ui/dialogs/story_card/story_card.tscn" id="13_story"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -50,5 +51,7 @@ script = ExtResource("8_selection")
 [node name="ShopDialog" parent="UI" instance=ExtResource("12_shop")]
 
 [node name="DayEndScreen" parent="UI" instance=ExtResource("5_day_end")]
+
+[node name="StoryCard" parent="UI" instance=ExtResource("13_story")]
 
 [node name="GameOverScreen" parent="UI" instance=ExtResource("11_game_over")]

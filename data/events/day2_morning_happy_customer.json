@@ -1,0 +1,19 @@
+{
+  "id": "day2_morning_happy_customer",
+  "trigger": { "day": 2, "when": "morning" },
+  "requires": { "max_rejected": 0 },
+  "speaker": "Köşe Kafe sahibi",
+  "portrait": "#a04000",
+  "title": "Bir teşekkür",
+  "text": "Kafe sahibi sabah erkenden uğradı, elinde bir tepsi poğaça: \"Sandalyeler sapasağlam. Babanın işçiliği hâlâ burada.\"",
+  "choices": [
+    {
+      "text": "Poğaçaları ekiple paylaş",
+      "result": "Atölyede keyifler yerinde. Bugün herkes biraz daha hızlı.",
+      "effects": [
+        { "type": "morale", "amount": 5 },
+        { "type": "effect", "id": "pogaca", "title": "Övgü", "days": 1, "speed": 1.05 }
+      ]
+    }
+  ]
+}

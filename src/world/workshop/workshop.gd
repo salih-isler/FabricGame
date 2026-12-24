@@ -70,6 +70,7 @@ func bind_production(production: ProductionSystem) -> void:
 	production.job_moved.connect(_on_job_moved)
 	production.job_finished.connect(_on_job_finished)
 	production.job_rejected.connect(_on_job_rejected)
+	production.station_broken_changed.connect(_on_station_broken_changed)
 	for station_id in stations:
 		_refresh_station(station_id)
 	finished_pile.set_count(production.finished.size())
@@ -228,6 +229,11 @@ func _on_assignment_changed(
 func _on_worker_condition_changed(worker_id: StringName) -> void:
 	var state := _worker_system.workers[worker_id]
 	workers[worker_id].set_condition(state.fatigue, state.morale, state.is_on_break())
+
+
+func _on_station_broken_changed(station_id: StringName, is_broken: bool) -> void:
+	if stations.has(station_id):
+		stations[station_id].broken = is_broken
 
 
 func _on_station_progressed(station_id: StringName, _ratio: float) -> void:

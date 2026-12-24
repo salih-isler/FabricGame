@@ -1,0 +1,29 @@
+{
+  "id": "day2_morning_wobbly_chairs",
+  "trigger": { "day": 2, "when": "morning" },
+  "requires": { "min_rejected": 1 },
+  "speaker": "Köşe Kafe sahibi",
+  "portrait": "#a04000",
+  "title": "Sallanan sandalyeler",
+  "text": "Dün çıkan sandalyelerden biri sallanıyor dediler; hatalı ürünler kasaya girmeden kapıdan döndü. Kafe sahibi kapıda, kollarını kavuşturmuş: \"Babanın zamanında böyle şey olmazdı.\"",
+  "choices": [
+    {
+      "text": "Özür dile, ₺1.500 indirim yap",
+      "result": "Kafe sahibi homurdandı ama kabul etti. Kasa hafifledi, isim kurtuldu.",
+      "effects": [{ "type": "money", "amount": -1500 }, { "type": "flag", "flag": "kose_kafe_ozur" }]
+    },
+    {
+      "text": "Hatanın kaynağını bulacağız",
+      "result": "Hata kutusundaki sandalyelere birlikte baktınız. Kimin elinden çıktığını tahmin etmek artık daha kolay.",
+      "effects": [
+        { "type": "reveal", "worker": "emre", "stat": "attention", "width": 30 },
+        { "type": "flag", "flag": "kose_kafe_ozur" }
+      ]
+    },
+    {
+      "text": "Sandalyede sorun yok",
+      "result": "Kafe sahibi kapıyı çarpıp çıktı. Bir daha gelir mi bilinmez.",
+      "effects": [{ "type": "flag", "flag": "kose_kafe_kizgin" }, { "type": "morale", "amount": -3 }]
+    }
+  ]
+}

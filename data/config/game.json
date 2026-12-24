@@ -28,5 +28,5 @@
   },
   "starting_money": 6000,
   "credit_limit": 10000,
-  "debt_installments": [{ "day": 7, "amount": 40000 }]
+  "debt_installments": [{ "day": 7, "amount": 36000 }]
 }

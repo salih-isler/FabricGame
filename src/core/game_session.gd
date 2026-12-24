@@ -1,16 +1,16 @@
 class_name GameSession
 extends RefCounted
-## Bir oyunun bütün durumu: sistemlerin sahibidir, her oyun dakikasında onları sırayla işletir
-## ve gün geçişlerini (sabah açılışı, gün sonu kapanışı) yönetir.
+## Bir oyunun bütün durumu: sistemlerin sahibidir, her oyun dakikasında onları sırayla işletir,
+## gün geçişlerini (sabah açılışı, gün sonu kapanışı) ve hikaye seçimlerinin sonuçlarını yönetir.
 ## Node değildir; testlerde sahne olmadan oluşturulabilir.
 
 ## Gün kapandı: teslimat, maaş ve taksit işlendi.
 signal day_closed(report: DayReport)
 signal upgrade_bought(upgrade_id: StringName)
-## Oyun bitti (şimdilik yalnız iflas).
-signal game_over(reason: StringName, report: DayReport)
+## Oyun bitti; ending_id data/endings içindeki sonu gösterir. report gün sonu bitişlerinde var.
+signal game_over(ending_id: StringName, report: DayReport)
 
-const GAME_OVER_BANKRUPT := &"bankrupt"
+const ENDING_BANKRUPT := &"bankrupt"
 
 var seed_value: int
 var rng := RandomNumberGenerator.new()
@@ -21,9 +21,11 @@ var workers: WorkerSystem
 var economy: EconomySystem
 var effects: EffectSystem
 var knowledge: KnowledgeSystem
+var story: StorySystem
 ## Satın alınmış eklentiler.
 var owned_upgrades: Array[StringName] = []
 var is_over := false
+var ending_id: StringName = &""
 var last_report: DayReport
 
 
@@ -43,9 +45,10 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	production.rng.seed = rng.randi()
 	knowledge = KnowledgeSystem.new(data, workers, rng.randi())
 	economy = EconomySystem.new(data)
+	story = StorySystem.new(data)
 	time.day_ended.connect(_on_day_ended)
 	time.phase_changed.connect(_on_phase_changed)
-	economy.open_day(time.day)
+	_open_morning()
 
 
 ## Bir oyun dakikası. Yeni sistemler eklendikçe burada sırayla çağrılır.
@@ -56,6 +59,24 @@ func tick_minute() -> void:
 		production.tick_minute()
 		workers.tick_minute(production)
 		knowledge.observe_minute(production, time.minute_of_day)
+
+
+## Bekleyen hikaye kartı varken gün başlatılamaz.
+func can_start_day() -> bool:
+	return not is_over and time.phase == TimeSystem.Phase.MORNING and not story.has_pending()
+
+
+func start_day() -> bool:
+	return can_start_day() and time.start_workday()
+
+
+## Bekleyen hikaye kartı varken sonraki güne geçilemez.
+func can_advance_day() -> bool:
+	return not is_over and time.phase == TimeSystem.Phase.DAY_END and not story.has_pending()
+
+
+func advance_day() -> bool:
+	return can_advance_day() and time.next_day()
 
 
 ## Ürünü üretime alır: malzemesi ödenir, reçetenin ilk istasyonuna girer.
@@ -90,10 +111,66 @@ func buy_upgrade(upgrade_id: StringName) -> bool:
 	return true
 
 
+## Mevcut hikaye kartında seçeneğin seçilebilir olup olmadığı.
+func is_choice_available(choice: EventDef.Choice) -> bool:
+	return story.is_choice_available(choice, production.rejected.size(), economy.money)
+
+
+## Mevcut kartı seçilen seçenekle kapatır ve sonuçlarını uygular.
+func choose(choice_index: int) -> EventDef.Choice:
+	var event := story.current()
+	if event == null or choice_index < 0 or choice_index >= event.choices.size():
+		return null
+	if not is_choice_available(event.choices[choice_index]):
+		return null
+	var choice := story.resolve_current(choice_index)
+	for effect in choice.effects:
+		apply_story_effect(effect)
+	return choice
+
+
+func apply_story_effect(effect: StoryEffectDef) -> void:
+	match effect.type:
+		"money":
+			economy.adjust_money(effect.amount)
+		"morale":
+			if effect.target == &"":
+				workers.change_morale_all(effect.amount)
+			elif workers.workers.has(effect.target):
+				workers.workers[effect.target].change_morale(effect.amount)
+				workers.condition_changed.emit(effect.target)
+		"effect":
+			effects.add(effect.timed_effect)
+		"flag":
+			story.set_flag(effect.flag)
+		"accept_order":
+			economy.accept(effect.order_id)
+		"station_downtime":
+			production.break_station(effect.station_id, effect.minutes)
+		"reveal":
+			knowledge.reveal(effect.worker_id, effect.stat, effect.width)
+		"end_game":
+			finish(effect.ending_id, last_report)
+
+
+## Oyunu verilen sonla bitirir.
+func finish(p_ending_id: StringName, report: DayReport) -> void:
+	if is_over:
+		return
+	is_over = true
+	ending_id = p_ending_id
+	game_over.emit(p_ending_id, report)
+
+
 func _apply_upgrade(upgrade: UpgradeDef) -> void:
 	knowledge.observation_multiplier *= upgrade.observation_multiplier
 	for stat in upgrade.reveal:
 		knowledge.reveal_all(stat, upgrade.reveal[stat])
+
+
+func _open_morning() -> void:
+	economy.open_day(time.day, story.flags, production.rejected.size())
+	story.check(time.day, EventDef.WHEN_MORNING, production.rejected.size(), economy.money)
 
 
 func _on_day_ended(day: int) -> void:
@@ -102,11 +179,12 @@ func _on_day_ended(day: int) -> void:
 	effects.end_day()
 	day_closed.emit(last_report)
 	if last_report.installment > 0 and not last_report.installment_paid:
-		is_over = true
-		game_over.emit(GAME_OVER_BANKRUPT, last_report)
+		finish(ENDING_BANKRUPT, last_report)
+		return
+	story.check(day, EventDef.WHEN_EVENING, production.rejected.size(), economy.money)
 
 
 func _on_phase_changed(phase: TimeSystem.Phase) -> void:
 	if phase == TimeSystem.Phase.MORNING:
 		workers.start_day()
-		economy.open_day(time.day)
+		_open_morning()

@@ -1,0 +1,33 @@
+{
+  "id": "day5_morning_rush_order",
+  "trigger": { "day": 5, "when": "morning" },
+  "speaker": "Toptancı Rıza",
+  "portrait": "#7e5109",
+  "title": "Acil iş",
+  "text": "Toptancı Rıza kapıda: \"On iki masa, yedinci günün sonuna kadar. İyi para veriyorum ama yetiştiremeyeceksen şimdi söyle.\" Bu iş, normal mesaiyle zor yetişir.",
+  "choices": [
+    {
+      "text": "Kabul et, iki gün fazla mesai",
+      "result": "Ekip homurdandı ama tezgahlar daha hızlı dönmeye başladı. Yorgunluk da daha hızlı geliyor.",
+      "effects": [
+        { "type": "accept_order", "order": "day5_acil_masa" },
+        { "type": "effect", "id": "fazla_mesai", "title": "Fazla mesai", "days": 2, "speed": 1.25, "fatigue": 1.6, "morale_per_day": -6 }
+      ]
+    },
+    {
+      "text": "Kabul et, ekibe yemek ısmarla (₺1.200)",
+      "result": "Kayseri mantısı geldi, keyifler yerine geldi. Normal mesaiyle ama gönüllü çalışıyorlar.",
+      "requires": { "min_money": 1200 },
+      "effects": [
+        { "type": "accept_order", "order": "day5_acil_masa" },
+        { "type": "money", "amount": -1200 },
+        { "type": "effect", "id": "yemek", "title": "Mantı keyfi", "days": 2, "speed": 1.08, "morale_per_day": 4 }
+      ]
+    },
+    {
+      "text": "Bu iş bize büyük",
+      "result": "Rıza başını salladı: \"Başka kapı çok.\" Teklif yine de bugün masada duruyor.",
+      "effects": [{ "type": "flag", "flag": "riza_reddedildi" }]
+    }
+  ]
+}

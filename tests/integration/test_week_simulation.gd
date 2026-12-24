@@ -17,17 +17,39 @@ func _play_sensible(session: GameSession, days: int) -> void:
 	for day in days:
 		if session.is_over:
 			return
+		_resolve_story(session)
 		for offer in session.economy.offers.duplicate():
 			session.economy.accept(offer.id)
-		session.time.start_workday()
+		session.start_day()
 		while session.time.phase == TimeSystem.Phase.WORKDAY and not session.is_over:
 			if session.time.minute_of_day % 30 == 0:
 				_release_for_demand(session)
 			session.tick_minute()
 			_check_invariants(session)
+		_resolve_story(session)
 		if session.is_over:
 			return
-		session.time.next_day()
+		session.advance_day()
+
+
+## Hikaye kartlarında oyunu bitirmeyen ilk seçilebilir seçeneği seçer.
+func _resolve_story(session: GameSession) -> void:
+	while session.story.has_pending() and not session.is_over:
+		var event := session.story.current()
+		var pick := -1
+		for index in event.choices.size():
+			var choice := event.choices[index]
+			if not session.is_choice_available(choice):
+				continue
+			if pick < 0:
+				pick = index
+			var ends := choice.effects.any(
+				func(e: StoryEffectDef) -> bool: return e.type == "end_game"
+			)
+			if not ends:
+				pick = index
+				break
+		session.choose(pick)
 
 
 func _release_for_demand(session: GameSession) -> void:
@@ -81,8 +103,11 @@ func test_sensible_player_survives_first_week() -> void:
 	for seed_value in SEEDS:
 		var session := GameSession.new(seed_value, GameData.load_from(GameData.DEFAULT_ROOT))
 		_play_sensible(session, WEEK)
-		assert_false(session.is_over, "Tohum %d: mantıklı oyuncu iflas etti" % seed_value)
-		assert_eq(session.time.day, WEEK + 1, "Tohum %d: hafta tamamlanmadı" % seed_value)
+		assert_eq(
+			session.ending_id,
+			&"week_complete",
+			"Tohum %d: son '%s'" % [seed_value, session.ending_id]
+		)
 
 
 func test_idle_player_goes_bankrupt_on_day_seven() -> void:
@@ -90,6 +115,7 @@ func test_idle_player_goes_bankrupt_on_day_seven() -> void:
 	watch_signals(session)
 	_play_idle(session, WEEK)
 	assert_true(session.is_over)
+	assert_eq(session.ending_id, GameSession.ENDING_BANKRUPT)
 	assert_eq(session.last_report.day, 7)
 	assert_signal_emitted(session, "game_over")
 

@@ -11,6 +11,8 @@ var unit_price: int
 var offer_day: int
 var due_day: int
 var description: String
+## Teklifin gelmesi için hikaye koşulları (isteğe bağlı).
+var requirements: StoryRequirements
 
 
 static func from_dict(data: Dictionary, reader: DataReader) -> OrderDef:
@@ -23,6 +25,10 @@ static func from_dict(data: Dictionary, reader: DataReader) -> OrderDef:
 	order.offer_day = reader.read_int(data, "offer_day", 1, 1000)
 	order.due_day = reader.read_int(data, "due_day", 1, 1000)
 	order.description = reader.read_optional_string(data, "description", "")
+	var raw_requirements: Dictionary = (
+		data.get("requires", {}) if data.get("requires") is Dictionary else {}
+	)
+	order.requirements = StoryRequirements.from_dict(raw_requirements, reader)
 	if order.due_day < order.offer_day:
 		reader.add_error("'due_day' 'offer_day'den önce olamaz")
 	return order

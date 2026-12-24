@@ -85,3 +85,38 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `unlock_day` | gün | Bu günden itibaren satın alınabilir |
 | `effects.observation_multiplier` | ondalık (isteğe bağlı) | İzlemenin verdiği bilgi çarpanı |
 | `effects.reveal` | nesne (isteğe bağlı) | `{ "stamina": 16 }`: değeri herkes için bu genişlikte açar ya da daraltır |
+
+## events/*.json
+
+Yeni bir hikaye olayı kod değişmeden bu klasöre bir dosya eklenerek yazılır.
+
+| Alan | Tür | Açıklama |
+| --- | --- | --- |
+| `id` | metin | Dosya adıyla aynı |
+| `trigger` | nesne | `{ "day": 3, "when": "morning" }`; `when`: `morning` (gün başında) ya da `evening` (gün sonu raporundan sonra) |
+| `requires` | nesne (isteğe bağlı) | Koşullar: `flag`, `not_flag`, `min_rejected`, `max_rejected`, `min_money` |
+| `speaker`, `portrait` | metin, renk | Konuşan ve geçici portre rengi |
+| `title`, `text` | metin | Kartın başlığı ve metni |
+| `choices` | liste | Her seçenek: `text`, `result` (seçince gösterilen metin), `requires` (isteğe bağlı, tutmazsa seçenek kilitli), `effects` |
+
+**Sonuç türleri (`effects`)**
+
+| `type` | Alanlar | Ne yapar |
+| --- | --- | --- |
+| `money` | `amount` | Kasaya ekler/çıkarır (raporda "Diğer") |
+| `morale` | `amount`, `target` (`all` ya da işçi id) | Moral değişimi |
+| `effect` | `id`, `title`, `days`, `target`, `speed`, `defect`, `fatigue`, `morale_per_day` | Süreli güçlendirme/zayıflatma; çarpanlar 1.0 = etkisiz |
+| `flag` | `flag` | Hikaye bayrağı koyar (sonraki olay ve siparişlerin koşulu olabilir) |
+| `accept_order` | `order` | Bugünün tekliflerinden siparişi kabul eder |
+| `station_downtime` | `station`, `minutes` | İstasyonu bu kadar iş dakikası durdurur (arıza) |
+| `reveal` | `worker`, `stat`, `width` | Bir işçinin değerini açar/daraltır |
+| `end_game` | `ending` | Oyunu `endings/` içindeki sonla bitirir |
+
+Siparişler de `requires` alabilir (ör. `{ "not_flag": "kose_kafe_kizgin" }`).
+
+## endings/*.json
+
+| Alan | Tür | Açıklama |
+| --- | --- | --- |
+| `id`, `title`, `text` | metin | `bankrupt` sonu zorunludur (taksit ödenemezse) |
+| `bad` | true/false | Kötü son mu (başlık rengi) |

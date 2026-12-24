@@ -46,3 +46,13 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Teklifler (0)"
+
+[node name="EffectsLabel" type="Label" parent="Panel/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "Etkiler"
+autowrap_mode = 3

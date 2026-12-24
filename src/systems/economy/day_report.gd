@@ -21,6 +21,8 @@ var income: int = 0
 var wages: int = 0
 var materials: int = 0
 var investments: int = 0
+## Hikaye seçimlerinden gelen artı/eksi para.
+var other: int = 0
 var installment: int = 0
 var installment_paid := false
 var deliveries: Array[Delivery] = []
@@ -35,4 +37,4 @@ func expenses() -> int:
 
 
 func net() -> int:
-	return income - expenses()
+	return income + other - expenses()

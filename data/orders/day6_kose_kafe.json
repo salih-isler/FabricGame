@@ -6,5 +6,6 @@
   "unit_price": 2500,
   "offer_day": 6,
   "due_day": 7,
+  "requires": { "not_flag": "kose_kafe_kizgin" },
   "description": "Kafe genişliyor, altı sandalye daha."
 }

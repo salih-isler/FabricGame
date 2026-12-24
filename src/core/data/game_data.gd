@@ -11,6 +11,8 @@ const STATIONS_DIR := "stations"
 const PRODUCTS_DIR := "products"
 const ORDERS_DIR := "orders"
 const UPGRADES_DIR := "upgrades"
+const EVENTS_DIR := "events"
+const ENDINGS_DIR := "endings"
 
 static var _default: GameData
 
@@ -21,6 +23,8 @@ var stations: Dictionary[StringName, StationDef] = {}
 var products: Dictionary[StringName, ProductDef] = {}
 var orders: Dictionary[StringName, OrderDef] = {}
 var upgrades: Dictionary[StringName, UpgradeDef] = {}
+var events: Dictionary[StringName, EventDef] = {}
+var endings: Dictionary[StringName, EndingDef] = {}
 var errors: Array[String] = []
 
 
@@ -47,6 +51,10 @@ static func load_from(root: String) -> GameData:
 		data._add(data.orders, OrderDef.from_dict(raw.data, raw.reader), raw)
 	for raw in data._read_folder(root.path_join(UPGRADES_DIR), true):
 		data._add(data.upgrades, UpgradeDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(EVENTS_DIR), true):
+		data._add(data.events, EventDef.from_dict(raw.data, raw.reader), raw)
+	for raw in data._read_folder(root.path_join(ENDINGS_DIR), true):
+		data._add(data.endings, EndingDef.from_dict(raw.data, raw.reader), raw)
 	data._check_references()
 	return data
 
@@ -62,6 +70,16 @@ func orders_offered_on(day: int) -> Array[OrderDef]:
 	for order_id in IdSort.sorted(orders.keys()):
 		if orders[order_id].offer_day == day:
 			result.append(orders[order_id])
+	return result
+
+
+## Belirli gün ve anda tetiklenebilecek olaylar, kimliğe göre sıralı (koşullar ayrıca bakılır).
+func events_at(day: int, when: StringName) -> Array[EventDef]:
+	var result: Array[EventDef] = []
+	for event_id in IdSort.sorted(events.keys()):
+		var event := events[event_id]
+		if event.day == day and event.when == when:
+			result.append(event)
 	return result
 
 
@@ -158,6 +176,13 @@ func _check_references() -> void:
 			errors.append("workshop_layout: bekleme hücresi atölye dışında %s" % cell)
 	if layout.idle_cells.size() < workers.size():
 		errors.append("workshop_layout: bekleme hücresi işçi sayısından az")
+	for event: EventDef in events.values():
+		for choice in event.choices:
+			for effect in choice.effects:
+				_check_story_effect("events/%s" % event.id, effect)
+	for ending_id in [&"bankrupt"]:
+		if not endings.is_empty() and not endings.has(ending_id):
+			errors.append("endings: '%s' sonu eksik" % ending_id)
 	for order: OrderDef in orders.values():
 		if not products.has(order.product_id):
 			errors.append("orders/%s: bilinmeyen ürün '%s'" % [order.id, order.product_id])
@@ -167,3 +192,28 @@ func _check_references() -> void:
 				errors.append(
 					"products/%s: bilinmeyen istasyon '%s'" % [product.id, step.station_id]
 				)
+
+
+func _check_story_effect(context: String, effect: StoryEffectDef) -> void:
+	match effect.type:
+		"morale":
+			if effect.target != &"" and not workers.has(effect.target):
+				errors.append("%s: bilinmeyen işçi '%s'" % [context, effect.target])
+		"effect":
+			var target := effect.timed_effect.target
+			if target != &"" and not workers.has(target):
+				errors.append("%s: bilinmeyen işçi '%s'" % [context, target])
+		"accept_order":
+			if not orders.has(effect.order_id):
+				errors.append("%s: bilinmeyen sipariş '%s'" % [context, effect.order_id])
+		"station_downtime":
+			if not stations.has(effect.station_id):
+				errors.append("%s: bilinmeyen istasyon '%s'" % [context, effect.station_id])
+		"reveal":
+			if not workers.has(effect.worker_id):
+				errors.append("%s: bilinmeyen işçi '%s'" % [context, effect.worker_id])
+			if effect.stat not in WorkerDef.STAT_KEYS:
+				errors.append("%s: bilinmeyen değer '%s'" % [context, effect.stat])
+		"end_game":
+			if not endings.has(effect.ending_id):
+				errors.append("%s: bilinmeyen son '%s'" % [context, effect.ending_id])

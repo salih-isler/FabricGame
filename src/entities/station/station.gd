@@ -35,6 +35,11 @@ var cell: Vector2i
 var progress: float = 0.0
 var busy := false
 var queue_count := 0
+## Arızalıysa duman ve kırmızı uyarı çizilir.
+var broken := false:
+	set(value):
+		broken = value
+		queue_redraw()
 var highlighted := false:
 	set(value):
 		highlighted = value
@@ -80,7 +85,7 @@ func worker_point() -> Vector2:
 
 func _process(delta: float) -> void:
 	# Çalışan makinelerin hareketli parçaları için.
-	if busy and not Engine.is_editor_hint():
+	if (busy or broken) and not Engine.is_editor_hint():
 		_time += delta
 		queue_redraw()
 
@@ -105,6 +110,8 @@ func _draw() -> void:
 			IsoDraw.table(self, Vector2.ZERO, half, BENCH_HEIGHT, WOOD_COLOR)
 	if busy:
 		_draw_progress_bar(Vector2(0, -BAR_HEIGHT))
+	if broken:
+		_draw_broken()
 
 
 func _draw_saw(half: Vector2) -> void:
@@ -204,3 +211,14 @@ func _draw_progress_bar(anchor: Vector2) -> void:
 	draw_rect(Rect2(origin, PROGRESS_BAR_SIZE), PROGRESS_BACK_COLOR)
 	var fill := Vector2(PROGRESS_BAR_SIZE.x * progress, PROGRESS_BAR_SIZE.y)
 	draw_rect(Rect2(origin, fill), PROGRESS_FILL_COLOR)
+
+
+func _draw_broken() -> void:
+	for i in 4:
+		var rise := fmod(_time * 18.0 + i * 9.0, 36.0)
+		var puff := Vector2(-6 + i * 4, -BENCH_HEIGHT - 10 - rise)
+		draw_circle(puff, 5.0 + rise * 0.12, Color(0.25, 0.25, 0.25, 0.55 - rise / 80.0))
+	var mark := Vector2(0, -BAR_HEIGHT + 4)
+	draw_circle(mark, 11.0, Color(0.75, 0.15, 0.12))
+	draw_line(mark + Vector2(-5, -5), mark + Vector2(5, 5), Color.WHITE, 2.5)
+	draw_line(mark + Vector2(5, -5), mark + Vector2(-5, 5), Color.WHITE, 2.5)
