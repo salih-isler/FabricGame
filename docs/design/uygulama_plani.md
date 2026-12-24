@@ -90,3 +90,28 @@ Her görevde: mantık + birim testi → görüntü → yerel kontrol (GUT, gdfor
 - 1.8 sonu: çekirdek prototipin toplu denemesi
 - 2.7 sonu: oynanabilir haftanın denemesi, ardından 2.8
 - Tasarım belgesinde karşılığı olmayan her oyun kuralı veya sayı (denge değerleri `data/` içinde önerilir, kullanıcı onaylar)
+
+## 6. Durum (2026-12-25)
+
+Aşama 0–2'nin kodu tamamlandı (2.8 kullanıcının oyuncu denemesi). 193 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
+
+| Görev | Durum |
+| --- | --- |
+| 0.1–0.4, 0.3 | Tamam |
+| 0.5 CD | APK derleniyor; telefonda deneme ve `ANDROID_DEBUG_KEYSTORE_BASE64` secret'ı bekleniyor |
+| 1.1–1.3, 1.5–1.8 | Tamam |
+| 1.4 | Kod tamam; telefonda deneme bekleniyor |
+| 2.1–2.7 | Tamam |
+| 2.8 | Kullanıcının işi: 3–5 kişiyle deneme |
+
+**Kalite güvencesi**
+- 7 günlük simülasyon: mantıklı oyuncu 5 tohumda da "İlk hafta bitti" sonuna ulaşır; hiçbir şey yapmayan oyuncu 7. gün iflas eder.
+- Kaos testi: rastgele oyuncu (atama, üretim, kart, eklenti, kaydet-yükle) 8 tohumda değişmezleri bozmaz.
+- Kayıt: yüklenen oyun kaydedilmeyenle birebir aynı sürer.
+
+**Bilinen eksikler / teknik borç**
+- Bazı oyuncu metinleri GDScript içinde (gdscript-stili kuralına aykırı); çeviri altyapısıyla birlikte veri dosyasına taşınacak.
+- Ekip uyumu değeri ve bazı gizli özellikler (`slacks_when_unwatched`, `talks_to_rival`, `hidden_design_talent`, `fast_learner`) henüz oyuna etki etmiyor; hikaye ve Aşama 3–4 için ayrıldı.
+- İşçiler düz çizgide yürür (yol bulma yok).
+- Bütün denge sayıları öneridir.
+- GUT'un resmi 4.8 sürümü yok (9.7.1, 4.7 için); şimdilik sorunsuz.

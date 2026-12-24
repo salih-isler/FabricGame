@@ -2,6 +2,12 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-25: Kullanıcı onayı bekleyen öneriler (akışlı modda alındı)
+- **Denge:** başlangıç kasası 6.000₺, kredi sınırı 10.000₺, ilk taksit 7. gün 36.000₺ (40.000₺ ile mantıklı oyuncu yorgunluk ve olaylarla bir tohumda batıyordu), hata tabanı %30, yorgunluk ve moral katsayıları `data/config/game.json`'da.
+- **Hikaye:** ilk 7 günün 8 olayı ve 3 son (iflas, satış, ilk hafta bitti) tasarım belgesindeki taslağa göre yazıldı; metinler ve seçenekler öneridir.
+- **Kayıt:** her sabah, kapanırken ve telefonda arka plana alınınca otomatik kayıt; oyun bitince kayıt silinir; kayıt varsa açılışta menü.
+- **Görseller:** bütün çizimler geçici olarak kodla ve SVG ile yapıldı (indirme yok); gerçek çizimler görev 5.2.
+- **Kod:** StringName listeleri her yerde `IdSort` ile alfabetik sıralanır (Godot'nun sort() sırası belirlenimci değil).
 ## 2026-12-24: Android paket adı ve imza
 - **Karar:** Paket adı `com.salihisler.fabricgame`, görünen ad "Fabric Game". Test APK'ları sabit bir debug anahtarıyla imzalanır; anahtar GitHub Secrets'ta (`ANDROID_DEBUG_KEYSTORE_BASE64`), yerel kopyası `%USERPROFILE%\.fabricgame-keys\`. Yalnız arm64-v8a.
 - **Neden:** Kullanıcı "Fabric Game" adını seçti; paket adı boşluk ve büyük harf içeremez. Sabit anahtarla yeni APK eskisinin üstüne kurulur.
