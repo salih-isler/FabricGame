@@ -21,7 +21,7 @@ Bir onay yalnızca sorulan iş için geçerlidir. Benzer bir sonraki iş için y
 
 ## Görev akışı
 
-1. Her seferinde tek görev yapılır. Görev numaraları `Fabrika oyunu proje iskeleti.md` dosyasındaki yol haritasından gelir.
+1. Her seferinde tek görev yapılır. Görev numaraları `docs/design/oyun_tasarimi.md` dosyasındaki yol haritasından gelir.
 2. Önce plan yazılır, kullanıcı onaylar, ondan sonra kod yazılır.
 3. Görev bitince nasıl deneneceği adım adım anlatılır.
 4. Kullanıcı oyunda deneyip "Biter" şartını doğrulamadan sonraki göreve geçilmez.
@@ -34,15 +34,44 @@ Bu listeye bir şey eklemek veya çıkarmak da kullanıcının onayına bağlıd
 | Araç | Durum | Not |
 | --- | --- | --- |
 | Godot 4.8 (standart, .NET değil) | Kurulu (4.8.stable, winget) | GDScript, Compatibility görüntüleyici, yatay ekran. Komut: `godot`, `godot_console` |
-| Godot Android dışa aktarma şablonları | Kurulacak | Görev 1.4'ten önce |
+| Godot Android dışa aktarma şablonları | Kurulacak | Görev 0.5'te (CD) |
 | Git | Kurulu (2.51) | Ana dal: `main` |
 | Java JDK 17 (Eclipse Adoptium) | Kurulu | Android derlemesi için |
 | Android SDK | Kurulu | İçeriği 1.4'te kontrol edilecek |
-| GitHub | Karar bekliyor | Uzak depo bağlanmadı |
+| GitHub | Bağlı | Açık depo: https://github.com/salih-isler/FabricGame |
+| GitHub Actions | Onaylandı, 0.4'te kurulacak | CI/CD |
+| GUT (Godot Unit Test) 9.x | Onaylandı, 0.4'te kurulacak | `addons/gut/` |
+| gdtoolkit (gdlint, gdformat) | Onaylandı, 0.4'te kurulacak | Sadece CI'da |
 
 ## Proje kuralları
 
 - İşçi, makine, ürün ve senaryo bilgileri kodun içine yazılmaz, ayrı veri dosyalarında tutulur.
 - Hesaplar (üretim, ekonomi, işçi değerleri) ekrandan bağımsız kalır.
 - Önce telefon (Android), sonra bilgisayar. Dokunmatik ve fare ile çalışır. Sunucu yok, kayıt cihazda.
-- Oyunun tam tasarımı ve yol haritası: `Fabrika oyunu proje iskeleti.md`.
+- Oyunun tam tasarımı ve yol haritası: `docs/design/oyun_tasarimi.md`.
+
+## Klasör düzeni
+
+Ayrıntı: `docs/project_structure.md`. Özet:
+
+| Klasör | İçerik |
+| --- | --- |
+| `src/systems/` | Saf oyun mantığı. Ekrana dokunmaz, `ui/` `entities/` `world/` katmanlarına başvurmaz |
+| `src/core/` | Global servisler, autoload'lar |
+| `src/entities/`, `src/world/`, `src/ui/` | Görüntü katmanı: sahne + script birlikte |
+| `src/main/` | Giriş sahnesi `main.tscn` |
+| `data/` | Oyun verileri |
+| `assets/` | Paylaşılan görsel, ses, font |
+| `tests/` | `src/` düzenini aynalayan GUT testleri |
+| `docs/` | Tasarım belgesi ve karar kayıtları |
+| `addons/` | Dış eklentiler, elle düzenlenmez |
+
+Dosya ve klasör adları `snake_case` olur. Boşluk ve Türkçe karakter kullanılmaz.
+
+## Proje skill'leri
+
+`.claude/skills/` altında. İlgili işten önce uygulanır:
+
+- `proje-duzeni`: yeni dosya veya klasör oluştururken, taşırken
+- `yeni-ozellik`: yeni sistem, varlık veya ekran eklerken
+- `gdscript-stili`: GDScript yazarken
