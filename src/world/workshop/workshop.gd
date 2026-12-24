@@ -75,6 +75,7 @@ func bind_production(production: ProductionSystem) -> void:
 	production.defect_fixed.connect(_on_defect_fixed)
 	for station_id in stations:
 		_refresh_station(station_id)
+		stations[station_id].broken = production.stations[station_id].is_broken()
 	finished_pile.set_count(production.finished.size())
 	reject_bin.set_count(production.rejected.size())
 

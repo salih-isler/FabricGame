@@ -1,5 +1,6 @@
 extends Node2D
-## Giriş sahnesi: oyun oturumunu başlatır, dünyayı, kamerayı ve arayüzü birbirine bağlar.
+## Giriş sahnesi: oyun oturumunu başlatır (kayıt varsa önce menü), dünyayı, kamerayı ve
+## arayüzü birbirine bağlar.
 
 @onready var _workshop: Workshop = $Workshop
 @onready var _camera: WorkshopCamera = $WorkshopCamera
@@ -12,12 +13,20 @@ extends Node2D
 @onready var _day_end_screen: DayEndScreen = $UI/DayEndScreen
 @onready var _story_card: StoryCard = $UI/StoryCard
 @onready var _game_over_screen: GameOverScreen = $UI/GameOverScreen
+@onready var _main_menu: MainMenu = $UI/MainMenu
 @onready var _selection: SelectionController = $SelectionController
 
 
 func _ready() -> void:
-	var session: GameSession = Game.session if Game.session != null else Game.new_game()
+	if Game.session == null:
+		if Game.has_save():
+			_show_main_menu()
+			return
+		Game.new_game()
+	_build(Game.session)
 
+
+func _build(session: GameSession) -> void:
 	_workshop.setup(session.data)
 	_workshop.bind_production(session.production)
 	_workshop.bind_workers(session.workers)
@@ -39,6 +48,21 @@ func _ready() -> void:
 	_orders_panel.offers_requested.connect(_offers_dialog.open)
 	_hud.shop_requested.connect(_shop_dialog.open)
 	_game_over_screen.restart_requested.connect(_on_restart_requested)
+
+
+## Kayıt varken açılışta menü gösterilir; oyun seçimden sonra sahne yeniden yüklenerek kurulur.
+func _show_main_menu() -> void:
+	for child in $UI.get_children():
+		child.visible = child == _main_menu
+	_main_menu.show()
+	_main_menu.continue_requested.connect(_on_continue_requested)
+	_main_menu.new_game_requested.connect(_on_restart_requested)
+
+
+func _on_continue_requested() -> void:
+	if Game.continue_game() == null:
+		Game.new_game()
+	get_tree().reload_current_scene()
 
 
 func _on_restart_requested() -> void:

@@ -7,6 +7,8 @@ var _main: Node
 
 
 func before_each() -> void:
+	# Testler gerçek kayıt dosyasına dokunmaz.
+	Game.autosave_enabled = false
 	Game.new_game(5)
 	_main = MAIN_SCENE.instantiate()
 	add_child_autofree(_main)

@@ -25,7 +25,16 @@ func bind(session: GameSession) -> void:
 	_session.time.phase_changed.connect(_on_phase_changed)
 	_session.story.event_queued.connect(_refresh_button.unbind(1))
 	_session.story.event_resolved.connect(_refresh_button.unbind(2))
-	visible = _session.time.phase == TimeSystem.Phase.DAY_END and not _session.is_over
+	if _session.time.phase == TimeSystem.Phase.DAY_END and not _session.is_over:
+		# Kayıttan gün sonunda dönüldüyse rapor yoktur; kasa ile kısa bir özet gösterilir.
+		var report := _session.last_report
+		if report == null:
+			report = DayReport.new()
+			report.day = _session.time.day
+			report.money_end = _session.economy.money
+		show_report(report)
+	else:
+		hide()
 
 
 func show_report(report: DayReport) -> void:
