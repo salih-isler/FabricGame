@@ -17,6 +17,10 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `seconds_per_game_minute` | ondalık (0.01–10) | 1× hızda bir oyun dakikasının gerçek saniyesi |
 | `workshop_size` | `[genişlik, derinlik]` (4–64) | Atölye ızgarası, hücre |
 | `defect_base_chance` | ondalık (0–1) | Dikkati 0 olan işçinin bir adımda hata yapma olasılığı; dikkat 100'de 0 |
+| `fatigue` | nesne | `per_minute` (çalışılan dakikada yorgunluk), `slowdown` (tam yorgunlukta hız kaybı), `break_threshold`, `break_minutes`, `break_recovery` |
+| `morale` | nesne | `speed_effect`, `defect_effect` (moral 50'den sapmanın etkisi), `daily_drift` (gece olağan morale yaklaşma), `overwork_penalty` |
+| `starting_money`, `credit_limit` | sayı | Başlangıç kasası; malzeme alırken inilebilecek en düşük kasa (-credit_limit) |
+| `debt_installments` | liste | `{ "day": 7, "amount": 40000 }`: o günün sonunda ödenemezse iflas |
 | `defect_fix_chance` | ondalık (0–1) | "fixes_others_defects" özellikli işçinin gelen hatayı düzeltme olasılığı |
 
 ## config/workshop_layout.json
@@ -59,3 +63,14 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `steps` | liste (boş olamaz) | Sırayla geçilecek istasyonlar: `{ "station": "<istasyon id>", "minutes": <ortalama işçiyle süre> }` |
 
 `steps` içindeki her `station` var olan bir istasyon olmalıdır.
+
+## orders/*.json
+
+| Alan | Tür | Açıklama |
+| --- | --- | --- |
+| `id`, `customer` | metin | |
+| `product` | ürün id | |
+| `quantity`, `unit_price` | sayı | |
+| `offer_day` | gün | Teklifin geldiği gün; o gün kabul edilmezse düşer |
+| `due_day` | gün | Bu günün sonuna kadar teslim edilmezse sipariş kaçar |
+| `description` | metin (isteğe bağlı) | Teklif kartındaki açıklama |

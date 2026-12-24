@@ -251,7 +251,7 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 ## Aşama 2: Oynanabilir hafta
 
 - [ ] **2.1** Tahmini değerler (aralık ve “?”). Biter: oyuncu gerçek sayıyı göremiyor.
-- [ ] **2.2** Dayanıklılık ve moral. Biter: yorgun veya mutsuz işçi yavaşlıyor.
+- [x] **2.2** Dayanıklılık ve moral. Biter: yorgun veya mutsuz işçi yavaşlıyor.
 - [ ] **2.3** Not defteri ve kart basma sistemi. Biter: satın alınca tahmin aralığı daralıyor.
 - [ ] **2.4** Çalışma, mola ve hata animasyonları. Biter: durum ekrandan anlaşılıyor.
 - [ ] **2.5** Olay ve seçim penceresi, veri dosyasından. Biter: yeni olay kodsuz eklenebiliyor.

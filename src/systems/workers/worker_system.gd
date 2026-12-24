@@ -1,17 +1,28 @@
 class_name WorkerSystem
 extends RefCounted
 ## İşçiler ve istasyon atamaları. Her istasyonda en fazla bir işçi çalışır.
-## Gerçek (gizli) değerlerden üretim hızı ve hata olasılığı burada hesaplanır.
+## Gerçek (gizli) değerlerden üretim hızı, hata olasılığı, yorgunluk ve mola burada hesaplanır.
 
 signal assignment_changed(worker_id: StringName, station_id: StringName, previous: StringName)
+signal break_started(worker_id: StringName)
+signal break_ended(worker_id: StringName)
+## Yorgunluk ya da moral değişti (görüntü ifadeleri için).
+signal condition_changed(worker_id: StringName)
 
 ## Hız 0 → bu çarpan, hız 100 → MIN + RANGE. Öneri: 50 hız = 1.0 (reçete süresi).
 const SPEED_MULTIPLIER_MIN := 0.5
 const SPEED_MULTIPLIER_RANGE := 1.0
+## Dayanıklılık 0'da yorgunluk çarpanı; dayanıklılık 100'de bundan 1.0 düşülür.
+const FATIGUE_STAMINA_BASE := 1.2
+## Boşta (çalışmadan) geçen dakikada yorgunluğun azalma oranı (çalışırken artışın yarısı).
+const IDLE_RECOVERY_RATIO := 0.5
+const NEUTRAL_MORALE := 50.0
 
 const TRAIT_FIXES_OTHERS := "fixes_others_defects"
 
 var workers: Dictionary[StringName, WorkerState] = {}
+## Verilirse güçlendirme/zayıflatma çarpanları uygulanır.
+var effects: EffectSystem
 var _config: GameConfig
 var _valid_stations: Array[StringName] = []
 var _order: Array[StringName] = []
@@ -59,17 +70,33 @@ func worker_at(station_id: StringName) -> WorkerState:
 	return null
 
 
-## İstasyondaki işçinin dakikada çıkardığı iş (reçete süresine göre). İşçi yoksa 0.
+## İstasyondaki işçinin dakikada çıkardığı iş (reçete süresine göre).
+## İşçi yoksa ya da moladaysa 0.
 func station_rate(station_id: StringName) -> float:
 	var worker := worker_at(station_id)
-	if worker == null:
+	if worker == null or worker.is_on_break():
 		return 0.0
-	return speed_multiplier(worker)
+	var fatigue_factor := 1.0 - _config.fatigue_slowdown * worker.fatigue
+	return (
+		speed_multiplier(worker)
+		* fatigue_factor
+		* morale_speed_factor(worker)
+		* _effect_speed(worker)
+	)
 
 
+## Yalnız hız değerinden gelen çarpan (yorgunluk, moral ve etkiler hariç).
 func speed_multiplier(worker: WorkerState) -> float:
 	var speed := worker.definition.stat(&"speed") / 100.0
 	return SPEED_MULTIPLIER_MIN + SPEED_MULTIPLIER_RANGE * speed
+
+
+func morale_speed_factor(worker: WorkerState) -> float:
+	return 1.0 + _config.morale_speed_effect * (worker.morale - NEUTRAL_MORALE) / NEUTRAL_MORALE
+
+
+func morale_defect_factor(worker: WorkerState) -> float:
+	return 1.0 - _config.morale_defect_effect * (worker.morale - NEUTRAL_MORALE) / NEUTRAL_MORALE
 
 
 ## İstasyondaki işçinin bir adımda hata yapma olasılığı. İşçi yoksa 0.
@@ -78,7 +105,10 @@ func defect_chance(station_id: StringName) -> float:
 	if worker == null:
 		return 0.0
 	var attention := worker.definition.stat(&"attention") / 100.0
-	return _config.defect_base_chance * (1.0 - attention)
+	var chance := _config.defect_base_chance * (1.0 - attention) * morale_defect_factor(worker)
+	if effects != null:
+		chance *= effects.defect_factor(worker.id())
+	return clampf(chance, 0.0, 1.0)
 
 
 ## İstasyondaki işçinin, önceki istasyonlardan gelen bir hatayı düzeltme olasılığı.
@@ -89,7 +119,83 @@ func fix_chance(station_id: StringName) -> float:
 	return _config.defect_fix_chance
 
 
+## Bir iş dakikası: çalışanlar yorulur, yorgunluk eşiğini geçen molaya çıkar,
+## moladakilerin süresi azalır, boştakiler dinlenir.
+func tick_minute(production: ProductionSystem) -> void:
+	for worker_id in _order:
+		var worker := workers[worker_id]
+		if worker.is_on_break():
+			worker.break_left -= 1
+			if worker.break_left == 0:
+				worker.fatigue = maxf(0.0, worker.fatigue - _config.break_recovery)
+				break_ended.emit(worker_id)
+				condition_changed.emit(worker_id)
+			continue
+		var working := (
+			worker.is_assigned()
+			and production.stations.has(worker.station_id)
+			and production.stations[worker.station_id].is_busy()
+		)
+		var before := worker.fatigue
+		if working:
+			worker.fatigue = minf(1.0, worker.fatigue + fatigue_gain(worker))
+			if worker.fatigue >= _config.break_threshold and _config.break_minutes > 0:
+				worker.break_left = _config.break_minutes
+				break_started.emit(worker_id)
+		else:
+			var recovery := _config.fatigue_per_minute * IDLE_RECOVERY_RATIO
+			worker.fatigue = maxf(0.0, worker.fatigue - recovery)
+		if _crossed_tenth(before, worker.fatigue):
+			condition_changed.emit(worker_id)
+
+
+## Çalışılan bir dakikada eklenen yorgunluk.
+func fatigue_gain(worker: WorkerState) -> float:
+	var stamina := worker.definition.stat(&"stamina") / 100.0
+	var gain := _config.fatigue_per_minute * (FATIGUE_STAMINA_BASE - stamina)
+	if effects != null:
+		gain *= effects.fatigue_factor(worker.id())
+	return gain
+
+
+## Gün sonu: aşırı yorgunluk morali düşürür, etkilerin günlük moral değişimi uygulanır.
+func end_day() -> void:
+	for worker_id in _order:
+		var worker := workers[worker_id]
+		if worker.fatigue >= _config.break_threshold:
+			worker.change_morale(-_config.morale_overwork_penalty)
+		if effects != null:
+			worker.change_morale(effects.morale_change(worker_id))
+		condition_changed.emit(worker_id)
+
+
+## Yeni sabah: yorgunluk ve molalar sıfırlanır, moral olağan değerine biraz yaklaşır.
+func start_day() -> void:
+	for worker_id in _order:
+		var worker := workers[worker_id]
+		worker.fatigue = 0.0
+		worker.break_left = 0
+		var base := float(worker.definition.stat(&"morale"))
+		worker.morale = lerpf(worker.morale, base, _config.morale_daily_drift)
+		condition_changed.emit(worker_id)
+
+
+## Bütün işçilerin moralini değiştirir (olay sonuçları için).
+func change_morale_all(amount: float) -> void:
+	for worker_id in _order:
+		workers[worker_id].change_morale(amount)
+		condition_changed.emit(worker_id)
+
+
+func _effect_speed(worker: WorkerState) -> float:
+	return effects.speed_factor(worker.id()) if effects != null else 1.0
+
+
 func _set_station(worker: WorkerState, station_id: StringName) -> void:
 	var previous := worker.station_id
 	worker.station_id = station_id
 	assignment_changed.emit(worker.id(), station_id, previous)
+
+
+static func _crossed_tenth(before: float, after: float) -> bool:
+	return floori(before * 10.0) != floori(after * 10.0)

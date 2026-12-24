@@ -85,6 +85,11 @@ func bind_workers(worker_system: WorkerSystem) -> void:
 		workers[worker_state.id()] = worker
 		worker.setup(worker_state.definition, _home_point(worker_state))
 	worker_system.assignment_changed.connect(_on_assignment_changed)
+	worker_system.break_started.connect(_on_worker_condition_changed)
+	worker_system.break_ended.connect(_on_worker_condition_changed)
+	worker_system.condition_changed.connect(_on_worker_condition_changed)
+	for worker_id in workers:
+		_on_worker_condition_changed(worker_id)
 	for station_id in stations:
 		_refresh_station(station_id)
 
@@ -218,6 +223,11 @@ func _on_assignment_changed(
 	worker.walk_to(_home_point(state), look)
 	_refresh_station(station_id)
 	_refresh_station(previous)
+
+
+func _on_worker_condition_changed(worker_id: StringName) -> void:
+	var state := _worker_system.workers[worker_id]
+	workers[worker_id].set_condition(state.fatigue, state.morale, state.is_on_break())
 
 
 func _on_station_progressed(station_id: StringName, _ratio: float) -> void:

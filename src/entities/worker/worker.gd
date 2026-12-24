@@ -13,6 +13,10 @@ const SHOE_COLOR := Color(0.12, 0.1, 0.09)
 const SELECT_COLOR := Color(1.0, 0.85, 0.3, 0.95)
 ## Dokunma algılama yarıçapı (dünya pikseli), gövde ortasından.
 const TAP_RADIUS := 26.0
+const TIRED_THRESHOLD := 0.6
+const SWEAT_COLOR := Color(0.55, 0.8, 1.0)
+const CUP_COLOR := Color(0.95, 0.95, 0.92)
+const TEA_COLOR := Color(0.6, 0.25, 0.1)
 
 var worker_id: StringName
 var state: State = State.IDLE
@@ -21,6 +25,11 @@ var selected := false:
 		selected = value
 		queue_redraw()
 var working := false
+var on_break := false
+## 0–1; 0.6 üstünde ter damlası görünür.
+var fatigue := 0.0
+## 0–100; ağız ifadesini belirler (görev 2.1: moral davranıştan anlaşılır).
+var morale := 50.0
 var facing := 1.0
 var _shirt := Color.GRAY
 var _hair := Color.BLACK
@@ -59,6 +68,12 @@ func set_working(value: bool) -> void:
 	working = value
 
 
+func set_condition(p_fatigue: float, p_morale: float, p_on_break: bool) -> void:
+	fatigue = p_fatigue
+	morale = p_morale
+	on_break = p_on_break
+
+
 func is_moving() -> bool:
 	return _moving
 
@@ -78,6 +93,8 @@ func _process(delta: float) -> void:
 			_moving = false
 	if _moving:
 		state = State.WALKING
+	elif on_break:
+		state = State.BREAK
 	elif working:
 		state = State.WORKING
 	else:
@@ -98,6 +115,8 @@ func _draw() -> void:
 			arm_angle = -0.9 + sin(_time * 9.0) * 0.5
 		State.IDLE:
 			bob = sin(_time * 2.0) * 0.6
+		State.BREAK:
+			arm_angle = -1.6
 	if selected:
 		var ring := IsoDraw.ellipse_points(Vector2.ZERO, 20.0)
 		ring.append(ring[0])
@@ -122,6 +141,12 @@ func _draw() -> void:
 	draw_circle(head + Vector2(0, -3), 7.0, _hair, true, -1.0, true)
 	draw_rect(Rect2(head + Vector2(-7.5, -3), Vector2(15, 3)), _skin)
 	draw_circle(head + Vector2(3.0 * facing, 0.5), 1.1, Color(0.1, 0.08, 0.06))
+	_draw_mouth(head)
+	if fatigue >= TIRED_THRESHOLD and state != State.BREAK:
+		var drop := head + Vector2(-6.0 * facing, -2.0 + fmod(_time * 6.0, 5.0))
+		draw_circle(drop, 1.8, SWEAT_COLOR)
+	if state == State.BREAK:
+		_draw_cup(shoulder_front + Vector2(sin(arm_angle) * facing, cos(arm_angle)) * 13.0)
 
 
 func _draw_leg(hip: Vector2, swing: float) -> void:
@@ -135,3 +160,25 @@ func _draw_arm(shoulder: Vector2, angle: float, color: Color) -> void:
 	var hand := shoulder + direction * 13.0
 	draw_line(shoulder, hand, color, 4.0)
 	draw_circle(hand, 2.2, _skin)
+
+
+## Moral yüksekse gülümser, düşükse asık surat.
+func _draw_mouth(head: Vector2) -> void:
+	var center := head + Vector2(2.5 * facing, 4.0)
+	var curve := clampf((morale - 50.0) / 50.0, -1.0, 1.0) * 1.6
+	var points := PackedVector2Array(
+		[
+			center + Vector2(-2.2, -curve * 0.3),
+			center + Vector2(0, curve),
+			center + Vector2(2.2, -curve * 0.3)
+		]
+	)
+	draw_polyline(points, Color(0.35, 0.15, 0.1), 1.0)
+
+
+func _draw_cup(hand: Vector2) -> void:
+	draw_rect(Rect2(hand + Vector2(-2.5, -6), Vector2(5, 6)), CUP_COLOR)
+	draw_rect(Rect2(hand + Vector2(-2, -5.5), Vector2(4, 2)), TEA_COLOR)
+	for i in 2:
+		var steam := hand + Vector2(-1 + i * 2.5, -9 - fmod(_time * 8.0 + i * 3.0, 6.0))
+		draw_circle(steam, 1.0, Color(1, 1, 1, 0.6))

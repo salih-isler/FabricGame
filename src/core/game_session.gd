@@ -18,6 +18,7 @@ var time: TimeSystem
 var production: ProductionSystem
 var workers: WorkerSystem
 var economy: EconomySystem
+var effects: EffectSystem
 var is_over := false
 var last_report: DayReport
 
@@ -33,6 +34,8 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	station_ids.assign(production.stations.keys())
 	workers = WorkerSystem.new(data, station_ids)
 	production.workers = workers
+	effects = EffectSystem.new()
+	workers.effects = effects
 	production.rng.seed = rng.randi()
 	economy = EconomySystem.new(data)
 	time.day_ended.connect(_on_day_ended)
@@ -46,6 +49,7 @@ func tick_minute() -> void:
 		return
 	if time.advance_minute():
 		production.tick_minute()
+		workers.tick_minute(production)
 
 
 ## Ürünü üretime alır: malzemesi ödenir, reçetenin ilk istasyonuna girer.
@@ -64,6 +68,8 @@ func can_release(product_id: StringName) -> bool:
 
 func _on_day_ended(day: int) -> void:
 	last_report = economy.close_day(day, production, workers)
+	workers.end_day()
+	effects.end_day()
 	day_closed.emit(last_report)
 	if last_report.installment > 0 and not last_report.installment_paid:
 		is_over = true
@@ -72,4 +78,5 @@ func _on_day_ended(day: int) -> void:
 
 func _on_phase_changed(phase: TimeSystem.Phase) -> void:
 	if phase == TimeSystem.Phase.MORNING:
+		workers.start_day()
 		economy.open_day(time.day)

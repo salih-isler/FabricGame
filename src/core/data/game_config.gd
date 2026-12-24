@@ -10,6 +10,24 @@ var workshop_size: Vector2i
 var defect_base_chance: float
 ## "fixes_others_defects" özellikli işçinin gelen bir hatayı düzeltme olasılığı.
 var defect_fix_chance: float
+## Yorgunluk: çalışılan her dakika eklenen temel miktar (dayanıklılık 0 için 1.2 katı,
+## dayanıklılık 100 için 0.2 katı uygulanır).
+var fatigue_per_minute: float
+## Tam yorgunlukta hızdan düşülen oran.
+var fatigue_slowdown: float
+## Bu yorgunluğa ulaşan işçi mola verir.
+var break_threshold: float
+var break_minutes: int
+## Mola sonunda yorgunluktan düşülen miktar.
+var break_recovery: float
+## Moral 100'de hız çarpanına eklenen, moral 0'da düşülen oran (50 = etkisiz).
+var morale_speed_effect: float
+## Moral 0'da hata olasılığına eklenen, moral 100'de düşülen oran.
+var morale_defect_effect: float
+## Her gece moralin işçinin olağan moraline doğru yaklaşma oranı.
+var morale_daily_drift: float
+## Günü aşırı yorgun bitiren işçinin moral kaybı.
+var morale_overwork_penalty: int
 ## Oyun başındaki kasa (₺).
 var starting_money: int
 ## Malzeme alırken kasanın inebileceği en düşük değer: -credit_limit (₺).
@@ -26,6 +44,17 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 	config.workshop_size = reader.read_vector2i(data, "workshop_size", 4, 64)
 	config.defect_base_chance = reader.read_float(data, "defect_base_chance", 0.0, 1.0)
 	config.defect_fix_chance = reader.read_float(data, "defect_fix_chance", 0.0, 1.0)
+	var fatigue := reader.read_dict(data, "fatigue")
+	config.fatigue_per_minute = reader.read_float(fatigue, "per_minute", 0.0, 1.0)
+	config.fatigue_slowdown = reader.read_float(fatigue, "slowdown", 0.0, 1.0)
+	config.break_threshold = reader.read_float(fatigue, "break_threshold", 0.0, 1.0)
+	config.break_minutes = reader.read_int(fatigue, "break_minutes", 0, 600)
+	config.break_recovery = reader.read_float(fatigue, "break_recovery", 0.0, 1.0)
+	var morale := reader.read_dict(data, "morale")
+	config.morale_speed_effect = reader.read_float(morale, "speed_effect", 0.0, 1.0)
+	config.morale_defect_effect = reader.read_float(morale, "defect_effect", 0.0, 1.0)
+	config.morale_daily_drift = reader.read_float(morale, "daily_drift", 0.0, 1.0)
+	config.morale_overwork_penalty = reader.read_int(morale, "overwork_penalty", 0, 100)
 	config.starting_money = reader.read_int(data, "starting_money", 0, 100000000)
 	config.credit_limit = reader.read_int(data, "credit_limit", 0, 100000000)
 	for raw in reader.read_array(data, "debt_installments", true):

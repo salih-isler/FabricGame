@@ -6,6 +6,7 @@ var _data: GameData
 
 func before_each() -> void:
 	_data = GameData.load_from(GameData.DEFAULT_ROOT)
+	_data.config.morale_defect_effect = 0.0
 
 
 func _session_with(assignments: Dictionary, seed_value: int = 7) -> GameSession:

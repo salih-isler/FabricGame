@@ -7,6 +7,9 @@ var _stations: Array[StringName] = [&"cutting", &"sanding", &"assembly", &"paint
 
 func before_each() -> void:
 	_data = GameData.load_from(GameData.DEFAULT_ROOT)
+	# Hız testleri yorgunluk ve moralden bağımsız olsun.
+	_data.config.fatigue_per_minute = 0.0
+	_data.config.morale_speed_effect = 0.0
 	_workers = WorkerSystem.new(_data, _stations)
 
 

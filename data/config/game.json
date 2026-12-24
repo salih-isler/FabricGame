@@ -5,6 +5,19 @@
   "workshop_size": [12, 10],
   "defect_base_chance": 0.3,
   "defect_fix_chance": 0.5,
+  "fatigue": {
+    "per_minute": 0.0016,
+    "slowdown": 0.35,
+    "break_threshold": 0.85,
+    "break_minutes": 20,
+    "break_recovery": 0.35
+  },
+  "morale": {
+    "speed_effect": 0.15,
+    "defect_effect": 0.3,
+    "daily_drift": 0.2,
+    "overwork_penalty": 5
+  },
   "starting_money": 6000,
   "credit_limit": 10000,
   "debt_installments": [{ "day": 7, "amount": 40000 }]

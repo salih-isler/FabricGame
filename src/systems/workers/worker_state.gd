@@ -2,13 +2,23 @@ class_name WorkerState
 extends RefCounted
 ## Bir işçinin oyun içindeki anlık durumu. Tanım (WorkerDef) değişmez; bu sınıf değişir.
 
+const MORALE_MIN := 0.0
+const MORALE_MAX := 100.0
+
 var definition: WorkerDef
 ## Atandığı istasyon; boştaysa &"".
 var station_id: StringName = &""
+## 0 (dinç) ile 1 (bitkin) arası. Her sabah sıfırlanır.
+var fatigue: float = 0.0
+## Anlık moral, 0–100. Olaylar ve etkilerle değişir, geceleri olağan değerine yaklaşır.
+var morale: float
+## Moladaysa kalan dakika.
+var break_left: int = 0
 
 
 func _init(p_definition: WorkerDef) -> void:
 	definition = p_definition
+	morale = definition.stat(&"morale")
 
 
 func id() -> StringName:
@@ -17,3 +27,11 @@ func id() -> StringName:
 
 func is_assigned() -> bool:
 	return station_id != &""
+
+
+func is_on_break() -> bool:
+	return break_left > 0
+
+
+func change_morale(amount: float) -> void:
+	morale = clampf(morale + amount, MORALE_MIN, MORALE_MAX)
