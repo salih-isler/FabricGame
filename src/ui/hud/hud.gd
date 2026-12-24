@@ -6,6 +6,9 @@ signal shop_requested
 
 var _session: GameSession
 var _speed_buttons: Dictionary[int, Button] = {}
+var _money_target := 0
+var _money_shown := 0
+var _money_tween: Tween
 
 @onready var _day_value: Label = %DayValue
 @onready var _clock_label: Label = %ClockLabel
@@ -19,10 +22,16 @@ func _ready() -> void:
 		_speed_buttons[speed].pressed.connect(_on_speed_button_pressed.bind(speed))
 	_start_day_button.pressed.connect(_on_start_day_button_pressed)
 	%ShopButton.pressed.connect(shop_requested.emit)
+	for button: Button in [
+		%ShopButton, _start_day_button, %PauseButton, %Speed1Button, %Speed2Button, %Speed4Button
+	]:
+		button.pressed.connect(UiAnim.bounce.bind(button))
 
 
 func bind(session: GameSession) -> void:
 	_session = session
+	_money_target = session.economy.money
+	_money_shown = _money_target
 	var time := session.time
 	time.minute_passed.connect(_on_time_changed.unbind(1))
 	time.phase_changed.connect(_on_time_changed.unbind(1))
@@ -37,11 +46,30 @@ func _refresh() -> void:
 	var time := _session.time
 	_day_value.text = str(time.day)
 	_clock_label.text = TimeSystem.format_clock(time.minute_of_day)
-	_money_label.text = UiFormat.money(_session.economy.money)
+	_update_money(_session.economy.money)
 	_start_day_button.visible = time.phase == TimeSystem.Phase.MORNING
 	_start_day_button.disabled = not _session.can_start_day()
 	if _speed_buttons.has(time.speed):
 		_speed_buttons[time.speed].set_pressed_no_signal(true)
+
+
+## Kasa yeni değere sayarak gider; artınca yeşil, azalınca kırmızı yanıp söner.
+func _update_money(money: int) -> void:
+	if money == _money_target:
+		_money_label.text = UiFormat.money(_money_shown)
+		return
+	var flash := Color(0.55, 1.0, 0.55) if money > _money_target else Color(1.0, 0.55, 0.45)
+	_money_target = money
+	if _money_tween != null and _money_tween.is_valid():
+		_money_tween.kill()
+	_money_tween = UiAnim.count(self, _money_shown, money, 0.6, _set_money_shown)
+	_money_label.modulate = flash
+	create_tween().tween_property(_money_label, "modulate", Color.WHITE, 0.6)
+
+
+func _set_money_shown(value: int) -> void:
+	_money_shown = value
+	_money_label.text = UiFormat.money(value)
 
 
 func _on_time_changed() -> void:

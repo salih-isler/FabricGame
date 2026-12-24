@@ -56,6 +56,7 @@ func _make_button(product: ProductDef) -> Button:
 	button.custom_minimum_size = BUTTON_MIN_SIZE
 	button.add_theme_font_size_override("font_size", BUTTON_FONT_SIZE)
 	button.pressed.connect(_on_product_button_pressed.bind(product.id))
+	button.pressed.connect(UiAnim.bounce.bind(button))
 	return button
 
 

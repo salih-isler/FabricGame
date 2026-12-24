@@ -75,7 +75,7 @@ func show_report(report: DayReport) -> void:
 	)
 	_money_value.text = UiFormat.money(report.money_end)
 	_refresh_button()
-	show()
+	UiAnim.open(self)
 
 
 func _add_line(text: String, value: String, color: Color) -> void:
@@ -102,7 +102,7 @@ func _on_day_closed(report: DayReport) -> void:
 
 func _on_phase_changed(phase: TimeSystem.Phase) -> void:
 	if phase != TimeSystem.Phase.DAY_END:
-		hide()
+		UiAnim.close(self)
 
 
 func _refresh_button() -> void:
@@ -111,4 +111,4 @@ func _refresh_button() -> void:
 
 func _on_next_day_button_pressed() -> void:
 	if _session.advance_day():
-		hide()
+		UiAnim.close(self)

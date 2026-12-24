@@ -31,7 +31,7 @@ func test_play_two_days_through_ui() -> void:
 	var offers: OffersDialog = _main.get_node("UI/OffersDialog")
 	for offer in session.economy.offers.duplicate():
 		session.economy.accept(offer.id)
-	assert_false(offers.visible, "Bütün teklifler kabul edilince pencere kapanır")
+	assert_false(UiAnim.is_shown(offers), "Bütün teklifler kabul edilince pencere kapanır")
 
 	session.workers.assign(&"emre", &"cutting")
 	session.workers.assign(&"fatma", &"sanding")
@@ -41,7 +41,7 @@ func test_play_two_days_through_ui() -> void:
 	assert_true(card.visible, "Tanıtım kartı açık")
 	card.get_node("%Choices/Choice0").pressed.emit()
 	card.get_node("%ContinueButton").pressed.emit()
-	assert_false(card.visible)
+	assert_false(UiAnim.is_shown(card))
 	var hud: Hud = _main.get_node("UI/Hud")
 	hud.get_node("%StartDayButton").pressed.emit()
 	assert_eq(session.time.phase, TimeSystem.Phase.WORKDAY)
@@ -66,7 +66,9 @@ func test_game_over_screen_and_restart() -> void:
 		session.tick_minute()
 	var game_over: GameOverScreen = _main.get_node("UI/GameOverScreen")
 	assert_true(game_over.visible)
-	assert_false(_main.get_node("UI/DayEndScreen").visible, "İflasta gün sonu ekranı açılmaz")
+	assert_false(
+		UiAnim.is_shown(_main.get_node("UI/DayEndScreen")), "İflasta gün sonu ekranı açılmaz"
+	)
 	# Ayarı geri al: varsayılan veri önbellekte paylaşılıyor.
 	session.data.config.debt_installments = (
 		GameData.load_from(GameData.DEFAULT_ROOT).config.debt_installments

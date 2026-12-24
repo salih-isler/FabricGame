@@ -13,7 +13,7 @@ var _session: GameSession
 
 
 func _ready() -> void:
-	_close_button.pressed.connect(hide)
+	_close_button.pressed.connect(func() -> void: UiAnim.close(self))
 
 
 func bind(session: GameSession) -> void:
@@ -22,11 +22,11 @@ func bind(session: GameSession) -> void:
 	session.time.phase_changed.connect(_on_phase_changed)
 	_refresh()
 	if not session.economy.offers.is_empty() and session.time.phase == TimeSystem.Phase.MORNING:
-		show()
+		UiAnim.open(self)
 
 
 func open() -> void:
-	show()
+	UiAnim.open(self)
 	_refresh()
 
 
@@ -38,7 +38,7 @@ func _refresh() -> void:
 		_cards.add_child(_make_card(offer))
 	_empty_label.visible = _session.economy.offers.is_empty()
 	if visible and _session.economy.offers.is_empty():
-		hide()
+		UiAnim.close(self)
 
 
 func _make_card(offer: OrderDef) -> Control:

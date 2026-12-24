@@ -26,6 +26,12 @@ func _ready() -> void:
 
 
 func set_count(value: int) -> void:
+	if value > count and is_inside_tree():
+		var tween := create_tween()
+		tween.tween_property(self, "scale", Vector2(1.12, 0.9), 0.07)
+		tween.tween_property(self, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(
+			Tween.EASE_OUT
+		)
 	count = value
 	_count_label.text = str(count)
 	_count_label.visible = count > 0

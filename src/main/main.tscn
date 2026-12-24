@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/screens/main_menu/main_menu.tscn" id="14_menu"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/placement_banner.tscn" id="15_banner"]
 [ext_resource type="PackedScene" path="res://src/ui/components/toast.tscn" id="16_toast"]
+[ext_resource type="Script" path="res://src/world/day_light.gd" id="17_light"]
+[ext_resource type="PackedScene" path="res://src/ui/components/day_transition.tscn" id="18_day"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -36,6 +38,9 @@ color = Color(0.17, 0.15, 0.14, 1)
 
 [node name="WorkshopCamera" parent="." instance=ExtResource("3_camera")]
 
+[node name="DayLight" type="CanvasModulate" parent="."]
+script = ExtResource("17_light")
+
 [node name="SelectionController" type="Node" parent="."]
 script = ExtResource("8_selection")
 
@@ -48,6 +53,8 @@ script = ExtResource("8_selection")
 [node name="ProductionPanel" parent="UI" instance=ExtResource("6_production")]
 
 [node name="RosterPanel" parent="UI" instance=ExtResource("7_roster")]
+
+[node name="DayTransition" parent="UI" instance=ExtResource("18_day")]
 
 [node name="PlacementBanner" parent="UI" instance=ExtResource("15_banner")]
 

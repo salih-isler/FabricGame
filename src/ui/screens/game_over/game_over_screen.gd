@@ -44,4 +44,4 @@ func _on_game_over(ending_id: StringName, _report: DayReport) -> void:
 			_session.production.rejected.size(),
 		]
 	)
-	show()
+	UiAnim.open(self)

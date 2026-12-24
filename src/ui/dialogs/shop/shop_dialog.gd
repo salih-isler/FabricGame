@@ -20,7 +20,7 @@ var _session: GameSession
 
 
 func _ready() -> void:
-	_close_button.pressed.connect(hide)
+	_close_button.pressed.connect(func() -> void: UiAnim.close(self))
 
 
 func bind(session: GameSession) -> void:
@@ -34,7 +34,7 @@ func bind(session: GameSession) -> void:
 
 
 func open() -> void:
-	show()
+	UiAnim.open(self)
 	_refresh()
 
 
@@ -155,5 +155,5 @@ func _stage_card() -> Control:
 
 
 func _on_machine_pressed(type_id: StringName) -> void:
-	hide()
+	UiAnim.close(self)
 	machine_purchase_requested.emit(type_id)

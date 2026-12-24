@@ -16,6 +16,8 @@ extends Node2D
 @onready var _main_menu: MainMenu = $UI/MainMenu
 @onready var _placement_banner: PanelContainer = $UI/PlacementBanner
 @onready var _toast: Toast = $UI/Toast
+@onready var _day_light: DayLight = $DayLight
+@onready var _day_transition: DayTransition = $UI/DayTransition
 @onready var _selection: SelectionController = $SelectionController
 
 
@@ -34,6 +36,8 @@ func _build(session: GameSession) -> void:
 	_workshop.bind_workers(session.workers)
 	_workshop.bind_time(session.time)
 	_workshop.bind_facility(session.facility)
+	_day_light.bind(session.time)
+	_day_transition.bind(session.time)
 	_camera.set_bounds(_workshop.get_world_rect())
 	_camera.fit_to(_workshop.get_world_rect())
 
@@ -84,7 +88,7 @@ func _on_stage_advanced(_stage: int) -> void:
 func _show_main_menu() -> void:
 	for child in $UI.get_children():
 		child.visible = child == _main_menu
-	_main_menu.show()
+	UiAnim.open(_main_menu)
 	_main_menu.continue_requested.connect(_on_continue_requested)
 	_main_menu.new_game_requested.connect(_on_restart_requested)
 

@@ -23,7 +23,7 @@ func test_hud_shows_initial_state() -> void:
 	assert_eq(_hud.get_node("%DayValue").text, "1")
 	assert_eq(_hud.get_node("%ClockLabel").text, "08:00")
 	assert_true(_hud.get_node("%StartDayButton").visible)
-	assert_false(_day_end.visible)
+	assert_false(UiAnim.is_shown(_day_end))
 
 
 func test_start_button_blocked_until_story_card_resolved() -> void:
@@ -65,7 +65,7 @@ func test_full_day_cycle() -> void:
 	assert_eq(_day_end.get_node("%Title").text, "1. gün bitti")
 
 	_day_end.get_node("%NextDayButton").pressed.emit()
-	assert_false(_day_end.visible)
+	assert_false(UiAnim.is_shown(_day_end))
 	assert_eq(time.day, 2)
 	assert_eq(_hud.get_node("%DayValue").text, "2")
 	assert_eq(_hud.get_node("%ClockLabel").text, "08:00")
@@ -79,4 +79,4 @@ func test_day_end_hides_when_morning_comes_any_way() -> void:
 		_session.tick_minute()
 	assert_true(_day_end.visible)
 	_session.advance_day()
-	assert_false(_day_end.visible)
+	assert_false(UiAnim.is_shown(_day_end))

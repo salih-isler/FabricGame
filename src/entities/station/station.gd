@@ -50,6 +50,8 @@ var highlighted := false:
 		highlighted = value
 		queue_redraw()
 var _time := 0.0
+## Çizilen ilerleme; gerçek değere yumuşakça yetişir (dakika sıçramaları görünmez).
+var _shown_progress := 0.0
 
 @onready var _name_label: Label = $NameLabel
 @onready var _queue_label: Label = $QueueLabel
@@ -94,6 +96,10 @@ func _process(delta: float) -> void:
 	# Çalışan makinelerin hareketli parçaları için.
 	if (busy or broken) and not Engine.is_editor_hint():
 		_time += delta
+		if progress < _shown_progress:
+			_shown_progress = progress
+		else:
+			_shown_progress = lerpf(_shown_progress, progress, 1.0 - exp(-8.0 * delta))
 		queue_redraw()
 
 
@@ -226,7 +232,7 @@ func _draw_paint_booth(half: Vector2) -> void:
 func _draw_progress_bar(anchor: Vector2) -> void:
 	var origin := anchor + Vector2(-PROGRESS_BAR_SIZE.x / 2.0, 0)
 	draw_rect(Rect2(origin, PROGRESS_BAR_SIZE), PROGRESS_BACK_COLOR)
-	var fill := Vector2(PROGRESS_BAR_SIZE.x * progress, PROGRESS_BAR_SIZE.y)
+	var fill := Vector2(PROGRESS_BAR_SIZE.x * _shown_progress, PROGRESS_BAR_SIZE.y)
 	draw_rect(Rect2(origin, fill), PROGRESS_FILL_COLOR)
 
 

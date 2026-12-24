@@ -30,18 +30,18 @@ func bind(session: GameSession) -> void:
 
 ## Ekranda açık bir kart var mı?
 func is_open() -> bool:
-	return visible
+	return UiAnim.is_shown(self)
 
 
 func _on_event_queued() -> void:
-	if not visible:
+	if not UiAnim.is_shown(self):
 		_show_current()
 
 
 func _show_current() -> void:
 	var event := _session.story.current()
 	if event == null or _session.is_over:
-		hide()
+		UiAnim.close(self)
 		return
 	_chosen = -1
 	_portrait.set_speaker(event.speaker, event.portrait_color)
@@ -63,7 +63,7 @@ func _show_current() -> void:
 		_choices.add_child(button)
 	_choices.show()
 	_result_box.hide()
-	show()
+	UiAnim.open(self)
 
 
 func _on_choice_pressed(index: int) -> void:

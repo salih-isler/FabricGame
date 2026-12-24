@@ -8,6 +8,11 @@ enum Bubble { NONE, DEFECT, FIXED }
 
 const BODY_HEIGHT := 46.0
 const WALK_SPEED := 150.0
+## Kalkışta hızlanma (piksel/sn²) ve varışta yavaşlama mesafesi.
+const WALK_ACCELERATION := 520.0
+const ARRIVE_DISTANCE := 40.0
+## Pozlar arası geçiş hızı (büyüdükçe daha çabuk).
+const POSE_BLEND := 10.0
 const SHADOW_COLOR := Color(0, 0, 0, 0.25)
 const PANTS_COLOR := Color(0.2, 0.22, 0.28)
 const SHOE_COLOR := Color(0.12, 0.1, 0.09)
@@ -43,6 +48,11 @@ var _skin := Color.TAN
 var _time := 0.0
 var _bubble_left := 0.0
 var _target := Vector2.ZERO
+var _speed := 0.0
+## Çizimde kullanılan, hedef poza doğru yumuşakça kayan değerler.
+var _pose_bob := 0.0
+var _pose_leg := 0.0
+var _pose_arm := 0.2
 var _moving := false
 
 @onready var _name_label: Label = $NameLabel
@@ -104,10 +114,15 @@ func _process(delta: float) -> void:
 		if _bubble_left <= 0.0:
 			bubble = Bubble.NONE
 	if _moving:
-		position = position.move_toward(_target, WALK_SPEED * delta)
+		var distance := position.distance_to(_target)
+		# Yavaş kalkış, yolda sabit hız, varışa yaklaşınca yavaşlama.
+		var arrive_speed := WALK_SPEED * clampf(distance / ARRIVE_DISTANCE, 0.25, 1.0)
+		_speed = minf(_speed + WALK_ACCELERATION * delta, arrive_speed)
+		position = position.move_toward(_target, _speed * delta)
 		if position.distance_to(_target) < 0.5:
 			position = _target
 			_moving = false
+			_speed = 0.0
 	if _moving:
 		state = State.WALKING
 	elif on_break:
@@ -120,20 +135,27 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var bob := 0.0
-	var leg_swing := 0.0
-	var arm_angle := 0.2
+	var target_bob := 0.0
+	var target_leg := 0.0
+	var target_arm := 0.2
 	match state:
 		State.WALKING:
-			bob = absf(sin(_time * 12.0)) * 2.0
-			leg_swing = sin(_time * 12.0) * 4.0
-			arm_angle = sin(_time * 12.0) * 0.6
+			target_bob = absf(sin(_time * 12.0)) * 2.0
+			target_leg = sin(_time * 12.0) * 4.0
+			target_arm = sin(_time * 12.0) * 0.6
 		State.WORKING:
-			arm_angle = -0.9 + sin(_time * 9.0) * 0.5
+			target_arm = -0.9 + sin(_time * 9.0) * 0.5
 		State.IDLE:
-			bob = sin(_time * 2.0) * 0.6
+			target_bob = sin(_time * 2.0) * 0.6
 		State.BREAK:
-			arm_angle = -1.6
+			target_arm = -1.6
+	var blend := 1.0 - exp(-POSE_BLEND * get_process_delta_time())
+	_pose_bob = lerpf(_pose_bob, target_bob, blend)
+	_pose_leg = lerpf(_pose_leg, target_leg, blend)
+	_pose_arm = lerpf(_pose_arm, target_arm, blend)
+	var bob := _pose_bob
+	var leg_swing := _pose_leg
+	var arm_angle := _pose_arm
 	if selected:
 		var ring := IsoDraw.ellipse_points(Vector2.ZERO, 20.0)
 		ring.append(ring[0])
