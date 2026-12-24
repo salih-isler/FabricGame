@@ -1,0 +1,13 @@
+{
+  "id": "day19_evening_union",
+  "trigger": { "day": 19, "when": "evening" },
+  "requires": { "min_stage": 4 },
+  "speaker": "İşçi temsilcisi",
+  "portrait": "#1a5276",
+  "title": "Sendika",
+  "text": "İşçiler sendikaya üye olmak istiyor: daha iyi koşullar ve düzenli zam.",
+  "choices": [
+    { "text": "Kabul et, masaya otur", "result": "Anlaşma imzalandı; maliyetler arttı ama huzur geldi.", "effects": [{ "type": "effect", "id": "sendika", "title": "Sendika anlaşması", "days": -1, "morale_per_day": 2 }, { "type": "money", "amount": -15000 }, { "type": "flag", "flag": "sendika_kabul" }] },
+    { "text": "Reddet", "result": "Atölyede gerginlik büyüdü.", "effects": [{ "type": "effect", "id": "gerginlik", "title": "Gerginlik", "days": 5, "speed": 0.9, "morale_per_day": -4 }, { "type": "flag", "flag": "sendika_red" }] }
+  ]
+}

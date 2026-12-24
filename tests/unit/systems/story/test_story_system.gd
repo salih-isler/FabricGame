@@ -59,7 +59,7 @@ func test_choose_resolves_and_applies_effects() -> void:
 
 func test_event_seen_only_once() -> void:
 	_session.choose(0)
-	_session.story.check(1, EventDef.WHEN_MORNING, 0, 0)
+	_session.story.check(1, EventDef.WHEN_MORNING, _session.story_context())
 	assert_false(_session.story.has_pending())
 
 
@@ -154,10 +154,10 @@ func _offer_ids() -> Array[StringName]:
 
 
 func test_angry_cafe_skips_later_order() -> void:
-	_session.economy.open_day(6, _session.story.flags, 0)
+	_session.economy.open_day(6, _session.story_context())
 	assert_has(_offer_ids(), &"day6_kose_kafe", "Bayrak yokken teklif gelir")
 	_session.story.set_flag(&"kose_kafe_kizgin")
-	_session.economy.open_day(6, _session.story.flags, 0)
+	_session.economy.open_day(6, _session.story_context())
 	assert_does_not_have(_offer_ids(), &"day6_kose_kafe", "Kafe kızgınsa teklif gelmez")
 
 

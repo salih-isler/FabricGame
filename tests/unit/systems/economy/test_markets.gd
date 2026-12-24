@@ -141,7 +141,9 @@ func test_export_paid_after_shipping_with_rate_and_customs() -> void:
 	assert_true(_session.last_report.export_payments.size() == 1)
 	# Kur, ödeme yapıldıktan sonra o gece bir kez daha dalgalandı: bir günlük oynaklık kadar pay.
 	var tolerance := expected * market.volatility * 1.2 + 1.0
-	assert_almost_eq(float(_session.last_report.export_payments[0].income), float(expected), tolerance)
+	assert_almost_eq(
+		float(_session.last_report.export_payments[0].income), float(expected), tolerance
+	)
 
 
 func test_rates_move_daily() -> void:

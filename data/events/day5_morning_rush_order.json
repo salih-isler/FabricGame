@@ -11,6 +11,7 @@
       "result": "Ekip homurdandı ama tezgahlar daha hızlı dönmeye başladı. Yorgunluk da daha hızlı geliyor.",
       "effects": [
         { "type": "accept_order", "order": "day5_acil_masa" },
+        { "type": "flag", "flag": "mesai_yapildi" },
         { "type": "effect", "id": "fazla_mesai", "title": "Fazla mesai", "days": 2, "speed": 1.25, "fatigue": 1.6, "morale_per_day": -6 }
       ]
     },

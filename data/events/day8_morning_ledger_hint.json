@@ -1,0 +1,13 @@
+{
+  "id": "day8_morning_ledger_hint",
+  "trigger": { "day": 8, "when": "morning" },
+  "requires": { "flag": "defter_bulundu" },
+  "speaker": "Hasan Usta",
+  "portrait": "#5d6d7e",
+  "title": "R. kim?",
+  "text": "Hasan Usta sabah çayını uzattı: \"Defteri merak ettiğini biliyorum. R., Rıza değil. Yıllar önce bir yangın oldu... Gerisini sana ben anlatmamalıyım. Eski çarşıya, Recep Usta'ya sor.\"",
+  "choices": [
+    { "text": "Bir gün gideceğim", "result": "Recep Usta'nın adı aklında bir düğüm oldu.", "effects": [{ "type": "flag", "flag": "recep_adi" }] },
+    { "text": "Geçmişi kurcalamayalım", "result": "Hasan Usta başını salladı ama gözleri bir şey söylemek ister gibiydi.", "effects": [] }
+  ]
+}

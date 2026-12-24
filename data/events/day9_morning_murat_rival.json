@@ -1,0 +1,14 @@
+{
+  "id": "day9_morning_murat_rival",
+  "trigger": { "day": 9, "when": "morning" },
+  "requires": { "min_originals": 1 },
+  "speaker": "Emre",
+  "portrait": "#e67e22",
+  "title": "Murat ve rakip",
+  "text": "Emre yanına sokuldu: \"Usta, dün akşam Murat'ı karşıdaki fabrikanın sahibiyle çay içerken gördüm. Bizim fiyatları soruyordu galiba.\"",
+  "choices": [
+    { "text": "Murat'la açıkça konuş", "result": "Murat önce bozuldu, sonra itiraf etti: iş teklifi almış. \"Burada kalırım,\" dedi; ama morali bozuk.", "effects": [{ "type": "morale", "target": "murat", "amount": -8 }, { "type": "flag", "flag": "murat_uyarildi" }] },
+    { "text": "Murat'a prim ver (₺2.000)", "result": "Murat şaşırdı, teşekkür etti. Rakibin teklifini geri çevirdiğini sonra öğrendin.", "requires": { "min_money": 2000 }, "effects": [{ "type": "money", "amount": -2000 }, { "type": "morale", "target": "murat", "amount": 15 }, { "type": "flag", "flag": "murat_kazanildi" }] },
+    { "text": "Görmezden gel", "result": "Bir şey yapmadın. Atölyede fısıltılar başladı.", "effects": [{ "type": "morale", "amount": -3 }, { "type": "flag", "flag": "murat_sizdiriyor" }] }
+  ]
+}

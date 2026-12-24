@@ -23,6 +23,9 @@ var portrait_color: Color
 var title: String
 var text: String
 var choices: Array[Choice] = []
+## Aynı gruptaki olaylardan yalnız koşulu tutan en yüksek öncelikli olanı gelir.
+var group: String = ""
+var priority: int = 0
 
 
 static func from_dict(data: Dictionary, reader: DataReader) -> EventDef:
@@ -37,6 +40,8 @@ static func from_dict(data: Dictionary, reader: DataReader) -> EventDef:
 		data.get("requires", {}) if data.get("requires") is Dictionary else {}
 	)
 	event.requirements = StoryRequirements.from_dict(raw_requirements, reader)
+	event.group = reader.read_optional_string(data, "group", "")
+	event.priority = reader.read_int(data, "priority", -100, 100) if data.has("priority") else 0
 	event.speaker = reader.read_string(data, "speaker")
 	event.portrait_color = reader.read_optional_color(data, "portrait", Color(0.45, 0.4, 0.35))
 	event.title = reader.read_string(data, "title")

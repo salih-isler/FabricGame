@@ -1,0 +1,13 @@
+{
+  "id": "day17_morning_theft",
+  "trigger": { "day": 17, "when": "morning" },
+  "requires": { "min_stage": 2 },
+  "speaker": "Murat",
+  "portrait": "#2e4053",
+  "title": "Depoda hırsızlık",
+  "text": "Sabah depo kapısı açık bulundu; malzeme eksik. Kayıp ₺6.000 civarında.",
+  "choices": [
+    { "text": "Kamera taktır (₺3.000)", "result": "Kamera kuruldu. İşçiler izlendiklerini hissediyor; moral düştü ama bir daha olmayacak.", "requires": { "min_money": 3000 }, "effects": [{ "type": "money", "amount": -9000 }, { "type": "morale", "amount": -6 }, { "type": "flag", "flag": "kamera" }] },
+    { "text": "Ekibe güven, kilidi değiştir", "result": "Kilit değişti. Ekip güvenildiğini hissetti.", "effects": [{ "type": "money", "amount": -6500 }, { "type": "morale", "amount": 3 }] }
+  ]
+}

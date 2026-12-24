@@ -1,0 +1,13 @@
+{
+  "id": "day12_morning_hasan_sick",
+  "trigger": { "day": 12, "when": "morning" },
+  "requires": { "flag": "mesai_yapildi" },
+  "speaker": "Fatma",
+  "portrait": "#16a085",
+  "title": "Hasan Usta hastalandı",
+  "text": "\"Hasan Usta bu sabah gelemedi; o fazla mesailer yaşlı bedenine dokundu.\" İki gün yok.",
+  "choices": [
+    { "text": "Geçmiş olsun ziyareti, maaşı tam öde", "result": "Hasan Usta mahcup oldu; ekip patronunun kim olduğunu gördü.", "effects": [{ "type": "effect", "id": "hasan_hasta", "title": "Hasan Usta hasta", "target": "hasan_usta", "days": 2, "speed": 0.05 }, { "type": "morale", "amount": 5 }] },
+    { "text": "Yarım maaş", "result": "Kasa korundu ama atölyede soğuk bir hava esti.", "effects": [{ "type": "effect", "id": "hasan_hasta", "title": "Hasan Usta hasta", "target": "hasan_usta", "days": 2, "speed": 0.05 }, { "type": "money", "amount": 1300 }, { "type": "morale", "amount": -6 }] }
+  ]
+}

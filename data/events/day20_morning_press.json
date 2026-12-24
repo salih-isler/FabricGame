@@ -1,0 +1,13 @@
+{
+  "id": "day20_morning_press",
+  "trigger": { "day": 20, "when": "morning" },
+  "requires": { "min_stage": 5 },
+  "speaker": "Gazeteci",
+  "portrait": "#7b241c",
+  "title": "Gazete röportajı",
+  "text": "Yerel gazete \"Babadan kalan atölyeden markaya\" başlıklı bir haber hazırlıyor. Röportaj verecek misin?",
+  "choices": [
+    { "text": "Ekibi de fotoğrafa al", "result": "Haber yayımlandı; ustalarının adı da geçiyor. İtibar ve moral arttı.", "effects": [{ "type": "reputation", "amount": 10 }, { "type": "morale", "amount": 6 }] },
+    { "text": "Yalnız sen konuş", "result": "Haber güzel çıktı; itibar arttı.", "effects": [{ "type": "reputation", "amount": 10 }, { "type": "morale", "amount": -3 }] }
+  ]
+}

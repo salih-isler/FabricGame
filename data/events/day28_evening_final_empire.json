@@ -1,0 +1,12 @@
+{
+  "id": "day28_evening_final_empire",
+  "trigger": { "day": 28, "when": "evening" },
+  "group": "final",
+  "priority": 2,
+  "requires": { "min_stage": 4, "max_originals": 1 },
+  "speaker": "Necati Amca",
+  "portrait": "#6c3483",
+  "title": "Dört hafta sonra",
+  "text": "Son taksit ödendi. Amcan büyük fabrikanın kapısında: \"Babanın atölyesini tanıyamadım,\" dedi. Övgü müydü sitem mi, anlamadın.",
+  "choices": [{ "text": "Fabrikaya bak", "result": "Bacalar tütüyor.", "effects": [{ "type": "end_game", "ending": "imparator" }] }]
+}

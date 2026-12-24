@@ -279,7 +279,7 @@ func revoke_perk(person_id: StringName, perk: StringName) -> void:
 
 ## Mevcut hikaye kartında seçeneğin seçilebilir olup olmadığı.
 func is_choice_available(choice: EventDef.Choice) -> bool:
-	return story.is_choice_available(choice, production.rejected.size(), economy.money)
+	return story.is_choice_available(choice, story_context())
 
 
 ## Mevcut kartı seçilen seçenekle kapatır ve sonuçlarını uygular.
@@ -317,6 +317,8 @@ func apply_story_effect(effect: StoryEffectDef) -> void:
 			knowledge.reveal(effect.worker_id, effect.stat, effect.width)
 		"end_game":
 			finish(effect.ending_id, last_report)
+		"reputation":
+			economy.change_reputation(effect.amount)
 
 
 ## Oyunu verilen sonla bitirir.
@@ -343,8 +345,21 @@ func _refresh_observation() -> void:
 	knowledge.observation_multiplier = factor
 
 
+## Hikaye koşulları için anlık durum.
+func story_context() -> StoryContext:
+	var context := StoryContext.new()
+	context.flags = story.flags
+	context.rejected = production.rejected.size()
+	context.money = economy.money
+	context.stage = facility.stage
+	context.originals = workers.original_count()
+	context.morale = workers.average_morale()
+	context.reputation = economy.reputation
+	return context
+
+
 func _open_morning() -> void:
-	economy.open_day(time.day, story.flags, production.rejected.size())
+	economy.open_day(time.day, story_context())
 	if time.day >= data.config.orders_from_day and economy != null:
 		economy.add_offers(
 			OrderGenerator.generate(
@@ -359,7 +374,7 @@ func _open_morning() -> void:
 				economy.rng
 			)
 		)
-	story.check(time.day, EventDef.WHEN_MORNING, production.rejected.size(), economy.money)
+	story.check(time.day, EventDef.WHEN_MORNING, story_context())
 
 
 func _on_machine_placed(placement: MachinePlacement) -> void:
@@ -385,7 +400,7 @@ func _on_day_ended(day: int) -> void:
 	if last_report.installment > 0 and not last_report.installment_paid:
 		finish(ENDING_BANKRUPT, last_report)
 		return
-	story.check(day, EventDef.WHEN_EVENING, production.rejected.size(), economy.money)
+	story.check(day, EventDef.WHEN_EVENING, story_context())
 
 
 func _on_phase_changed(phase: TimeSystem.Phase) -> void:

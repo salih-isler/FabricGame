@@ -1,0 +1,11 @@
+{
+  "id": "day28_evening_final_legacy",
+  "trigger": { "day": 28, "when": "evening" },
+  "group": "final",
+  "priority": 1,
+  "speaker": "Hasan Usta",
+  "portrait": "#5d6d7e",
+  "title": "Dört hafta sonra",
+  "text": "Son taksit ödendi. Borç bitti. Hasan Usta tezgahın tozunu sildi: \"Şimdi asıl iş başlıyor.\"",
+  "choices": [{ "text": "Atölyeye bak", "result": "Tezgahlar dönüyor.", "effects": [{ "type": "end_game", "ending": "babanin_mirasi" }] }]
+}

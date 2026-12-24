@@ -272,12 +272,12 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 - [x] **4.1** Yönetici sınıfları ve etkileri. Biter: ustabaşı hatayı azaltıyor.
 - [x] **4.2** Başvuru, CV, referans, teklif. Biter: bir aday işe alınabiliyor.
 - [x] **4.3** Maaş ve yan hak sözleri. Biter: tutulmayan söz morali düşürüyor.
-- [ ] **4.4** Dünya haritası ve pazarlar. Biter: bir ülkeye satış yapılıyor.
-- [ ] **4.5** Kur, gümrük, nakliye süresi. Biter: kârı etkiliyor.
+- [x] **4.4** Dünya haritası ve pazarlar. Biter: bir ülkeye satış yapılıyor.
+- [x] **4.5** Kur, gümrük, nakliye süresi. Biter: kârı etkiliyor.
 
 ## Aşama 5: Yayına hazırlık
 
-- [ ] **5.1** Hikaye bölümleri ve sonlar. Biter: her sona ulaşılabiliyor.
+- [x] **5.1** Hikaye bölümleri ve sonlar. Biter: her sona ulaşılabiliyor.
 - [ ] **5.2** Çizimler ve arayüz. Biter: geçici kutular kalmadı.
 - [ ] **5.3** Ses ve müzik. Biter: ses ayarı çalışıyor.
 - [ ] **5.4** Öğretici bölüm. Biter: yeni oyuncu yardımsız ilk günü bitiriyor.

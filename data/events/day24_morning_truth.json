@@ -1,0 +1,13 @@
+{
+  "id": "day24_morning_truth",
+  "trigger": { "day": 24, "when": "morning" },
+  "requires": { "flag": "recep_bulundu" },
+  "speaker": "Hasan Usta",
+  "portrait": "#5d6d7e",
+  "title": "Babanın sırrı",
+  "text": "Hasan Usta Recep'i bulduğunu öğrendi: \"Artık herkes bilmeli mi, yoksa babanın sırrı onunla mı kalmalı?\"",
+  "choices": [
+    { "text": "Ekibe anlat, Recep Usta'yı atölyeye davet et", "result": "Akşam herkes çay ocağında toplandı; hikaye anlatıldı. Recep Usta ertesi gün gelip tezgahlara dokundu. Ekip hiç olmadığı kadar birbirine bağlandı.", "effects": [{ "type": "flag", "flag": "sir_cozuldu" }, { "type": "morale", "amount": 12 }] },
+    { "text": "Ödemeleri sessizce sürdür (₺5.000)", "result": "Babanın yaptığını sürdürdün. Kimse bilmedi; vicdanın rahat.", "effects": [{ "type": "money", "amount": -5000 }, { "type": "flag", "flag": "odeme_surduruldu" }] }
+  ]
+}

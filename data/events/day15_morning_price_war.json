@@ -1,0 +1,13 @@
+{
+  "id": "day15_morning_price_war",
+  "trigger": { "day": 15, "when": "morning" },
+  "requires": { "min_stage": 2 },
+  "speaker": "Toptancı Rıza",
+  "portrait": "#7e5109",
+  "title": "Rakip fiyat kırdı",
+  "text": "\"Karşı fabrika sandalyede fiyatı yüzde on beş kırdı. Müşteriler sorup duruyor; sen ne yapacaksın?\"",
+  "choices": [
+    { "text": "Kaliteyle cevap ver", "result": "Bir hafta boyunca her ürün iki kez kontrol edilecek.", "effects": [{ "type": "effect", "id": "kalite_seferberligi", "title": "Kalite seferberliği", "days": 5, "defect": 0.6, "speed": 0.93 }] },
+    { "text": "Biz de indirim yapalım", "result": "Müşteri kaçmadı ama kâr azaldı; itibar biraz arttı.", "effects": [{ "type": "reputation", "amount": 5 }, { "type": "money", "amount": -5000 }] }
+  ]
+}

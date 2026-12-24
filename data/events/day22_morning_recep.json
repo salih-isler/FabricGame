@@ -1,0 +1,13 @@
+{
+  "id": "day22_morning_recep",
+  "trigger": { "day": 22, "when": "morning" },
+  "requires": { "flag": "defter_bulundu" },
+  "speaker": "Recep Usta",
+  "portrait": "#626567",
+  "title": "Eski çarşıda bir usta",
+  "text": "Eski çarşıda küçük bir dükkanda Recep Usta'yı buldun. \"Baban da ben de bu işe birlikte başladık. Atölye yandığında suç bendeydi sandılar; baban beni hiç yalnız bırakmadı. O ödemeler... vicdanıydı.\"",
+  "choices": [
+    { "text": "Ona tekrar gel diyeceğim", "result": "Recep Usta'nın gözleri doldu: \"Düşüneyim evlat.\"", "effects": [{ "type": "flag", "flag": "recep_bulundu" }] },
+    { "text": "Teşekkür et, ayrıl", "result": "Sırrı öğrendin ama kimseyle paylaşmadın.", "effects": [{ "type": "flag", "flag": "recep_bulundu" }, { "type": "flag", "flag": "sir_saklandi" }] }
+  ]
+}

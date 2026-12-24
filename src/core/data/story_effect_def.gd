@@ -9,9 +9,18 @@ extends RefCounted
 ##   station_downtime station, minutes
 ##   reveal           worker, stat, width
 ##   end_game         ending
+##   reputation       amount
 
 const TYPES: Array[String] = [
-	"money", "morale", "effect", "flag", "accept_order", "station_downtime", "reveal", "end_game"
+	"money",
+	"morale",
+	"effect",
+	"flag",
+	"accept_order",
+	"station_downtime",
+	"reveal",
+	"end_game",
+	"reputation",
 ]
 
 var type: String
@@ -53,6 +62,8 @@ static func from_dict(data: Dictionary, reader: DataReader) -> StoryEffectDef:
 			effect.width = reader.read_int(data, "width", 0, 100)
 		"end_game":
 			effect.ending_id = StringName(reader.read_string(data, "ending"))
+		"reputation":
+			effect.amount = reader.read_int(data, "amount", -100, 100)
 		_:
 			reader.add_error("bilinmeyen sonuç türü '%s'" % effect.type)
 	return effect

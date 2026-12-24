@@ -1,0 +1,13 @@
+{
+  "id": "day10_morning_fatma_design",
+  "trigger": { "day": 10, "when": "morning" },
+  "requires": { "min_originals": 1 },
+  "speaker": "Fatma",
+  "portrait": "#16a085",
+  "title": "Fatma'nın çizimi",
+  "text": "Fatma çekinerek bir kağıt uzattı: kıvrımlı sırtlı bir sandalye çizimi. \"Akşamları evde çiziyorum. Belki bir gün yaparız...\"",
+  "choices": [
+    { "text": "Bunu yapalım, adını sen koy", "result": "Fatma'nın sandalyesi müşterilerin gözdesi oldu; itibarın arttı.", "effects": [{ "type": "reputation", "amount": 8 }, { "type": "morale", "target": "fatma", "amount": 15 }, { "type": "flag", "flag": "fatma_tasarim" }] },
+    { "text": "Güzel ama şimdi sırası değil", "result": "Fatma kağıdı katlayıp cebine koydu.", "effects": [{ "type": "morale", "target": "fatma", "amount": -6 }] }
+  ]
+}

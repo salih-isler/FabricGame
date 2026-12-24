@@ -1,0 +1,13 @@
+{
+  "id": "day11_evening_emre_training",
+  "trigger": { "day": 11, "when": "evening" },
+  "requires": { "min_originals": 1 },
+  "speaker": "Emre",
+  "portrait": "#e67e22",
+  "title": "Emre kursa gitmek istiyor",
+  "text": "\"Usta, OSB'de bir mobilya kursu var. Gidersem daha dikkatli çalışırım, söz.\" Kurs bedeli ₺3.000; Emre iki gün yarım gün çalışacak.",
+  "choices": [
+    { "text": "Kursu öde", "result": "Emre kurstan farklı döndü: daha sabırlı, daha dikkatli.", "requires": { "min_money": 3000 }, "effects": [{ "type": "money", "amount": -3000 }, { "type": "effect", "id": "emre_kurs", "title": "Emre kursta", "target": "emre", "days": 2, "speed": 0.5 }, { "type": "effect", "id": "emre_egitimli", "title": "Emre eğitimli", "target": "emre", "days": -1, "defect": 0.6 }, { "type": "flag", "flag": "emre_egitildi" }] },
+    { "text": "Şimdi iş çok, sonra", "result": "Emre omuz silkti ama hevesi kaçtı.", "effects": [{ "type": "morale", "target": "emre", "amount": -8 }] }
+  ]
+}

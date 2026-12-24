@@ -18,14 +18,28 @@ func _init(data: GameData) -> void:
 
 
 ## O gün ve anda tetiklenen, daha önce görülmemiş ve koşulu tutan olayları kuyruğa ekler.
-func check(day: int, when: StringName, rejected: int, money: int) -> void:
+## Aynı gruptaki olaylardan yalnız koşulu tutan en yüksek öncelikli olan gelir (sonlar gibi).
+func check(day: int, when: StringName, context: StoryContext) -> void:
+	var chosen_in_group: Dictionary[String, EventDef] = {}
+	var ungrouped: Array[EventDef] = []
 	for event in _data.events_at(day, when):
 		if event.id in seen or event in pending:
 			continue
-		if not event.requirements.is_met(flags, rejected, money):
+		if not event.requirements.is_met(context):
 			continue
+		if event.group == "":
+			ungrouped.append(event)
+		elif (
+			not chosen_in_group.has(event.group)
+			or event.priority > chosen_in_group[event.group].priority
+		):
+			chosen_in_group[event.group] = event
+	for event in ungrouped:
 		pending.append(event)
 		event_queued.emit(event)
+	for group in chosen_in_group:
+		pending.append(chosen_in_group[group])
+		event_queued.emit(chosen_in_group[group])
 
 
 func has_pending() -> bool:
@@ -36,8 +50,8 @@ func current() -> EventDef:
 	return pending[0] if not pending.is_empty() else null
 
 
-func is_choice_available(choice: EventDef.Choice, rejected: int, money: int) -> bool:
-	return choice.requirements.is_met(flags, rejected, money)
+func is_choice_available(choice: EventDef.Choice, context: StoryContext) -> bool:
+	return choice.requirements.is_met(context)
 
 
 ## Mevcut olayı kapatır; seçilen seçenek döndürülür (sonuçları oturum uygular).

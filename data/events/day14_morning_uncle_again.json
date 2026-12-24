@@ -1,0 +1,12 @@
+{
+  "id": "day14_morning_uncle_again",
+  "trigger": { "day": 14, "when": "morning" },
+  "speaker": "Necati Amca",
+  "portrait": "#6c3483",
+  "title": "Amca yine geldi",
+  "text": "\"Duydum, iyi gidiyormuşsun. Alıcı fiyatı yükseltti; şimdi satarsan herkes kazançlı çıkar. Bu son teklif.\"",
+  "choices": [
+    { "text": "Sat", "result": "Kalemi aldın.", "effects": [{ "type": "end_game", "ending": "sold" }] },
+    { "text": "Asla", "result": "Amca bu kez gülümsedi: \"Babana çekmişsin.\" Bir daha teklif getirmedi.", "effects": [{ "type": "flag", "flag": "amca_son_red" }, { "type": "morale", "amount": 4 }] }
+  ]
+}

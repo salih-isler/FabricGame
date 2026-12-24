@@ -61,10 +61,13 @@ func _init(data: GameData) -> void:
 
 
 ## Sabah: o günün tekliflerini açar (koşulu tutanlar). Dünden kalan teklifler düşer.
-func open_day(day: int, flags: Array[StringName] = [], rejected: int = 0) -> void:
+func open_day(day: int, context: StoryContext = null) -> void:
+	if context == null:
+		context = StoryContext.new()
+		context.money = money
 	offers.clear()
 	for order in _data.orders_offered_on(day):
-		if order.requirements.is_met(flags, rejected, money):
+		if order.requirements.is_met(context):
 			offers.append(order)
 	offers_changed.emit()
 
@@ -240,6 +243,10 @@ func _ship_export(order: OrderDef, count: int, day: int) -> void:
 	if rng.randf() < market.payment_risk:
 		receivable.due_day += market.delay_days
 	receivables.append(receivable)
+
+
+func change_reputation(amount: int) -> void:
+	_change_reputation(amount)
 
 
 func _change_reputation(amount: int) -> void:
