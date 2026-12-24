@@ -33,7 +33,7 @@ Veri yapısına yeni bir alan eklemek kalıcı bir değişikliktir ve onay gerek
 
 - Mantık kodu yazıldığında testi de yazılır.
 - En az şunlar test edilir: normal durum, sınır değeri ve hatalı girdi.
-- Test aracı GUT'tur. Görev 0.4'ten önce test aracı kurulu değilse, test dosyası yine de yazılır ve kullanıcıya bildirilir.
+- Test aracı GUT'tur. Test sınıfı `extends GutTest` ile başlar.
 
 ## 4. Görüntü
 
@@ -60,9 +60,11 @@ godot_console --headless --path . --import      # proje hatasız açılıyor mu
 godot_console --headless --path . --quit-after 60
 ```
 
-Testler (0.4 sonrası):
+Testler ve kod stili (push etmeden önce):
 ```sh
-godot_console --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+godot_console --headless --path . -s addons/gut/gut_cmdln.gd
+%APPDATA%\Python\Python313\Scripts\gdformat.exe --check src tests
+%APPDATA%\Python\Python313\Scripts\gdlint.exe src tests
 ```
 
 Son olarak kullanıcıya "Biter" şartını nasıl deneyeceği adım adım yazılır.

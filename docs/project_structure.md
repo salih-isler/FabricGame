@@ -33,9 +33,11 @@ FabricGame/
 │       ├── screens/      Tam ekranlar: ana menü, gün sonu, ayarlar
 │       ├── dialogs/      Açılır pencereler: olay/seçim, onay
 │       └── components/   Tekrar kullanılan arayüz parçaları
-└── tests/
-    ├── unit/             systems/ ve core/ için birim testleri
-    └── integration/      Birden çok sistemin birlikte testi
+├── tests/
+│   ├── unit/             systems/ ve core/ için birim testleri
+│   └── integration/      Birden çok sistemin birlikte testi
+└── tools/                Geliştirme ve CI betikleri. Oyuna girmez.
+    └── ci/               GitHub Actions'ın kullandığı betikler
 ```
 
 ## Katmanlar ve bağımlılık yönü

@@ -39,9 +39,9 @@ Bu listeye bir şey eklemek veya çıkarmak da kullanıcının onayına bağlıd
 | Java JDK 17 (Eclipse Adoptium) | Kurulu | Android derlemesi için |
 | Android SDK | Kurulu | İçeriği 1.4'te kontrol edilecek |
 | GitHub | Bağlı | Açık depo: https://github.com/salih-isler/FabricGame |
-| GitHub Actions | Onaylandı, 0.4'te kurulacak | CI/CD |
-| GUT (Godot Unit Test) 9.x | Onaylandı, 0.4'te kurulacak | `addons/gut/` |
-| gdtoolkit (gdlint, gdformat) | Onaylandı, 0.4'te kurulacak | Sadece CI'da |
+| GitHub Actions | Kurulu | `.github/workflows/ci.yml`: kod stili, proje açılışı, testler |
+| GUT (Godot Unit Test) | Kurulu (9.7.1) | `addons/gut/`, ayar: `.gutconfig.json` |
+| gdtoolkit (gdlint, gdformat) | Kurulu (4.8.0) | CI ve yerel. Yerel komut yolu: `%APPDATA%\Python\Python313\Scripts\`. Ayar: `gdlintrc` |
 
 ## Proje kuralları
 
@@ -65,6 +65,7 @@ Ayrıntı: `docs/project_structure.md`. Özet:
 | `tests/` | `src/` düzenini aynalayan GUT testleri |
 | `docs/` | Tasarım belgesi ve karar kayıtları |
 | `addons/` | Dış eklentiler, elle düzenlenmez |
+| `tools/` | Geliştirme ve CI betikleri |
 
 Dosya ve klasör adları `snake_case` olur. Boşluk ve Türkçe karakter kullanılmaz.
 

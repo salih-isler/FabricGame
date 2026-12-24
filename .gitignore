@@ -5,8 +5,9 @@
 export_presets.cfg
 export_credentials.cfg
 
-# Derleme çıktıları
+# Derleme çıktıları ve test raporları
 /build/
+/reports/
 *.apk
 *.aab
 

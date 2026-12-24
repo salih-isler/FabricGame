@@ -29,6 +29,8 @@ Yeni bir dosya oluşturmadan önce şu tabloya bak:
 | Tasarım belgesi | `docs/design/` |
 | Karar kaydı | `docs/decisions/` |
 | Dış eklenti | `addons/` (elle düzenlenmez) |
+| CI veya geliştirme betiği | `tools/ci/` veya `tools/` |
+| CI iş akışı | `.github/workflows/` |
 
 ## Adlandırma
 
