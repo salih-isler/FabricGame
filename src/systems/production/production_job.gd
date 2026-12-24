@@ -1,0 +1,24 @@
+class_name ProductionJob
+extends RefCounted
+## Üretimdeki tek bir ürün: hangi üründen, reçetenin kaçıncı adımında.
+
+var id: int
+var product: ProductDef
+var step_index: int = 0
+
+
+func _init(p_id: int, p_product: ProductDef) -> void:
+	id = p_id
+	product = p_product
+
+
+func current_step() -> ProductStep:
+	return product.steps[step_index]
+
+
+func current_station_id() -> StringName:
+	return current_step().station_id
+
+
+func is_last_step() -> bool:
+	return step_index >= product.steps.size() - 1

@@ -2,6 +2,11 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-24: Android paket adı ve imza
+- **Karar:** Paket adı `com.salihisler.fabricgame`, görünen ad "Fabric Game". Test APK'ları sabit bir debug anahtarıyla imzalanır; anahtar GitHub Secrets'ta (`ANDROID_DEBUG_KEYSTORE_BASE64`), yerel kopyası `%USERPROFILE%\.fabricgame-keys\`. Yalnız arm64-v8a.
+- **Neden:** Kullanıcı "Fabric Game" adını seçti; paket adı boşluk ve büyük harf içeremez. Sabit anahtarla yeni APK eskisinin üstüne kurulur.
+- **Alternatif:** Her derlemede yeni anahtar (her seferinde kaldır-kur gerekir).
+
 ## 2026-12-24: Android işi 1.3'ten sonra
 - **Karar:** 0.5 (CD) ve Android dışa aktarma şablonları 1.3 bittikten sonra kurulur, 1.4'te telefonda denenir.
 - **Neden:** Telefonda deneyecek görünür bir şey olsun.

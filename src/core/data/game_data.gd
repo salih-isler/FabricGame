@@ -126,6 +126,8 @@ func _check_references() -> void:
 			errors.append("workshop_layout: bilinmeyen istasyon '%s'" % station_id)
 		if not grid_rect.has_point(cell):
 			errors.append("workshop_layout: '%s' atölye dışında %s" % [station_id, cell])
+	if not grid_rect.has_point(layout.output_cell):
+		errors.append("workshop_layout: 'output_cell' atölye dışında %s" % layout.output_cell)
 	for product: ProductDef in products.values():
 		for step in product.steps:
 			if not stations.has(step.station_id):

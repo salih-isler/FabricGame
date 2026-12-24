@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/entities/finished_pile/finished_pile.gd" id="1_pile"]
+
+[node name="FinishedPile" type="Node2D"]
+script = ExtResource("1_pile")
+
+[node name="CountLabel" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -112.0
+offset_right = 40.0
+offset_bottom = -86.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "0"
+horizontal_alignment = 1

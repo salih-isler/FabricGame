@@ -22,6 +22,7 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | Alan | Tür | Açıklama |
 | --- | --- | --- |
 | `stations` | liste | `{ "station": "<istasyon id>", "cell": [x, y] }`. Her istasyon bir kez, her hücrede en fazla bir istasyon, hücre atölye içinde olmalı |
+| `output_cell` | `[x, y]` | Biten ürünlerin bırakıldığı hücre. Atölye içinde ve istasyonlardan ayrı olmalı |
 
 ## workers/*.json
 

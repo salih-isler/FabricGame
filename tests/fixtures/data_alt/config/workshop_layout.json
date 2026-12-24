@@ -1,1 +1,1 @@
-{ "stations": [ { "station": "cutting", "cell": [1, 1] } ] }
+{ "stations": [ { "station": "cutting", "cell": [1, 1] } ], "output_cell": [3, 1] }

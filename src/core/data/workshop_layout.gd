@@ -3,6 +3,8 @@ extends RefCounted
 ## Atölyedeki yerleşim (data/config/workshop_layout.json): hangi istasyon hangi hücrede.
 
 var station_cells: Dictionary[StringName, Vector2i] = {}
+## Biten ürünlerin bırakıldığı hücre.
+var output_cell: Vector2i
 
 
 static func from_dict(data: Dictionary, reader: DataReader) -> WorkshopLayout:
@@ -19,4 +21,7 @@ static func from_dict(data: Dictionary, reader: DataReader) -> WorkshopLayout:
 			reader.add_error("%s hücresinde zaten bir istasyon var" % cell)
 		else:
 			layout.station_cells[station_id] = cell
+	layout.output_cell = reader.read_vector2i(data, "output_cell", 0, 63)
+	if layout.output_cell in layout.station_cells.values():
+		reader.add_error("'output_cell' bir istasyonla aynı hücrede")
 	return layout
