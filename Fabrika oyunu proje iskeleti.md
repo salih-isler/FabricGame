@@ -234,6 +234,8 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 - [ ] **0.1** Godot 4.8 projesi (yatay ekran, Compatibility), klasör düzeni ve Git. Biter: boş oyun açılıyor.
 - [ ] **0.2** `CLAUDE.md` yazımı. Biter: oyunun özeti ve kurallar dosyada.
 - [ ] **0.3** İzometrik ızgara ve kamera (parmakla ve fareyle kaydırma, yakınlaştırma). Biter: boş atölye zemini geziliyor.
+- [ ] **0.4** CI: GitHub Actions ile kod stili (gdlint, gdformat), proje açılış kontrolü ve GUT testleri (veri dosyası kontrolü dahil). Ön şart: GitHub deposu. Biter: push sonrası GitHub'da üç iş de yeşil, bozuk bir test kırmızı yapıyor.
+- [ ] **0.5** CD: testler geçince Android APK otomatik derleniyor; sürüm etiketi (tag) atınca APK GitHub Releases'a yükleniyor. İmza anahtarı GitHub Secrets'ta, depoda değil. `export_presets.cfg` depoya alınır (şifreler `export_credentials.cfg`'de kalır). Biter: GitHub'dan indirilen APK telefona kuruluyor ve açılıyor.
 
 ## Aşama 1: Çekirdek prototip
 
@@ -280,4 +282,4 @@ Bitince nasıl deneyeceğimi adım adım anlat.
 - [ ] **5.3** Ses ve müzik. Biter: ses ayarı çalışıyor.
 - [ ] **5.4** Öğretici bölüm. Biter: yeni oyuncu yardımsız ilk günü bitiriyor.
 - [ ] **5.5** Denge ve hata ayıklama. Biter: baştan sona oynanabiliyor.
-- [ ] **5.6** Google Play hesabı, kapalı test ve mağaza sayfası; ardından bilgisayar ve iPhone sürümü. Biter: oyun mağazadan indiriliyor.
+- [ ] **5.6** Google Play hesabı, kapalı test ve mağaza sayfası; CD'ye Google Play kapalı test kanalına otomatik yükleme eklenir; ardından bilgisayar ve iPhone sürümü. Biter: oyun mağazadan indiriliyor.
