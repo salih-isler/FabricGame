@@ -21,11 +21,17 @@ Bir onay yalnızca sorulan iş için geçerlidir. Benzer bir sonraki iş için y
 
 ## Görev akışı
 
-1. Her seferinde tek görev yapılır. Görev numaraları `docs/design/oyun_tasarimi.md` dosyasındaki yol haritasından gelir.
-2. Önce plan yazılır, kullanıcı onaylar, ondan sonra kod yazılır.
-3. Görev bitince nasıl deneneceği adım adım anlatılır.
-4. Kullanıcı oyunda deneyip "Biter" şartını doğrulamadan sonraki göreve geçilmez.
-5. Çalışan görev, kullanıcının onayıyla Git'e kaydedilir.
+**Mod: akışlı** (kullanıcı kararı, 2026-12-24). Onaylı uygulama planı: `docs/design/uygulama_plani.md`.
+
+1. Görevler yol haritası sırasıyla (`docs/design/oyun_tasarimi.md`) tek tek yapılır. Planın teknik kapsamı `uygulama_plani.md`'dedir. O kapsamda kalan iş için ayrıca plan onayı beklenmez.
+2. Her görev: mantık + birim testi → görüntü → yerel kontrol (GUT, gdformat, gdlint) → commit (`<görev no>: <açıklama>`) → push → CI yeşil → yol haritasında `[x]` → kullanıcıya kısa özet ve deneme adımları.
+3. CI kırmızıysa sonraki göreve geçilmez, önce düzeltilir.
+4. Şu durumlarda **durulur ve sorulur**:
+   - "En önemli kural" altındaki her şey: indirme, yeni teknoloji, plan dışı yenilik, silme, proje ayarı, `CLAUDE.md` değişikliği
+   - Tasarım belgesinde karşılığı olmayan oyun kuralı
+   - `uygulama_plani.md` içindeki kullanıcı kontrol noktaları (1.4 telefon, 1.8 sonu, 2.7 sonu)
+5. Denge sayıları (süre, fiyat, olasılık) `data/` içine "öneri" olarak yazılır ve özette kullanıcıya bildirilir.
+6. Kullanıcı "her görevde dur" derse eski moda dönülür: her görevden sonra deneme ve commit onayı beklenir.
 
 ## Teknolojiler
 

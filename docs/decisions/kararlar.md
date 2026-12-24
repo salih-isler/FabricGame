@@ -1,0 +1,24 @@
+# Karar kaydı
+
+Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
+
+## 2026-12-24: Android işi 1.3'ten sonra
+- **Karar:** 0.5 (CD) ve Android dışa aktarma şablonları 1.3 bittikten sonra kurulur, 1.4'te telefonda denenir.
+- **Neden:** Telefonda deneyecek görünür bir şey olsun.
+- **Alternatif:** Hemen kurmak, 1.8 sonrasına bırakmak.
+
+## 2026-12-24: Veri biçimi JSON
+- **Karar:** İşçi, istasyon, ürün, sipariş, olay ve eklenti verileri `data/` altında JSON dosyalarında tutulur.
+- **Neden:** Godot açmadan düzenlenir, Git farkları okunur, senaryo kod değişmeden güncellenir. Doğrulamayı testler yapar.
+- **Alternatif:** Godot `.tres` kaynakları (editörde form, tip güvenli, dışarıdan düzenlemesi zor).
+
+## 2026-12-24: Akışlı çalışma modu
+- **Karar:** Görevler testler ve CI yeşilse commit/push edilip özetlenir. Yalnız kontrol noktalarında ve CLAUDE.md'deki onay gerektiren durumlarda durulur.
+- **Neden:** Kullanıcı tüm planın yürütülmesini ve ara bilgilendirme istedi.
+- **Alternatif:** Her görevden sonra durup onay beklemek.
+
+## 2026-12-24: Araçlar
+- Godot 4.8 (standart, GDScript, Compatibility), GUT 9.7.1, gdtoolkit 4.8.0, GitHub Actions.
+- Depo açık (public): https://github.com/salih-isler/FabricGame
+- Kod içi adlar İngilizce, oyuncu metinleri ve belgeler Türkçe.
+- Ekran yönü: sensör yatay. Temel çözünürlük 1280×720.
