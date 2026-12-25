@@ -42,6 +42,7 @@ var _touch_start := {}
 
 @onready var _floor: TileMapLayer = $Floor
 @onready var _walls: WorkshopWalls = $Walls
+@onready var _store: StoreArea = $Store
 ## Makine yerleştirirken boş hücreleri gösterir.
 @onready var _placement_overlay: PlacementOverlay = $PlacementOverlay
 ## Derinlik sıralı (y-sort) katman: istasyonlar, yığın, işçiler.
@@ -195,6 +196,7 @@ func rebuild(size: Vector2i) -> void:
 		var tile := LIGHT_TILE if (cell.x + cell.y) % 2 == 0 else DARK_TILE
 		_floor.set_cell(cell, FLOOR_SOURCE_ID, tile)
 	_walls.setup(grid)
+	_store.setup(grid, _objects)
 	pathfinder = GridPathfinder.new(grid)
 	_update_paths()
 
@@ -219,7 +221,17 @@ func _update_paths() -> void:
 
 ## Zemin ve duvarları kapsayan dikdörtgen (kamera sınırı ve sığdırma için).
 func get_world_rect() -> Rect2:
-	return grid.world_rect().grow_side(SIDE_TOP, WorkshopWalls.WALL_HEIGHT)
+	var rect := grid.world_rect().grow_side(SIDE_TOP, WorkshopWalls.WALL_HEIGHT)
+	return rect.merge(_store.world_rect())
+
+
+## Yandaki mağaza: raflar, kasa, müşteriler ve taşıyıcı (depo yığınının yanında bekler).
+func bind_retail(retail: RetailSystem, stage: int) -> void:
+	_store.bind(retail, _data, finished_pile.position + Vector2(40, 22), stage)
+
+
+func store() -> StoreArea:
+	return _store
 
 
 func get_center() -> Vector2:
@@ -342,8 +354,9 @@ func _on_machine_placed(placement: MachinePlacement) -> void:
 	_refresh_station(placement.instance_id)
 
 
-func _on_expanded(_stage: int, new_size: Vector2i) -> void:
+func _on_expanded(stage: int, new_size: Vector2i) -> void:
 	rebuild(new_size)
+	_store.set_stage(stage)
 	world_resized.emit(get_world_rect())
 
 

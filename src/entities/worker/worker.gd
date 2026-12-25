@@ -3,6 +3,9 @@ extends Node2D
 ## Bir işçinin görüntüsü: kodla çizilen karakter, adı ve duruma göre animasyon.
 ## Konumu ayaklarının bastığı noktadır. Hedefe yürüyerek gider.
 
+## Yürüyüş bitti (walk_to ya da walk_path hedefine varıldı).
+signal arrived
+
 enum State { IDLE, WALKING, WORKING, BREAK }
 enum Bubble { NONE, DEFECT, FIXED }
 
@@ -27,6 +30,7 @@ const FIXED_BUBBLE_COLOR := Color(0.25, 0.7, 0.3)
 const SWEAT_COLOR := Color(0.55, 0.8, 1.0)
 const CUP_COLOR := Color(0.95, 0.95, 0.92)
 const TEA_COLOR := Color(0.6, 0.25, 0.1)
+const CARRY_BOX_COLOR := Color(0.78, 0.6, 0.38)
 
 var worker_id: StringName
 var state: State = State.IDLE
@@ -44,6 +48,8 @@ var facing := 1.0
 var bubble: Bubble = Bubble.NONE
 ## Yönetici: kravatlı çizilir, tezgahlar arasında dolaşır.
 var is_manager := false
+## Elinde koli taşıyor (mağaza taşıyıcısı).
+var carrying := false
 var patrol_points: Array[Vector2] = []
 ## Verilirse (from, to) -> Array[Vector2] ara noktaları verir: makinelerin etrafından dolaşılır.
 var router: Callable
@@ -123,6 +129,7 @@ func _step_along_path(delta: float) -> void:
 		_speed = 0.0
 		if _arrive_facing != 0.0:
 			facing = _arrive_facing
+		arrived.emit()
 
 
 func _remaining_distance() -> float:
@@ -137,6 +144,19 @@ func _remaining_distance() -> float:
 func _face_towards(point: Vector2) -> void:
 	if absf(point.x - position.x) > 0.5:
 		facing = 1.0 if point.x >= position.x else -1.0
+
+
+## Verilen noktalardan sırayla geçerek yürür (yol bulma kullanılmaz; atölye dışı için).
+func walk_path(points: Array[Vector2], look_at_point: Vector2 = Vector2.INF) -> void:
+	if points.is_empty():
+		return
+	_waypoints.assign(points)
+	_target = points[-1]
+	_moving = true
+	_arrive_facing = 0.0
+	if look_at_point != Vector2.INF:
+		_arrive_facing = 1.0 if look_at_point.x >= _target.x else -1.0
+	_face_towards(_waypoints[0])
 
 
 func set_working(value: bool) -> void:
@@ -254,8 +274,13 @@ func _draw() -> void:
 	# Kollar: biri öne (bakış yönüne) uzanır.
 	var shoulder_front := Vector2(7 * facing, -31) + lift
 	var shoulder_back := Vector2(-7 * facing, -31) + lift
+	if carrying:
+		arm_angle = -1.2
 	_draw_arm(shoulder_back, -arm_angle * 0.6, _shirt.darkened(0.2))
 	_draw_arm(shoulder_front, arm_angle, _shirt.darkened(0.05))
+	if carrying:
+		var box_center := Vector2(9 * facing, -27) + lift
+		IsoDraw.box(self, box_center + Vector2(0, 6), Vector2(9, 4.5), 10.0, CARRY_BOX_COLOR)
 	# Baş.
 	var head := Vector2(0, -41) + lift
 	draw_circle(head, 7.5, _skin)

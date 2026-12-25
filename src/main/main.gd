@@ -47,6 +47,7 @@ func _build(session: GameSession) -> void:
 	_workshop.bind_time(session.time)
 	_workshop.bind_facility(session.facility)
 	_workshop.bind_managers(session.managers)
+	_workshop.bind_retail(session.retail, session.facility.stage)
 	_day_light.bind(session.time)
 	_day_transition.bind(session.time)
 	_camera.set_bounds(_workshop.get_world_rect())

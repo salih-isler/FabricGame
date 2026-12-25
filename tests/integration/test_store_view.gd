@@ -1,0 +1,59 @@
+extends GutTest
+## Mağaza görüntüsü: raflar stoğu gösterir, satışta müşteri gelir, taşıyıcı koliyle yürür,
+## mağaza kamera sınırına dahildir.
+
+const WORKSHOP_SCENE := preload("res://src/world/workshop/workshop.tscn")
+
+var _session: GameSession
+var _workshop: Workshop
+
+
+func before_each() -> void:
+	_session = GameSession.new(2, GameData.load_from(GameData.DEFAULT_ROOT))
+	_workshop = WORKSHOP_SCENE.instantiate()
+	add_child_autofree(_workshop)
+	_workshop.setup(_session.data)
+	_workshop.bind_production(_session.production)
+	_workshop.bind_retail(_session.retail, 1)
+
+
+func test_store_is_inside_world_rect() -> void:
+	var store := _workshop.store()
+	assert_true(_workshop.get_world_rect().encloses(store.world_rect()))
+	assert_gt(store.cell(Vector2i.ZERO).x, _workshop.grid.world_rect().get_center().x)
+
+
+func test_shelves_show_stock() -> void:
+	var store := _workshop.store()
+	assert_eq(store.shelves.size(), StoreArea.SLOT_COUNT)
+	assert_eq(store.shelves[0].product_id, &"chair")
+	_session.retail.shelf[&"chair"] = 3
+	_session.retail.shelf_changed.emit()
+	assert_eq(store.shelves[0].count, 3)
+
+
+func test_sale_brings_a_customer() -> void:
+	var store := _workshop.store()
+	_session.retail.customer_served.emit(&"chair", 1500)
+	assert_eq(store.customers.size(), 1)
+	_session.retail.customer_missed.emit(&"table")
+	assert_eq(store.customers.size(), 2)
+
+
+func test_carrier_carries_box() -> void:
+	var store := _workshop.store()
+	assert_false(store.carrier.carrying)
+	var load: Array[StringName] = [&"chair"]
+	_session.retail.carrier_departed.emit(load)
+	assert_true(store.carrier.carrying)
+	assert_true(store.carrier.is_moving())
+	_session.retail.carrier_delivered.emit(load)
+	assert_false(store.carrier.carrying)
+
+
+func test_customer_completes_visit_and_leaves() -> void:
+	var store := _workshop.store()
+	_session.retail.customer_served.emit(&"chair", 1500)
+	# Ziyaret gerçek zamanlıdır: kapı → raf → kasa → sokak (yaklaşık 9 sn).
+	await wait_until(func() -> bool: return store.customers.is_empty(), 15.0)
+	assert_true(store.customers.is_empty(), "Müşteri alışverişi bitirip çıkar")

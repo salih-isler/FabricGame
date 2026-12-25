@@ -1,15 +1,19 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/world/workshop/workshop.gd" id="1_script"]
 [ext_resource type="TileSet" path="res://src/world/workshop/floor_tile_set.tres" id="2_tiles"]
 [ext_resource type="Script" path="res://src/world/workshop/workshop_walls.gd" id="3_walls"]
 [ext_resource type="Script" path="res://src/world/workshop/placement_overlay.gd" id="4_overlay"]
+[ext_resource type="Script" path="res://src/world/store/store_area.gd" id="5_store"]
 
 [node name="Workshop" type="Node2D"]
 script = ExtResource("1_script")
 
 [node name="Floor" type="TileMapLayer" parent="."]
 tile_set = ExtResource("2_tiles")
+
+[node name="Store" type="Node2D" parent="."]
+script = ExtResource("5_store")
 
 [node name="Walls" type="Node2D" parent="."]
 script = ExtResource("3_walls")

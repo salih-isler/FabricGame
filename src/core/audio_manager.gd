@@ -86,7 +86,8 @@ func play_music() -> void:
 
 ## Efekt çalar; pitch_variation küçük farklılık katar ki tekrar eden sesler doğal duyulsun.
 func play(sfx_name: String, volume_db: float = 0.0, pitch_variation: float = 0.05) -> void:
-	if not _streams.has(sfx_name):
+	# Ses sürücüsü yoksa (başsız çalışma) çalınmaz: sahte sürücü çalmayı bitirmez, sızıntı olur.
+	if not _streams.has(sfx_name) or AudioServer.get_driver_name() == "Dummy":
 		return
 	if _clock - _last_played.get(sfx_name, -1.0) < MIN_REPEAT_SECONDS:
 		return
