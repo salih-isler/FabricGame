@@ -8,7 +8,7 @@ Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 - **Alternatif:** Hazır görsel paketi indirmek (lisans ve stil uyumu gerekir) ya da oyunu tam 3B yapmak (telefonda daha ağır).
 
 ## 2026-12-25: Ürünleri çalışanlar taşır, tezgahlar yer değiştirir, uzun gün
-- **Karar (kullanıcı):** Tezgahların adı yalnız dokununca görünsün; tezgahlar yer değiştirebilsin; tezgahtan çıkan ürün kendiliğinden geçmesin, çalışanlar taşısın; bir gün gerçek zamanda 10–15 dakika sürsün; görseller daha gerçekçi olsun.
+- **Karar (kullanıcı):** Tezgahların ve çalışanların adı yalnız dokununca görünsün; tezgahlar yer değiştirebilsin; tezgahtan çıkan ürün kendiliğinden geçmesin, çalışanlar taşısın; bir gün gerçek zamanda 10–15 dakika sürsün; görseller daha gerçekçi olsun.
 - **Uygulama:** Taşımayı önce boştaki işçiler yapar; boşta kimse yoksa tezgahın kendi işçisi götürür ve o sırada tezgahı durur. Süre mesafeye bağlı, yani yerleşim önemli. Tezgaha dokun → "Taşı" → yeşil hücre ya da başka tezgah (ikisi yer değiştirir); bedelsiz.
 - **Sayılar (öneri):** dakikada 2,5 hücre yürüme, çıkışta en fazla 2 ürün, 1 oyun dakikası 1,2 sn (1× hızda gün 12 dk).
 

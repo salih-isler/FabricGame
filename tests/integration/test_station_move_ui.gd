@@ -40,6 +40,28 @@ func test_name_only_visible_when_tapped() -> void:
 	assert_false(_main.get_node("UI/PlacementBanner").visible)
 
 
+func test_worker_name_only_visible_when_tapped() -> void:
+	var murat: Label = _workshop.workers[&"murat"].get_node("NameLabel")
+	var fatma: Label = _workshop.workers[&"fatma"].get_node("NameLabel")
+	assert_false(murat.visible)
+	_workshop.worker_tapped.emit(&"murat")
+	assert_true(murat.visible)
+	assert_false(fatma.visible)
+	_workshop.worker_tapped.emit(&"fatma")
+	assert_false(murat.visible)
+	assert_true(fatma.visible)
+
+
+func test_carrier_name_shows_briefly_when_tapped() -> void:
+	var carrier := _workshop.store().carrier
+	var label: Label = carrier.get_node("NameLabel")
+	assert_false(label.visible)
+	_workshop.handle_tap(carrier.global_position + Vector2(0, -Worker.BODY_HEIGHT / 2.0))
+	assert_true(label.visible)
+	carrier._process(Worker.NAME_SECONDS + 0.1)
+	assert_false(label.visible)
+
+
 func test_move_button_moves_station() -> void:
 	var target := _session.facility.free_cells()[0]
 	_workshop.station_tapped.emit(&"cutting")

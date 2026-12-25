@@ -21,6 +21,8 @@ const TAP_RADIUS := 26.0
 const TIRED_THRESHOLD := 0.6
 ## Baloncuğun ekranda kalma süresi (gerçek saniye).
 const BUBBLE_SECONDS := 1.6
+## Seçilemeyen kişiye (yönetici, taşıyıcı) dokununca adının görünme süresi.
+const NAME_SECONDS := 2.5
 const DEFECT_BUBBLE_COLOR := Color(0.85, 0.2, 0.15)
 const FIXED_BUBBLE_COLOR := Color(0.25, 0.7, 0.3)
 const SWEAT_COLOR := Color(0.55, 0.8, 1.0)
@@ -44,6 +46,8 @@ var state: State = State.IDLE
 var selected := false:
 	set(value):
 		selected = value
+		_name_left = 0.0
+		_name_label.visible = value
 		queue_redraw()
 var working := false
 var on_break := false
@@ -69,6 +73,7 @@ var router: Callable
 var _patrol_wait := 0.0
 var _time := 0.0
 var _bubble_left := 0.0
+var _name_left := 0.0
 var _target := Vector2.ZERO
 ## Yürünecek ara noktalar; sonuncusu hedeftir.
 var _waypoints: Array[Vector2] = []
@@ -232,6 +237,12 @@ func show_bubble(kind: Bubble) -> void:
 	_bubble_left = BUBBLE_SECONDS
 
 
+## Adı kısa süre gösterir; seçili çalışanın adı zaten görünür.
+func show_name() -> void:
+	_name_left = NAME_SECONDS
+	_name_label.show()
+
+
 ## Yeni gelen yavaşça belirir.
 func fade_in() -> void:
 	modulate.a = 0.0
@@ -261,6 +272,10 @@ func _process(delta: float) -> void:
 		_bubble_left -= delta
 		if _bubble_left <= 0.0:
 			bubble = Bubble.NONE
+	if _name_left > 0.0:
+		_name_left -= delta
+		if _name_left <= 0.0:
+			_name_label.visible = selected
 	if _moving and _timed_left > 0.0:
 		_step_timed(delta)
 	elif _moving:

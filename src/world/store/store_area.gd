@@ -224,7 +224,6 @@ func _run_customer(product_id: StringName, bought: bool, price: int) -> void:
 	var view: Worker = WORKER_SCENE.instantiate()
 	_objects.add_child(view)
 	view.setup(_customer_def(), start)
-	view.get_node("NameLabel").hide()
 	view.fade_in()
 	customers.append(view)
 	var shelf := shelf_point(_slot_of(product_id))

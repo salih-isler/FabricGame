@@ -401,8 +401,20 @@ func handle_tap(world_point: Vector2) -> void:
 		if station.cell == cell:
 			station_tapped.emit(station.station_id)
 			return
+	_show_tapped_name(world_point)
 	if grid.has_cell(cell):
 		floor_tapped.emit(cell)
+
+
+## Seçilemeyen kişiler (yöneticiler, taşıyıcı, satış görevlisi): dokununca yalnız adı görünür.
+func _show_tapped_name(world_point: Vector2) -> void:
+	var people: Array[Worker] = []
+	people.assign(managers.values())
+	people.append_array([_store.carrier, _store.seller])
+	for person in people:
+		if person != null and person.visible and person.hit_test(world_point):
+			person.show_name()
+			return
 
 
 func _unhandled_input(event: InputEvent) -> void:
