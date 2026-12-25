@@ -60,8 +60,6 @@ script = ExtResource("8_selection")
 
 [node name="DayTransition" parent="UI" instance=ExtResource("18_day")]
 
-[node name="TutorialOverlay" parent="UI" instance=ExtResource("22_tutorial")]
-
 [node name="PlacementBanner" parent="UI" instance=ExtResource("15_banner")]
 
 [node name="OffersDialog" parent="UI" instance=ExtResource("10_offers")]
@@ -75,6 +73,8 @@ script = ExtResource("8_selection")
 [node name="DayEndScreen" parent="UI" instance=ExtResource("5_day_end")]
 
 [node name="StoryCard" parent="UI" instance=ExtResource("13_story")]
+
+[node name="TutorialOverlay" parent="UI" instance=ExtResource("22_tutorial")]
 
 [node name="GameOverScreen" parent="UI" instance=ExtResource("11_game_over")]
 

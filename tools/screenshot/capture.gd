@@ -1,8 +1,9 @@
 extends SceneTree
 ## Geliştirici aracı: ana sahneyi açar, ilk günü biraz oynatır ve ekran görüntüsü kaydeder.
 ## Kullanım (pencereli, başsız değil):
-##   godot --path . -s tools/screenshot/capture.gd -- <çıktı.png> [dakika] [kart]
-## "kart" verilirse ilk sabahın hikaye kartı açıkken çekilir.
+##   godot --path . -s tools/screenshot/capture.gd -- <çıktı.png> [dakika] [kip]
+## kip: "kart" (ilk sabahın hikaye kartı), "ogretici" (öğretici ilk adımı), "ayarlar"
+## (ayarlar penceresi); verilmezse gün oynatılıp atölye çekilir.
 ## Görsel değişiklikleri gözle kontrol etmek içindir; testlerin yerini tutmaz.
 
 const MAIN_SCENE := "res://src/main/main.tscn"
@@ -12,20 +13,25 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out_path := args[0] if args.size() > 0 else "user://capture.png"
 	var minutes := int(args[1]) if args.size() > 1 else 150
-	var card := args.size() > 2 and args[2] == "kart"
-	_run.call_deferred(out_path, minutes, card)
+	var mode := args[2] if args.size() > 2 else ""
+	_run.call_deferred(out_path, minutes, mode)
 
 
-func _run(out_path: String, minutes: int, card: bool) -> void:
+func _run(out_path: String, minutes: int, mode: String) -> void:
 	var game: Node = root.get_node("Game")
-	game.settings.tutorial_done = true
+	game.settings.tutorial_done = mode != "ogretici"
 	game.new_game(7)
 	var main: Node = load(MAIN_SCENE).instantiate()
 	root.add_child(main)
 	await process_frame
 	var session: GameSession = game.session
-	if card:
-		main.get_node("UI/OffersDialog").hide()
+	if mode in ["kart", "ogretici", "ayarlar"]:
+		# Öğretici, oyuncunun gördüğü gibi (kart ve teklifler açık) çekilir.
+		if mode != "ogretici":
+			main.get_node("UI/OffersDialog").hide()
+		if mode == "ayarlar":
+			main.get_node("UI/StoryCard").hide()
+			main.get_node("UI/SettingsDialog").open()
 		await _save(out_path)
 		return
 	session.choose(0)
