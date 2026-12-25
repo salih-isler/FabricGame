@@ -181,3 +181,15 @@ func test_intro_letter_before_game() -> void:
 	assert_false(intro.is_playing(), "Atla mektubu kapatır")
 	assert_true(offers.visible, "Mektuptan sonra oyun başlar")
 	assert_false(Game.intro_pending)
+
+
+func test_bank_dialog_takes_loan() -> void:
+	var dialog: BankDialog = _main.get_node("UI/BankDialog")
+	_main.get_node("UI/Hud/%BankButton").pressed.emit()
+	await wait_until(func() -> bool: return UiAnim.is_shown(dialog), 2.0)
+	var before := _session().economy.money
+	var amount: int = _session().data.config.bank_loan_options[0]
+	dialog.get_node("%Options/Loan" + str(amount)).pressed.emit()
+	assert_eq(_session().economy.money, before + amount)
+	assert_gt(_session().bank.debt(), 0)
+	assert_eq(dialog.get_node("%Loans").get_child_count(), 1, "Açık kredi listelenir")

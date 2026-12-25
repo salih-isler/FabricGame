@@ -174,6 +174,8 @@ func test_money_effect_in_day_report() -> void:
 
 func test_ledger_card_on_day_seven_evening() -> void:
 	_data.config.debt_installments = {}
+	# Üretim yapılmıyor: maaşlar ödenebilsin diye kasa dolu.
+	_session.economy.money = 1000000
 	_to_morning_of(7)
 	while _session.story.has_pending():
 		_session.choose(_first_non_ending_choice())

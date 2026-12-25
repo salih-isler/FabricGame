@@ -33,6 +33,8 @@ var time: TimeSystem
 var production: ProductionSystem
 var workers: WorkerSystem
 var economy: EconomySystem
+var retail: RetailSystem
+var bank: BankSystem
 var effects: EffectSystem
 var knowledge: KnowledgeSystem
 var story: StorySystem
@@ -69,6 +71,9 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	managers = ManagerSystem.new(effects)
 	hiring = HiringSystem.new(data, rng.randi())
 	economy.rng.seed = rng.randi()
+	retail = RetailSystem.new(data)
+	bank = BankSystem.new(data)
+	retail.rng.seed = rng.randi()
 	facility.machine_placed.connect(_on_machine_placed)
 	refresh_capacities()
 	time.day_ended.connect(_on_day_ended)
@@ -82,6 +87,7 @@ func tick_minute() -> void:
 		return
 	if time.advance_minute():
 		production.tick_minute()
+		retail.tick_minute(production, economy, facility.stage, time.day)
 		workers.tick_minute(production)
 		knowledge.observe_minute(production, time.minute_of_day)
 
@@ -214,14 +220,24 @@ func open_market(market_id: StringName) -> bool:
 	return true
 
 
+## Oyuncu kredi çeker: para hemen kasaya girer.
+func take_loan(amount: int) -> bool:
+	if is_over or bank.borrow(amount, facility.stage) == null:
+		return false
+	economy.receive_loan(amount)
+	return true
+
+
 ## Günün toplam maaş ve yan hak gideri.
 func payroll() -> int:
-	return workers.payroll(data.perks) + managers.payroll(data.perks)
+	return workers.payroll(data.perks) + managers.payroll(data.perks) + retail.payroll()
 
 
 ## Adayın referansını arar: küçük bir bedel karşılığında özgeçmişin arkasındaki gerçek açılır.
 func call_reference(candidate_id: StringName) -> bool:
 	if is_over or candidate_id in hiring.referenced or not data.candidates.has(candidate_id):
+		return false
+	if economy.money < HiringSystem.REFERENCE_COST:
 		return false
 	economy.adjust_money(-HiringSystem.REFERENCE_COST)
 	hiring.mark_referenced(candidate_id)
@@ -412,7 +428,11 @@ func _on_day_ended(day: int) -> void:
 	var theft := managers.end_day()
 	if theft > 0:
 		economy.adjust_money(-theft)
-	last_report = economy.close_day(day, production, payroll(), delivery_capacity)
+	last_report = economy.close_day(
+		day, production, payroll(), delivery_capacity, bank, facility.stage
+	)
+	last_report.retail_sold = retail.sold_today.duplicate()
+	last_report.retail_missed = retail.missed_today.duplicate()
 	economy.move_rates()
 	var lost := hiring.expire(day)
 	if not lost.is_empty():
@@ -423,7 +443,7 @@ func _on_day_ended(day: int) -> void:
 	workers.end_day()
 	effects.end_day()
 	day_closed.emit(last_report)
-	if last_report.installment > 0 and not last_report.installment_paid:
+	if last_report.bankrupt:
 		finish(ENDING_BANKRUPT, last_report)
 		return
 	story.check(day, EventDef.WHEN_EVENING, story_context())
@@ -433,4 +453,5 @@ func _on_phase_changed(phase: TimeSystem.Phase) -> void:
 	if phase == TimeSystem.Phase.MORNING:
 		time.work_end = data.config.work_end + managers.work_minutes_bonus()
 		workers.start_day()
+		retail.start_day()
 		_open_morning()

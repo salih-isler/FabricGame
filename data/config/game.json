@@ -37,7 +37,26 @@
   "delivery_base": 24,
   "order_generation": { "from_day": 8, "base_offers": 2, "per_stage": 1, "reputation_step": 25 },
   "story_enabled": false,
+  "retail": {
+    "customers_start": 4,
+    "customers_per_day": 10,
+    "growth_every_days": 3,
+    "reputation_step": 20,
+    "shelf_capacity": 20,
+    "carrier": { "name": "Ali", "wage": 800, "items_per_trip": 2, "trip_minutes": 20 },
+    "demand": {
+      "chair": 6, "table": 4, "coffee_table": 3, "shelf": 3, "wardrobe": 2,
+      "tv_unit": 2, "sofa": 2, "armchair": 2, "bedroom_set": 1, "dining_set": 1
+    }
+  },
+  "bank": {
+    "loan_options": [10000, 25000, 50000],
+    "interest": 0.12,
+    "term_days": 10,
+    "emergency_interest": 0.25,
+    "limit_by_stage": [40000, 80000, 150000, 250000, 400000]
+  },
   "starting_money": 6000,
-  "credit_limit": 10000,
-  "debt_installments": [{ "day": 7, "amount": 36000 }, { "day": 14, "amount": 42000 }, { "day": 21, "amount": 60000 }, { "day": 28, "amount": 80000 }]
+  "credit_limit": 0,
+  "debt_installments": [{ "day": 7, "amount": 15000 }, { "day": 14, "amount": 20000 }, { "day": 21, "amount": 20000 }, { "day": 28, "amount": 25000 }, { "day": 35, "amount": 25000 }, { "day": 42, "amount": 25000 }, { "day": 49, "amount": 30000 }, { "day": 56, "amount": 30000 }, { "day": 63, "amount": 30000 }, { "day": 70, "amount": 30000 }]
 }

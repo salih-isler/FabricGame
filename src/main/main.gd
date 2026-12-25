@@ -10,6 +10,7 @@ extends Node2D
 @onready var _roster_panel: RosterPanel = $UI/RosterPanel
 @onready var _side_menu: SideMenu = $UI/SideMenu
 @onready var _intro: IntroScreen = $UI/IntroScreen
+@onready var _bank_dialog: BankDialog = $UI/BankDialog
 @onready var _offers_dialog: OffersDialog = $UI/OffersDialog
 @onready var _shop_dialog: ShopDialog = $UI/ShopDialog
 @onready var _people_dialog: PeopleDialog = $UI/PeopleDialog
@@ -67,6 +68,7 @@ func _build(session: GameSession) -> void:
 	_shop_dialog.bind(session)
 	_people_dialog.bind(session)
 	_world_dialog.bind(session)
+	_bank_dialog.bind(session)
 	_day_end_screen.bind(session)
 	_story_card.bind(session)
 	_game_over_screen.bind(session)
@@ -79,6 +81,7 @@ func _build(session: GameSession) -> void:
 	_hud.shop_requested.connect(_shop_dialog.open)
 	_hud.people_requested.connect(_people_dialog.open)
 	_hud.world_requested.connect(_world_dialog.open)
+	_hud.bank_requested.connect(_bank_dialog.open)
 	_hud.settings_requested.connect(_settings_dialog.open)
 	_settings_dialog.tutorial_reset_requested.connect(_start_tutorial.bind(session))
 	if not Game.settings.tutorial_done and session.time.day == 1:

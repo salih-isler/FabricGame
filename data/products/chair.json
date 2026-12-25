@@ -1,8 +1,8 @@
 {
   "id": "chair",
   "name": "Sandalye",
-  "sale_price": 2500,
-  "material_cost": 700,
+  "sale_price": 1500,
+  "material_cost": 400,
   "steps": [
     { "station": "cutting", "minutes": 40 },
     { "station": "sanding", "minutes": 25 },

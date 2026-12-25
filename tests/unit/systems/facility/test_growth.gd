@@ -89,6 +89,8 @@ func test_second_line_increases_throughput() -> void:
 func _chairs_in_a_day(second_line: bool) -> int:
 	# İşçiden bağımsız (her makine reçete hızında): montaj (45 dk) darboğazdır.
 	var data := GameData.load_from(GameData.DEFAULT_ROOT)
+	# Depodaki ürün sayılıyor: taşıyıcı mağazaya götürmesin.
+	data.config.retail_shelf_capacity = 0
 	var session := GameSession.new(1, data)
 	session.choose(0)
 	session.economy.money = 1000000

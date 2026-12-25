@@ -242,6 +242,11 @@ func _check_references() -> void:
 	for ending_id in [&"bankrupt"]:
 		if not endings.is_empty() and not endings.has(ending_id):
 			errors.append("endings: '%s' sonu eksik" % ending_id)
+	for product_id in config.retail_demand:
+		if not products.is_empty() and not products.has(product_id):
+			errors.append(
+				"config/game.json: retail.demand içinde bilinmeyen ürün '%s'" % product_id
+			)
 	for customer: CustomerDef in customers.values():
 		for product in customer.products:
 			if not products.has(product):

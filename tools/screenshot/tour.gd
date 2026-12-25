@@ -1,7 +1,7 @@
 extends SceneTree
 ## Geliştirici aracı: bütün pencerelerin ekran görüntüsünü sırayla alır (görsel kontrol için).
 ##   godot --path . --resolution 1600x900 -s tools/screenshot/tour.gd -- <klasör>
-## Çıktılar: gun_sonu, magaza, personel, dunya, oyun_sonu (.png). Oyun durumu araç içinde
+## Çıktılar: gun_sonu, magaza, personel, dunya, banka, oyun_sonu (.png). Oyun durumu araç içinde
 ## değiştirilir (para, gün, aşama); kayıt dosyasına dokunulmaz.
 
 const MAIN_SCENE := "res://src/main/main.tscn"
@@ -60,6 +60,10 @@ func _run() -> void:
 	_ui("WorldMapDialog").open()
 	await _shot("dunya")
 	_ui("WorldMapDialog").hide()
+	session.take_loan(25000)
+	_ui("BankDialog").open()
+	await _shot("banka")
+	_ui("BankDialog").hide()
 	session.finish(&"gizli_son", session.last_report)
 	await _shot("oyun_sonu")
 	quit()

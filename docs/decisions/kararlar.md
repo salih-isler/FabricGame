@@ -2,6 +2,11 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-25: Perakende mağazası, banka kredisi ve uzun oyun
+- **Karar (kullanıcı):** Üretilen ürünler fabrikanın yanındaki kendi mağazamızda satılır; ayrı bir taşıyıcı çalışan ürünleri elle götürür; fiyat sabit; müşteriler görünür; mağaza aynı ekranda fabrikanın yanında. Siparişler sürer (gün sonunda kargo). Kasa eksiye inmez; banka kredisi çekilir, para yetmezse otomatik acil kredi, sınır dolarsa iflas. Oyun uzun sürer: 28. gün sonu yok, oyun yalnız iflasla biter. İleride günlük hedefler gelecek.
+- **Sayılar (öneri):** sandalye malzeme ₺400 / satış ₺1.500, masa ₺800 / ₺2.800. Kullanıcı "ilk başlarda kolay para kazanılmasın" dedi: mağaza günde 4 müşteriyle açılır, her 3 günde +1, en çok 10 (itibarın her 20 puanı ±1); erken yerli siparişler toptan fiyatlı (mağaza fiyatının %65–100'ü, ilk hafta siparişleri ~%80); ileri aşama müşterileri ve ihracat iyi öder. Raf 20, taşıyıcı ₺800/gün, 2 ürün/sefer, 20 dk. Kredi ₺10k/25k/50k, faiz %12, vade 10 gün, acil kredi %25, sınır aşamaya göre ₺40k–400k. Babanın borcu 10 hafta, kademeli: ₺15k, 20k, 20k, 25k, 25k, 25k, 30k, 30k, 30k, 30k (toplam ₺250k). Simülasyon: büyüme botu 6/6 tohumda 8 haftayı dar kasayla atlatır; yatırım yapmayan oyuncu krediyle güç bela döner.
+- **Neden:** Kullanıcı yalnız siparişe bağlı ilerlemek istemedi; daha gerçekçi fiyatlar ve uzun süren bir ekonomi istedi.
+
 ## 2026-12-25: Hikaye kartları şimdilik kapalı, pencereler sırayla
 - **Karar:** `data/config/game.json` içinde `"story_enabled": false`. Yalnız 28. günün son kartları (`final` grubu) gelir. Kendiliğinden açılan pencereler (kart, gün sonu, teklifler) `PopupQueue` ile sırayla açılır: biri kapanınca sıradaki. Kullanıcı istedi: önce oynanışa odaklanılacak, hikayeye sonra dönülecek.
 - **Neden:** Kartlar ve teklifler üst üste açılıyordu; hikaye oynanışı denemeyi bölüyordu.

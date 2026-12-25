@@ -51,8 +51,28 @@ var orders_base: int
 var orders_per_stage: int
 ## İtibar 50'den her bu kadar sapmada günlük teklif sayısı bir artar/azalır.
 var orders_reputation_step: int
-## Hikaye kartları açık mı. Kapalıyken yalnız 28. günün son kartları ("final" grubu) gelir.
+## Hikaye kartları açık mı. Kapalıyken hiç kart gelmez; oyun yalnız iflasla biter.
 var story_enabled := true
+## Perakende mağazası: günlük müşteri (itibar 50'de), itibarın her retail_reputation_step
+## puanında ±1 müşteri, raf kapasitesi, taşıyıcı ve ürün başına müşteri ilgisi (ağırlık).
+var retail_customers_per_day := 0
+## Mağaza yeni açıldı: ilk gün bu kadar müşteri, her retail_growth_every_days günde bir kişi artar.
+var retail_customers_start := 0
+var retail_growth_every_days := 1
+var retail_reputation_step := 10
+var retail_shelf_capacity := 0
+var retail_carrier_name := ""
+var retail_carrier_wage := 0
+var retail_items_per_trip := 1
+var retail_trip_minutes := 20
+var retail_demand: Dictionary[StringName, int] = {}
+## Banka: çekilebilecek kredi tutarları, faiz (toplam, oran), vade (gün; her gün eşit taksit),
+## otomatik acil kredinin faizi ve aşamaya göre en fazla toplam borç.
+var bank_loan_options: Array[int] = []
+var bank_interest := 0.0
+var bank_term_days := 10
+var bank_emergency_interest := 0.0
+var bank_limit_by_stage: Array[int] = []
 ## Oyun başındaki kasa (₺).
 var starting_money: int
 ## Malzeme alırken kasanın inebileceği en düşük değer: -credit_limit (₺).
@@ -100,6 +120,10 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 	config.orders_base = reader.read_int(generation, "base_offers", 0, 20)
 	config.orders_per_stage = reader.read_int(generation, "per_stage", 0, 20)
 	config.orders_reputation_step = reader.read_int(generation, "reputation_step", 1, 100)
+	if data.has("bank"):
+		_read_bank(config, reader.read_dict(data, "bank"), reader)
+	if data.has("retail"):
+		_read_retail(config, reader.read_dict(data, "retail"), reader)
 	if data.has("story_enabled"):
 		if data["story_enabled"] is bool:
 			config.story_enabled = data["story_enabled"]
@@ -116,3 +140,32 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 	if config.work_start >= config.work_end:
 		reader.add_error("'work_start' 'work_end'den önce olmalı")
 	return config
+
+
+static func _read_retail(config: GameConfig, retail: Dictionary, reader: DataReader) -> void:
+	config.retail_customers_per_day = reader.read_int(retail, "customers_per_day", 0, 1000)
+	config.retail_customers_start = config.retail_customers_per_day
+	if retail.has("customers_start"):
+		config.retail_customers_start = reader.read_int(retail, "customers_start", 0, 1000)
+	if retail.has("growth_every_days"):
+		config.retail_growth_every_days = reader.read_int(retail, "growth_every_days", 1, 365)
+	config.retail_reputation_step = reader.read_int(retail, "reputation_step", 1, 100)
+	config.retail_shelf_capacity = reader.read_int(retail, "shelf_capacity", 0, 10000)
+	var carrier := reader.read_dict(retail, "carrier")
+	config.retail_carrier_name = reader.read_string(carrier, "name")
+	config.retail_carrier_wage = reader.read_int(carrier, "wage", 0, 100000)
+	config.retail_items_per_trip = reader.read_int(carrier, "items_per_trip", 1, 100)
+	config.retail_trip_minutes = reader.read_int(carrier, "trip_minutes", 2, 600)
+	var demand := reader.read_dict(retail, "demand")
+	for product_id in demand:
+		config.retail_demand[StringName(product_id)] = reader.read_int(demand, product_id, 0, 1000)
+
+
+static func _read_bank(config: GameConfig, bank: Dictionary, reader: DataReader) -> void:
+	for value in reader.read_array(bank, "loan_options"):
+		config.bank_loan_options.append(int(value))
+	config.bank_interest = reader.read_float(bank, "interest", 0.0, 5.0)
+	config.bank_term_days = reader.read_int(bank, "term_days", 1, 365)
+	config.bank_emergency_interest = reader.read_float(bank, "emergency_interest", 0.0, 5.0)
+	for value in reader.read_array(bank, "limit_by_stage"):
+		config.bank_limit_by_stage.append(int(value))

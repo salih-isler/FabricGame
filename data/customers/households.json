@@ -5,6 +5,6 @@
   "products": ["table", "coffee_table", "shelf", "wardrobe", "tv_unit", "sofa", "armchair"],
   "quantity": [1, 4],
   "due_days": [2, 4],
-  "price_factor": [1, 1.2],
+  "price_factor": [0.9, 1.0],
   "descriptions": ["Yeni evli bir çift evini döşüyor.", "Taşınan bir aile acele ediyor."]
 }

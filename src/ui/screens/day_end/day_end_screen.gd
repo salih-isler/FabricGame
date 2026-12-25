@@ -68,13 +68,29 @@ func show_report(report: DayReport) -> void:
 			GOOD_COLOR
 		)
 	if report.deliveries.is_empty():
-		_add_line("Bugün teslimat yok", "", Color.WHITE)
+		_add_line("Bugün sipariş teslimatı yok", "", Color.WHITE)
+	if report.retail_income > 0:
+		_add_line(
+			"Mağaza satışı: %s" % _counts_text(report.retail_sold),
+			UiFormat.signed_money(report.retail_income),
+			GOOD_COLOR
+		)
+	if not report.retail_missed.is_empty():
+		_add_line("Mağazada bulamayan: %s" % _counts_text(report.retail_missed), "", BAD_COLOR)
 	_add_line("Maaşlar", UiFormat.signed_money(-report.wages), Color.WHITE)
 	_add_line("Malzeme", UiFormat.signed_money(-report.materials), Color.WHITE)
 	if report.other != 0:
 		_add_line("Diğer (olaylar)", UiFormat.signed_money(report.other), Color.WHITE)
 	if report.investments > 0:
 		_add_line("Yatırım", UiFormat.signed_money(-report.investments), Color.WHITE)
+	if report.loan_taken > 0:
+		_add_line("Çekilen kredi", UiFormat.signed_money(report.loan_taken), Color.WHITE)
+	if report.emergency_loan > 0:
+		_add_line(
+			"Acil kredi (para yetmedi)", UiFormat.signed_money(report.emergency_loan), BAD_COLOR
+		)
+	if report.loan_payment > 0:
+		_add_line("Kredi taksiti", UiFormat.signed_money(-report.loan_payment), Color.WHITE)
 	if report.installment > 0:
 		if report.installment_paid:
 			_add_line("Borç taksiti", UiFormat.signed_money(-report.installment), Color.WHITE)
@@ -96,6 +112,16 @@ func show_report(report: DayReport) -> void:
 	UiAnim.open(self)
 
 
+## "6 Sandalye, 2 Masa" gibi.
+func _counts_text(counts: Dictionary[StringName, int]) -> String:
+	var parts: Array[String] = []
+	for product_id in IdSort.sorted(counts.keys()):
+		var product := _session.data.products.get(product_id) as ProductDef
+		var name := product.display_name if product != null else String(product_id)
+		parts.append("%d %s" % [counts[product_id], name])
+	return ", ".join(parts)
+
+
 func _add_line(text: String, value: String, color: Color) -> void:
 	var row := HBoxContainer.new()
 	var left := Label.new()
@@ -113,7 +139,7 @@ func _add_line(text: String, value: String, color: Color) -> void:
 
 
 func _on_day_closed(report: DayReport) -> void:
-	if report.installment > 0 and not report.installment_paid:
+	if report.bankrupt:
 		return
 	if popups == null:
 		show_report(report)

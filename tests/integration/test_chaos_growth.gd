@@ -2,7 +2,7 @@ extends GutTest
 ## Büyüme kaosu: parası bol rastgele bir oyuncu dört haftanın tamamını oynar ve oyunun her
 ## köşesine dokunur: makine alır, aşama atlar, eklenti alır, işe alır ve çıkarır, yöneticiler
 ## tutar, yan hak geri alır, fuara katılır, kaydedip yükler. Motor hatası çıkmamalı, değişmezler
-## bozulmamalı ve oyun bir sonla bitmeli.
+## bozulmamalı ve parası bol oyuncu batmamalı.
 
 const SEEDS: Array[int] = [11, 22, 33, 44, 55]
 const DAYS := 28
@@ -21,8 +21,11 @@ func test_rich_random_player_plays_four_weeks() -> void:
 			if session.is_over:
 				break
 			session = _play_day(session, dice, data, touched)
-		assert_true(session.is_over, "Tohum %d: 28. günde oyun bitmedi" % seed_value)
-		assert_true(data.endings.has(session.ending_id), "Tohum %d: bilinmeyen son" % seed_value)
+		# Uzun oyun: hikaye kapalıyken oyun yalnız iflasla biter; parası bol oyuncu batmaz.
+		assert_false(
+			session.is_over,
+			"Tohum %d: parası bol oyuncu batmamalı (%s)" % [seed_value, session.ending_id]
+		)
 		gut.p(
 			(
 				"Tohum %d: gün %d, son %s, %s"

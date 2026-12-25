@@ -13,6 +13,8 @@ func before_each() -> void:
 	_session = GameSession.new(1, GameData.load_from(GameData.DEFAULT_ROOT))
 	# Görüntü testleri işçiden bağımsız: her istasyon reçete hızında çalışsın.
 	_session.production.workers = null
+	# Depo sayısı ölçülüyor: taşıyıcı ürünleri mağazaya götürmesin.
+	_session.data.config.retail_shelf_capacity = 0
 	_workshop = WORKSHOP_SCENE.instantiate()
 	_panel = PANEL_SCENE.instantiate()
 	add_child_autofree(_workshop)

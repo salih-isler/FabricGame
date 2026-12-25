@@ -1,10 +1,12 @@
 extends GutTest
-## Dört haftayı büyüme botuyla oynatır (görev 5.5 dengesi). Bot sıradan ama tutarlı bir oyuncudur:
-## bütün teklifleri alır, taksit parasını ayırır, darboğaz makineden ek alır, boş tezgahlara işçi
-## tutar, parası yettikçe eklenti ve büyüme alır. Beklenti: çoğu tohumda 28. günün sonuna
-## ulaşılır ve hikaye bir sonla kapanır; hiçbir şey yapmayan oyuncu ilk taksitte batar.
+## Uzun oyunun dengesi: büyüme botu sekiz hafta oynar. Bot sıradan ama tutarlı bir oyuncudur:
+## kapasitesine sığan teklifleri alır, siparişler ve mağaza için üretir, kasa azalınca kredi
+## çeker, taksit parasını ayırır, darboğaz makineden ek alır, boş tezgahlara işçi tutar, parası
+## yettikçe eklenti ve büyüme alır. Beklenti: çoğu tohumda sekiz hafta iflas edilmez.
 
-const DAYS := 28
+const DAYS := 56
+const LOW_CASH := 6000
+const LOAN_AMOUNT := 10000
 const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6]
 const WEEK_SIM := preload("res://tests/integration/test_week_simulation.gd")
 ## Yatırımdan sonra kasada en az bu kadar (taksit payına ek) kalsın.
@@ -40,6 +42,8 @@ func _play_growth(session: GameSession) -> Dictionary:
 		_resolve_story(session)
 		if session.is_over:
 			break
+		if session.economy.money < LOW_CASH:
+			session.take_loan(LOAN_AMOUNT)
 		_accept_within_capacity(session)
 		_invest(session, log)
 		_staff(session, log)
@@ -116,6 +120,25 @@ func _release_by_due(session: GameSession) -> void:
 			session.release_product(product_id)
 			covered[product_id] += 1
 		covered[product_id] -= want
+	_release_for_store(session, limit)
+
+
+## Mağaza için: rafta + depoda + yolda, müşteri ilgisi kadar ürün olsun.
+func _release_for_store(session: GameSession, limit: int) -> void:
+	var wanted := session.retail.wanted_products(session.facility.stage)
+	for product_id in IdSort.sorted(wanted.keys()):
+		var have := (
+			session.production.finished_count(product_id)
+			- session.economy.demand_for(product_id)
+			+ session.production.in_production_count(product_id)
+			+ session.retail.shelf_count(product_id)
+			+ session.retail.carrier_load.count(product_id)
+		)
+		while (
+			have < wanted[product_id] and _wip(session) < limit and session.can_release(product_id)
+		):
+			session.release_product(product_id)
+			have += 1
 
 
 func _wip(session: GameSession) -> int:
@@ -229,7 +252,7 @@ func _empty_stations(session: GameSession) -> Array[StringName]:
 	return empty
 
 
-func test_growth_player_reaches_an_ending() -> void:
+func test_growth_player_survives_eight_weeks() -> void:
 	var finished := 0
 	for seed_value in SEEDS:
 		var session := GameSession.new(seed_value, GameData.load_from(GameData.DEFAULT_ROOT))
@@ -254,6 +277,6 @@ func test_growth_player_reaches_an_ending() -> void:
 				)
 			)
 		)
-		if session.is_over and session.ending_id != GameSession.ENDING_BANKRUPT:
+		if not session.is_over:
 			finished += 1
-	assert_gte(finished, SEEDS.size() - 1, "Büyüyen oyuncu çoğu tohumda dört haftayı bitirmeli")
+	assert_gte(finished, SEEDS.size() - 1, "Büyüyen oyuncu çoğu tohumda sekiz hafta batmamalı")

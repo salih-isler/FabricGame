@@ -5,6 +5,8 @@ extends GutTest
 
 const WEEK := 7
 const SEEDS: Array[int] = [1, 2, 3, 4, 5]
+const LOW_CASH := 6000
+const LOAN_AMOUNT := 10000
 
 
 ## Mantıklı oyuncu: bütün teklifleri kabul eder, işçileri güçlü yanlarına koyar,
@@ -20,6 +22,9 @@ func _play_sensible(session: GameSession, days: int) -> void:
 		_resolve_story(session)
 		for offer in session.economy.offers.duplicate():
 			session.economy.accept(offer.id)
+		# Kasa azalınca malzeme alabilmek için kredi çeker (kasa eksiye inemez).
+		if session.economy.money < LOW_CASH:
+			session.take_loan(LOAN_AMOUNT)
 		session.start_day()
 		while session.time.phase == TimeSystem.Phase.WORKDAY and not session.is_over:
 			if session.time.minute_of_day % 30 == 0:

@@ -68,8 +68,8 @@ func test_day_close_delivers_and_pays_wages() -> void:
 	_finish_day()
 	var report := _session.last_report
 	assert_signal_emitted(_session, "day_closed")
-	assert_eq(report.income, 2 * 2500)
-	assert_eq(report.wages, 1300 + 900 + 1100 + 1100)
+	assert_eq(report.income, 2 * _data.orders[&"day1_kose_kafe"].unit_price)
+	assert_eq(report.wages, 1300 + 900 + 1100 + 1100 + _data.config.retail_carrier_wage)
 	assert_eq(_session.economy.money, before + report.income - report.wages)
 	assert_eq(_session.economy.accepted[0].delivered, 2)
 	assert_eq(_session.production.finished_count(&"chair"), 0, "Teslim edilenler stoktan çıkar")

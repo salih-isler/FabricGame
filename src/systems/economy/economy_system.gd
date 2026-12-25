@@ -48,6 +48,8 @@ var _data: GameData
 var _materials_today := 0
 var _investments_today := 0
 var _other_today := 0
+var _retail_today := 0
+var _loans_today := 0
 var _rejected_seen := 0
 
 
@@ -134,6 +136,18 @@ func pay_materials(product: ProductDef) -> bool:
 
 ## Hikaye sonuçlarından gelen para değişimi (indirim, tamir, yemek...). Gün sonu raporunda
 ## "Diğer" olarak görünür.
+## Mağazada yapılan satış: para hemen kasaya girer, gün sonu raporunda ayrı satırdır.
+func record_retail_sale(amount: int) -> void:
+	_change_money(amount)
+	_retail_today += amount
+
+
+## Oyuncunun çektiği kredi: para kasaya girer, gün sonu raporunda ayrı satırdır.
+func receive_loan(amount: int) -> void:
+	_change_money(amount)
+	_loans_today += amount
+
+
 func adjust_money(amount: int) -> void:
 	_change_money(amount)
 	_other_today += amount
@@ -160,14 +174,26 @@ func demand_for(product_id: StringName) -> int:
 ## Gün sonu: teslimat, maaş, taksit, süresi geçen siparişler ve rapor.
 ## delivery_capacity: o gün en fazla kaç ürün teslim edilebilir (negatifse sınırsız).
 ## payroll: günün toplam maaş ve yan hak gideri.
+## bank verilirse kredi taksitleri ödenir; para yetmezse sınır elverdikçe acil kredi açılır.
 func close_day(
-	day: int, production: ProductionSystem, payroll: int, delivery_capacity: int = -1
+	day: int,
+	production: ProductionSystem,
+	payroll: int,
+	delivery_capacity: int = -1,
+	bank: BankSystem = null,
+	stage: int = 1
 ) -> DayReport:
 	var report := DayReport.new()
 	report.day = day
-	report.money_start = money + _materials_today + _investments_today - _other_today
+	report.money_start = (
+		money + _materials_today + _investments_today - _other_today - _retail_today - _loans_today
+	)
+	report.loan_taken = _loans_today
+	_loans_today = 0
 	report.other = _other_today
 	_other_today = 0
+	report.retail_income = _retail_today
+	_retail_today = 0
 	report.materials = _materials_today
 	report.investments = _investments_today
 	_materials_today = 0
@@ -215,21 +241,40 @@ func close_day(
 			_change_money(amount)
 	report.reputation = reputation
 	report.wages = payroll
-	_change_money(-report.wages)
-
-	if _data.config.debt_installments.has(day):
-		report.installment = _data.config.debt_installments[day]
-		if money >= report.installment:
-			report.installment_paid = true
-			_change_money(-report.installment)
+	report.installment = _data.config.debt_installments.get(day, 0)
+	_pay_obligations(report, bank, stage)
 
 	offers.clear()
 	report.money_end = money
 	offers_changed.emit()
 	orders_changed.emit()
-	if report.installment > 0 and not report.installment_paid:
+	if report.bankrupt:
 		bankrupt.emit(report)
 	return report
+
+
+## Maaş, kredi taksitleri ve borç taksidi. Kasa yetmezse acil kredi denenir; o da olmazsa
+## hiçbiri ödenmez ve rapor iflas olarak işaretlenir. Kasa hiçbir zaman eksiye inmez.
+func _pay_obligations(report: DayReport, bank: BankSystem, stage: int) -> void:
+	var loan_due := bank.daily_due() if bank != null else 0
+	var total_due := report.wages + loan_due + report.installment
+	var new_loan: BankSystem.Loan = null
+	if money < total_due and bank != null:
+		var amount := BankSystem.emergency_amount(total_due - money)
+		new_loan = bank.borrow(amount, stage, true)
+		if new_loan != null:
+			report.emergency_loan = amount
+			_change_money(amount)
+	if money < total_due:
+		report.bankrupt = true
+		return
+	_change_money(-report.wages)
+	if bank != null:
+		report.loan_payment = bank.pay_day(new_loan)
+		_change_money(-report.loan_payment)
+	if report.installment > 0:
+		report.installment_paid = true
+		_change_money(-report.installment)
 
 
 ## İhracat sevkiyatı: ödeme nakliye süresi (ve olası gecikme) sonunda gelir.

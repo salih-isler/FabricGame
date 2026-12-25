@@ -52,7 +52,11 @@ static func to_dict(session: GameSession) -> Dictionary:
 			"knowledge": str(session.knowledge.rng.state),
 			"hiring": str(session.hiring.rng.state),
 			"economy": str(session.economy.rng.state),
+			"retail": str(session.retail.rng.state),
 		},
+		"retail": _retail_to_dict(session.retail),
+		"loans":
+		session.bank.loans.map(func(loan: BankSystem.Loan) -> Dictionary: return loan.to_dict()),
 		"time":
 		{
 			"day": time.day,
@@ -108,6 +112,7 @@ static func from_dict(save: Dictionary, data: GameData = null) -> GameSession:
 	session.knowledge.rng.state = int(rng.get("knowledge", "0"))
 	session.hiring.rng.state = int(rng.get("hiring", str(session.hiring.rng.state)))
 	session.economy.rng.state = int(rng.get("economy", str(session.economy.rng.state)))
+	session.retail.rng.state = int(rng.get("retail", str(session.retail.rng.state)))
 
 	var time_data: Dictionary = save.get("time", {})
 	session.time.day = int(time_data.get("day", 1))
@@ -121,6 +126,10 @@ static func from_dict(save: Dictionary, data: GameData = null) -> GameSession:
 	_load_people(session, save.get("people", {}))
 	_load_workers(session, save.get("workers", {}))
 	_load_knowledge(session, save.get("knowledge", {}))
+	_load_retail(session.retail, save.get("retail", {}))
+	session.bank.loans.clear()
+	for raw in save.get("loans", []):
+		session.bank.loans.append(BankSystem.Loan.from_dict(raw))
 
 	session.effects.effects.clear()
 	for raw in save.get("effects", []):
@@ -146,6 +155,43 @@ static func from_dict(save: Dictionary, data: GameData = null) -> GameSession:
 	session.is_over = save.get("is_over", false) == true
 	session.ending_id = StringName(save.get("ending", ""))
 	return session
+
+
+static func _retail_to_dict(retail: RetailSystem) -> Dictionary:
+	return {
+		"shelf": _counts_to_dict(retail.shelf),
+		"carrier_phase": retail.carrier_phase,
+		"carrier_minutes_left": retail.carrier_minutes_left,
+		"carrier_load": _strings(retail.carrier_load),
+		"sold_today": _counts_to_dict(retail.sold_today),
+		"missed_today": _counts_to_dict(retail.missed_today),
+		"income_today": retail.income_today,
+	}
+
+
+static func _load_retail(retail: RetailSystem, raw: Dictionary) -> void:
+	_counts_from_dict(retail.shelf, raw.get("shelf", {}))
+	retail.carrier_phase = int(raw.get("carrier_phase", 0)) as RetailSystem.CarrierPhase
+	retail.carrier_minutes_left = int(raw.get("carrier_minutes_left", 0))
+	retail.carrier_load.assign(
+		raw.get("carrier_load", []).map(func(p: String) -> StringName: return StringName(p))
+	)
+	_counts_from_dict(retail.sold_today, raw.get("sold_today", {}))
+	_counts_from_dict(retail.missed_today, raw.get("missed_today", {}))
+	retail.income_today = int(raw.get("income_today", 0))
+
+
+static func _counts_to_dict(counts: Dictionary) -> Dictionary:
+	var result := {}
+	for key in counts:
+		result[String(key)] = counts[key]
+	return result
+
+
+static func _counts_from_dict(target: Dictionary, raw: Dictionary) -> void:
+	target.clear()
+	for key in raw:
+		target[StringName(key)] = int(raw[key])
 
 
 static func _ids(items: Array) -> Array:
