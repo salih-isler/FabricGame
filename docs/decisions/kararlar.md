@@ -2,6 +2,10 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-25: Kapalı mağaza binası, önde satış, satış görevlisi, sade yollar
+- **Karar (kullanıcı):** Mağazanın içi görünmesin; çatılı ve tabelalı kapalı bir bina olsun, satış önünde gerçekleşsin; orada çalıştırılabilecek bir kişi sonradan elde edilsin. Yollar binaların içinden geçmesin, üst üste binmesin.
+- **Uygulama:** Mağaza fabrikanın önüyle aynı hizada, ana yola bakar; teşhir rafları ve kasa önündeki meydanda. Satış görevlisi (Esra) 5. günden itibaren Mağaza penceresinden işe alınır: günlük ₺900, %40 daha çok müşteri (öneri); tezgahın arkasında durur. Yollar: tek ana yol + rampadan inen kısa kamyon yolu; önce kaldırımlar, sonra asfalt çizilir. Fabrikanın yan kapısı mağazaya bakar.
+
 ## 2026-12-25: Görsel yenilik ve makine deposu
 - **Karar (kullanıcı):** Fabrika daha fabrikaya benzesin: beton zemin, az pencere, bir köşede kargo bölümü; kamyon geri geri gelip siparişleri yükler. Satın alınan makineler önce sağdaki slotta (depo) bekler, sürükle-bırak ile yerleştirilir. Çalışan özellik çubukları değer kadar yeşil dolar.
 - **Dış dünya ve dört duvar (kullanıcı):** Fabrika ve mağaza dört duvarlı; içerisi görünsün diye ön duvarlar alçak (kesit görünümü) ve derinlik sırasına göre çizilir. Rampada, fabrikanın mağazaya bakan yan kapısında ve mağaza girişinde boşluk var. Çevrede çimen, yollar (ana yol, mağaza sokağı, doğu yolu, kamyon yolu), kaldırımlar, evler ve ağaçlar; kamera dışarıyı da gezebilir.
