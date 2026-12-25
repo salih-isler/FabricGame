@@ -21,8 +21,11 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `morale` | nesne | `speed_effect`, `defect_effect` (moral 50'den sapmanın etkisi), `daily_drift` (gece olağan morale yaklaşma), `overwork_penalty` |
 | `knowledge` | nesne | Tahmini değerler: `initial_width`, `min_width`, `observe_minutes` (bu kadar izlemede bir daralır), `shrink`, `afternoon_start` (dayanıklılık bu saatten sonra gözlenir), `reveal_minutes` (değer başına: 0 = baştan bilinir, -1 = izlemeyle açılmaz) |
 | `starting_money`, `credit_limit` | sayı | Başlangıç kasası; malzeme alırken inilebilecek en düşük kasa (-credit_limit) |
-| `debt_installments` | liste | `{ "day": 7, "amount": 40000 }`: o günün sonunda ödenemezse iflas |
+| `debt_installments` | liste | `{ "day": 7, "amount": 36000 }`: o günün sonunda ödenemezse iflas |
 | `defect_fix_chance` | ondalık (0–1) | "fixes_others_defects" özellikli işçinin gelen hatayı düzeltme olasılığı |
+| `stages` | liste | Büyüme aşamaları: `stage`, `name`, `size` (ızgara), `price`, `description` |
+| `storage_base`, `delivery_base` | sayı | Eklentisiz depo ve günlük teslimat kapasitesi |
+| `order_generation` | nesne | `from_day` (üretilen tekliflerin başladığı gün), `base_offers`, `per_stage`, `reputation_step` (itibar 50'den her bu kadar sapmada ±1 teklif) |
 
 ## config/workshop_layout.json
 
@@ -94,7 +97,8 @@ Yeni bir hikaye olayı kod değişmeden bu klasöre bir dosya eklenerek yazılı
 | --- | --- | --- |
 | `id` | metin | Dosya adıyla aynı |
 | `trigger` | nesne | `{ "day": 3, "when": "morning" }`; `when`: `morning` (gün başında) ya da `evening` (gün sonu raporundan sonra) |
-| `requires` | nesne (isteğe bağlı) | Koşullar: `flag`, `not_flag`, `min_rejected`, `max_rejected`, `min_money` |
+| `requires` | nesne (isteğe bağlı) | Koşullar (hepsi tutmalı): `flag`, `not_flag`, `min_rejected`, `max_rejected`, `min_money`, `min_stage`, `max_stage`, `min_originals`, `max_originals` (ilk dört ustadan kalan), `min_morale` (ortalama), `min_reputation` |
+| `group`, `priority` | metin, sayı (isteğe bağlı) | Aynı gün ve anda aynı gruptaki olaylardan yalnız koşulu tutan en yüksek öncelikli olan gelir (ör. 28. günün `final` sonları) |
 | `speaker`, `portrait` | metin, renk | Konuşan ve geçici portre rengi |
 | `title`, `text` | metin | Kartın başlığı ve metni |
 | `choices` | liste | Her seçenek: `text`, `result` (seçince gösterilen metin), `requires` (isteğe bağlı, tutmazsa seçenek kilitli), `effects` |
@@ -111,6 +115,7 @@ Yeni bir hikaye olayı kod değişmeden bu klasöre bir dosya eklenerek yazılı
 | `station_downtime` | `station`, `minutes` | İstasyonu bu kadar iş dakikası durdurur (arıza) |
 | `reveal` | `worker`, `stat`, `width` | Bir işçinin değerini açar/daraltır |
 | `end_game` | `ending` | Oyunu `endings/` içindeki sonla bitirir |
+| `reputation` | `amount` | İtibarı değiştirir (0–100) |
 
 Siparişler de `requires` alabilir (ör. `{ "not_flag": "kose_kafe_kizgin" }`).
 
@@ -128,8 +133,9 @@ Söz verilip geri alınırsa moral düşer.
 
 ## manager_classes/*.json
 
-Yönetici sınıfları: `id`, `name`, `description`, `effects` (ör. `defect` çarpanı, `observation`
-çarpanı, `work_minutes` ek mesai, `extra_offers`, `morale_per_day`).
+Yönetici sınıfları: `id`, `name`, `description`, `effects`: `speed`, `defect`, `fatigue` (çarpan),
+`morale_per_day`, `extra_offers`, `work_minutes_bonus` (ek mesai dakikası), `observation` (izleme
+çarpanı).
 
 ## candidates/*.json
 

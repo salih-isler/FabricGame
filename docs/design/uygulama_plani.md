@@ -111,8 +111,8 @@ Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/y
 | 5.2 görsel cila | Tamam: ürün biçimleri, duvar saati, takvim, fotoğraf (çizimler hâlâ kodla) |
 | 5.3 ses | Tamam: sentezlenmiş 14 efekt + müzik döngüsü |
 | 5.4 öğretici ve ayarlar | Tamam |
-| 5.5 denge | Tamam (öneri sayılarla): 28 günlük büyüme botu 6/6 tohumda bitiriyor |
-| 5.6 yayın hazırlığı | Belgeler ve görseller hazır; AAB, yayın anahtarı ve Play Console kullanıcı kararı |
+| 5.5 denge | Tamam, değerler onaylandı: 28 günlük büyüme botu 6/6 tohumda bitiriyor |
+| 5.6 yayın hazırlığı | Belgeler, görseller ve CI'da AAB hazır; yayın anahtarı ve Play Console kullanıcıda |
 
 **Kalite güvencesi**
 - 7 günlük simülasyon: mantıklı oyuncu 5 tohumda da ilk haftayı atlatır; hiçbir şey yapmayan 7. gün iflas eder.
@@ -125,5 +125,4 @@ Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/y
 - Bazı gizli özellikler (`slacks_when_unwatched`, `talks_to_rival`, `fast_learner`) mekanik olarak etkisiz; şimdilik hikaye kartlarıyla temsil ediliyor.
 - Çizimler ve sesler geçici (kodla çizim, sentez ses); gerçek sanat istenirse ayrı karar.
 - İşçiler düz çizgide yürür (yol bulma yok).
-- Bütün denge sayıları öneridir.
 - GUT'un resmi 4.8 sürümü yok (9.7.1, 4.7 için); şimdilik sorunsuz.

@@ -12,7 +12,7 @@ gerektirir. CLAUDE.md kuralı gereği Claude bunları tek başına yapmaz.
 - [x] **[Hazır]** 253 otomatik test; 6 tohumda 28 günlük denge simülasyonu geçiyor.
 - [x] **[Hazır]** Kayıt sistemi: otomatik kayıt, "Devam et".
 - [ ] **[Sen]** Oyunu baştan sona bir kez oynayıp (görev 2.8) zorluk ve metinleri onayla.
-      Denge sayıları "öneri"dir (aşağıda bölüm 5).
+      Denge sayıları onaylandı (bölüm 5); oyuncu denemesi yine de değiştirebilir.
 
 ## 2. Android derlemesi
 
@@ -37,10 +37,13 @@ kararlardır ve indirme gerektirir, bu yüzden hazırlanmadı:
 - [ ] **[Sen]** Yayın (release) anahtarı: debug anahtarından ayrı, kaybedilirse uygulama bir daha
       güncellenemez. Play App Signing kullanılması önerilir (Google asıl anahtarı saklar, sen
       yalnız yükleme anahtarını tutarsın).
-- [ ] **[Sen, teknoloji kararı]** AAB için Godot'un **Gradle derlemesi** gerekir: Android derleme
-      şablonu projeye kurulur (`android/` klasörü) ve CI'da Gradle çalışır. Bu yeni bir indirme
-      ve kalıcı bir proje değişikliğidir; onay verirsen CI'a `--export-release` + AAB işi
-      eklenir. O zamana kadar APK ile dahili test yapılabilir.
+- [x] **[Hazır]** AAB: CI'daki "Android AAB (Google Play)" işi Gradle ile AAB üretir (Actions →
+      `fabric-game-aab-debug` ya da `fabric-game-aab-release`). Android derleme şablonu CI'da kurulur.
+- [ ] **[Sen]** Release AAB için yükleme anahtarını oluşturup GitHub'a üç secret ekle:
+      `ANDROID_RELEASE_KEYSTORE_BASE64` (keystore dosyasının base64'ü),
+      `ANDROID_RELEASE_KEYSTORE_USER` (alias), `ANDROID_RELEASE_KEYSTORE_PASSWORD`.
+      Örnek: `keytool -genkeypair -keystore fabricgame-upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000`
+      Bu dosyayı ve şifreyi kaybetme; yedekle.
 - [ ] **[Sen]** Hedef API düzeyi: Play'in o yılki asgari `targetSdk` şartını kontrol et;
       Godot 4.8 şablonunun varsayılanı genelde güncel şarta uyar.
 
@@ -63,11 +66,11 @@ kararlardır ve indirme gerektirir, bu yüzden hazırlanmadı:
 - [ ] **[Sen]** Veri güvenliği formu: "Veri toplanmıyor, paylaşılmıyor."
 - [ ] **[Sen]** Kategori: Oyun → Simülasyon. Reklam: yok. Uygulama içi satın alma: yok.
 
-## 5. Denge önerileri (onayın gerekir)
+## 5. Denge değerleri (onaylandı, 2026-12-25)
 
 Bunlar `data/config/game.json` ve veri dosyalarındadır; oynayınca değiştirmek kolaydır.
 
-| Değer | Öneri | Neden |
+| Değer | Karar | Neden |
 |---|---|---|
 | Taksitler (7/14/21/28. gün) | 36k / 42k / 60k / 80k | Önceki 50k/70k/90k ile dikkatli oynayan bot bile 14. günde batıyordu |
 | Hasan Usta hastalığı | 2 gün, hız %40 | %5 hızda hat tamamen duruyordu |

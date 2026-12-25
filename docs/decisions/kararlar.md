@@ -2,6 +2,16 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-25: Denge değerleri onaylandı
+- **Karar:** Taksitler 36k / 42k / 60k / 80k (7/14/21/28. gün); Hasan Usta hastalığı 2 gün %40 hız; 8 yeni işçi adayı (gün 8–24). Kullanıcı onayladı.
+- **Neden:** 28 günlük büyüme botu eski değerlerle (50k/70k/90k) 14. günde batıyordu; yenileriyle 6/6 tohum dört haftayı bitiriyor.
+- **Alternatif:** Eski taksitler ve daha güçlü ürün fiyatları.
+
+## 2026-12-25: Google Play için AAB, Gradle derlemesi CI'da
+- **Karar:** `export_presets.cfg` içinde ikinci ön ayar "Android AAB" (Gradle, AAB). Android derleme şablonu repoya konmaz; CI `--install-android-build-template` ile her derlemede kurar. `ANDROID_RELEASE_KEYSTORE_BASE64`, `_USER`, `_PASSWORD` secret'ları varsa release AAB, yoksa debug AAB üretilir. Kullanıcı onayladı.
+- **Neden:** Play Store AAB ister; şablonu repoda tutmak yüzlerce dosya ve şablon güncellemelerinde elle bakım demek.
+- **Alternatif:** `android/` klasörünü repoda tutmak (yerelde de AAB alınabilir, ama bakım yükü).
+
 ## 2026-12-25: Kullanıcı onayı bekleyen öneriler (akışlı modda alındı)
 - **Denge:** başlangıç kasası 6.000₺, kredi sınırı 10.000₺, ilk taksit 7. gün 36.000₺ (40.000₺ ile mantıklı oyuncu yorgunluk ve olaylarla bir tohumda batıyordu), hata tabanı %30, yorgunluk ve moral katsayıları `data/config/game.json`'da.
 - **Hikaye:** ilk 7 günün 8 olayı ve 3 son (iflas, satış, ilk hafta bitti) tasarım belgesindeki taslağa göre yazıldı; metinler ve seçenekler öneridir.
