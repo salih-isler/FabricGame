@@ -14,6 +14,7 @@ const DAY_END_DELAY := 2.2
 @onready var _side_menu: SideMenu = $UI/SideMenu
 @onready var _intro: IntroScreen = $UI/IntroScreen
 @onready var _bank_dialog: BankDialog = $UI/BankDialog
+@onready var _machine_slots: MachineSlots = $UI/MachineSlots
 @onready var _offers_dialog: OffersDialog = $UI/OffersDialog
 @onready var _shop_dialog: ShopDialog = $UI/ShopDialog
 @onready var _people_dialog: PeopleDialog = $UI/PeopleDialog
@@ -105,7 +106,11 @@ func _build(session: GameSession) -> void:
 	)
 	_game_over_screen.restart_requested.connect(_on_restart_requested)
 	_workshop.world_resized.connect(_on_world_resized)
-	_shop_dialog.machine_purchase_requested.connect(_selection.begin_placement)
+	_machine_slots.bind(session)
+	_machine_slots.drag_started.connect(_selection.begin_drag)
+	_machine_slots.drag_moved.connect(_selection.drag_to)
+	_machine_slots.drag_dropped.connect(_selection.drop_at)
+	_machine_slots.slot_tapped.connect(_selection.begin_placement)
 	_selection.placement_changed.connect(_on_placement_changed)
 	_selection.placement_failed.connect(_toast.show_message)
 	_placement_banner.get_node("%CancelButton").pressed.connect(_selection.cancel_placement)
@@ -159,8 +164,7 @@ func _on_placement_changed(type_id: StringName) -> void:
 	if type_id != &"":
 		var station := Game.session.data.stations[type_id]
 		_placement_banner.get_node("%Label").text = (
-			"%s (%s): yeşil bir hücreye dokun"
-			% [station.display_name, UiFormat.money(station.price)]
+			"%s: yeşil bir hücreye dokun" % station.display_name
 		)
 
 

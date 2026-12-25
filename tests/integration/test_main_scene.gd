@@ -193,3 +193,23 @@ func test_bank_dialog_takes_loan() -> void:
 	assert_eq(_session().economy.money, before + amount)
 	assert_gt(_session().bank.debt(), 0)
 	assert_eq(dialog.get_node("%Loans").get_child_count(), 1, "Açık kredi listelenir")
+
+
+func test_machine_drag_from_slot_to_floor() -> void:
+	var session := _session()
+	session.economy.money = 100000
+	var slots: MachineSlots = _main.get_node("UI/MachineSlots")
+	assert_false(slots.visible, "Depo boşken slot görünmez")
+	assert_true(session.purchase_machine(&"assembly"))
+	assert_true(slots.visible)
+	assert_not_null(slots.slot_button(&"assembly"))
+	var workshop: Workshop = _main.get_node("Workshop")
+	var cell := session.facility.free_cells()[0]
+	var world := workshop.to_global(workshop.grid.cell_to_world(cell))
+	var screen := workshop.get_viewport().get_canvas_transform() * world
+	assert_eq(workshop.screen_to_cell(screen), cell, "Ekran ↔ hücre dönüşümü")
+	slots.drag_started.emit(&"assembly")
+	slots.drag_moved.emit(&"assembly", screen)
+	slots.drag_dropped.emit(&"assembly", screen)
+	assert_eq(session.facility.count_of(&"assembly"), 2, "Bırakılan hücreye kuruldu")
+	assert_false(slots.visible, "Depo boşalınca slot gizlenir")

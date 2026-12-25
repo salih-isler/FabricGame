@@ -51,6 +51,8 @@ func _run() -> void:
 	session.economy.adjust_money(200000)
 	session.time.day = 12
 	session.advance_stage()
+	session.purchase_machine(&"assembly")
+	session.purchase_machine(&"panel_saw")
 	_ui("ShopDialog").open()
 	await _shot("magaza")
 	_ui("ShopDialog").hide()

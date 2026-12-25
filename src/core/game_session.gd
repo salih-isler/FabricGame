@@ -166,6 +166,30 @@ func buy_machine(type_id: StringName, cell: Vector2i) -> MachinePlacement:
 	return placement
 
 
+## Makineyi satın alıp depoya koyar; sağdaki slottan sürüklenerek yerleştirilir.
+func purchase_machine(type_id: StringName) -> bool:
+	if is_over or not data.stations.has(type_id) or not facility.is_unlocked(type_id):
+		return false
+	var price := data.stations[type_id].price
+	if economy.money < price:
+		return false
+	economy.spend_investment(price)
+	facility.add_to_inventory(type_id)
+	return true
+
+
+## Depodaki makineyi hücreye kurar. Sorun varsa null (makine depoda kalır).
+func place_from_inventory(type_id: StringName, cell: Vector2i) -> MachinePlacement:
+	if is_over or type_id not in facility.inventory:
+		return null
+	if facility.placement_problem(type_id, cell) != "":
+		return null
+	facility.take_from_inventory(type_id)
+	var placement := facility.place(type_id, cell)
+	machine_bought.emit(placement)
+	return placement
+
+
 func can_advance_stage() -> bool:
 	var target := facility.next_stage()
 	return not is_over and target != null and economy.money >= target.price

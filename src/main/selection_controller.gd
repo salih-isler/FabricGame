@@ -3,8 +3,8 @@ extends Node
 ## Atölyedeki dokunma etkileşimleri:
 ##   - İşçi seçme ve atama: işçiye (haritada ya da listede) dokun → seçilir, tezgaha dokun →
 ##     oraya atanır. Boş zemine dokunmak seçimi kaldırır.
-##   - Makine yerleştirme: mağazadan makine seçilince boş hücreler yanar; birine dokunmak
-##     makineyi satın alıp oraya kurar.
+##   - Makine yerleştirme: depodaki (sağ slottaki) makine sürüklenip boş hücreye bırakılır; ya da
+##     slota kısa dokunulunca boş hücreler yanar, birine dokunmak makineyi oraya kurar.
 ## Görüntü ile sistem arasındaki yapıştırıcıdır; hesap yapmaz.
 
 signal selection_changed(worker_id: StringName)
@@ -46,6 +46,36 @@ func begin_placement(type_id: StringName) -> void:
 	placement_changed.emit(type_id)
 
 
+## Slottan sürükleme başladı: boş hücreler yanar.
+func begin_drag(_type_id: StringName) -> void:
+	if selected != &"":
+		select(&"")
+	cancel_placement()
+	_workshop.set_placement_cells(_session.facility.free_cells())
+
+
+func drag_to(type_id: StringName, screen_position: Vector2) -> void:
+	var cell := _workshop.screen_to_cell(screen_position)
+	_workshop.set_placement_hover(cell, _inventory_problem(type_id, cell) == "")
+
+
+## Bırakılan hücreye kurar; olmazsa nedeni bildirilir ve makine depoda kalır.
+func drop_at(type_id: StringName, screen_position: Vector2) -> void:
+	var cell := _workshop.screen_to_cell(screen_position)
+	var problem := _inventory_problem(type_id, cell)
+	_workshop.set_placement_cells([])
+	if problem != "":
+		placement_failed.emit(problem)
+		return
+	_session.place_from_inventory(type_id, cell)
+
+
+func _inventory_problem(type_id: StringName, cell: Vector2i) -> String:
+	if not _workshop.grid.has_cell(cell):
+		return "Atölyenin dışına bırakıldı"
+	return _session.facility.placement_problem(type_id, cell)
+
+
 func cancel_placement() -> void:
 	if placing_type == &"":
 		return
@@ -73,11 +103,11 @@ func _on_station_tapped(station_id: StringName) -> void:
 
 func _on_floor_tapped(cell: Vector2i) -> void:
 	if placing_type != &"":
-		var problem := _session.machine_problem(placing_type, cell)
+		var problem := _inventory_problem(placing_type, cell)
 		if problem != "":
 			placement_failed.emit(problem)
 			return
-		_session.buy_machine(placing_type, cell)
+		_session.place_from_inventory(placing_type, cell)
 		cancel_placement()
 		return
 	if selected != &"":

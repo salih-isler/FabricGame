@@ -6,8 +6,12 @@ extends RefCounted
 
 signal machine_placed(placement: MachinePlacement)
 signal expanded(stage: int, grid_size: Vector2i)
+## Satın alınıp henüz yerleştirilmemiş makineler değişti.
+signal inventory_changed
 
 var placements: Array[MachinePlacement] = []
+## Satın alınmış ama atölyeye konmamış makineler (tür id). Sağdaki slotta bekler.
+var inventory: Array[StringName] = []
 var grid_size: Vector2i
 var stage: int = 1
 var _data: GameData
@@ -80,6 +84,20 @@ func placement_problem(type_id: StringName, cell: Vector2i) -> String:
 	if not is_cell_free(cell):
 		return "Hücre dolu"
 	return ""
+
+
+func add_to_inventory(type_id: StringName) -> void:
+	inventory.append(type_id)
+	inventory_changed.emit()
+
+
+## Depodan bir makine çıkarır; yoksa false.
+func take_from_inventory(type_id: StringName) -> bool:
+	if type_id not in inventory:
+		return false
+	inventory.erase(type_id)
+	inventory_changed.emit()
+	return true
 
 
 func place(type_id: StringName, cell: Vector2i) -> MachinePlacement:

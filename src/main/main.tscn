@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud/side_menu.tscn" id="24_side_menu"]
 [ext_resource type="PackedScene" path="res://src/ui/screens/intro/intro_screen.tscn" id="25_intro"]
 [ext_resource type="PackedScene" path="res://src/ui/dialogs/bank/bank_dialog.tscn" id="26_bank"]
+[ext_resource type="Script" path="res://src/ui/hud/machine_slots.gd" id="27_slots"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -66,6 +67,18 @@ script = ExtResource("23_popups")
 [node name="RosterPanel" parent="UI" instance=ExtResource("7_roster")]
 
 [node name="SideMenu" parent="UI" instance=ExtResource("24_side_menu")]
+
+[node name="MachineSlots" type="VBoxContainer" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -118.0
+offset_top = 310.0
+offset_right = -12.0
+offset_bottom = 600.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("27_slots")
 
 [node name="DayTransition" parent="UI" instance=ExtResource("18_day")]
 

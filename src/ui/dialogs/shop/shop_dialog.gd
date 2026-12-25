@@ -6,8 +6,6 @@ extends Control
 ##   ikinci hat olur.
 ##   Atölye (görev 3.5): bir sonraki büyüme aşamasına genişletme.
 
-signal machine_purchase_requested(type_id: StringName)
-
 const CARD_FONT_SIZE := 17
 const BUTTON_SIZE := Vector2(150, 52)
 
@@ -118,7 +116,7 @@ func _machine_card(station: StationDef) -> Control:
 		button.text = "%d. aşama" % station.stage
 		button.disabled = true
 	else:
-		button.text = "Al ve yerleştir"
+		button.text = "Satın al"
 		button.disabled = _session.economy.money < station.price or _session.is_over
 		button.pressed.connect(_on_machine_pressed.bind(station.id))
 	return parts[0]
@@ -154,6 +152,9 @@ func _stage_card() -> Control:
 	return parts[0]
 
 
+## Makine depoya girer; sağdaki slottan sürüklenerek yerleştirilir.
 func _on_machine_pressed(type_id: StringName) -> void:
-	UiAnim.close(self)
-	machine_purchase_requested.emit(type_id)
+	if _session.purchase_machine(type_id):
+		var name := _session.data.stations[type_id].display_name
+		Game.notify("%s depoda: sağdaki slottan sürükleyip yerleştir" % name)
+		UiAnim.close(self)

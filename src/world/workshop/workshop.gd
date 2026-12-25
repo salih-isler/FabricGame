@@ -123,6 +123,17 @@ func set_placement_cells(cells: Array[Vector2i]) -> void:
 	_placement_overlay.show_cells(grid, cells)
 
 
+## Sürüklenen makinenin üzerinde durduğu hücreyi (yeşil: konabilir, kırmızı: konamaz) gösterir.
+func set_placement_hover(cell: Vector2i, ok: bool) -> void:
+	_placement_overlay.set_hover(cell, ok)
+
+
+## Ekran noktasının (arayüz koordinatı) atölyedeki hücresi.
+func screen_to_cell(screen_position: Vector2) -> Vector2i:
+	var world := get_viewport().get_canvas_transform().affine_inverse() * screen_position
+	return grid.world_to_cell(to_local(world))
+
+
 ## İşçi karakterlerini oluşturur ve atamaları izler.
 func bind_workers(worker_system: WorkerSystem) -> void:
 	_worker_system = worker_system

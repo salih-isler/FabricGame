@@ -226,6 +226,7 @@ static func _facility_to_dict(facility: FacilitySystem) -> Dictionary:
 		"stage": facility.stage,
 		"grid": [facility.grid_size.x, facility.grid_size.y],
 		"placements": facility.placements.map(_placement_to_dict),
+		"inventory": _strings(facility.inventory),
 	}
 
 
@@ -242,6 +243,9 @@ static func _load_facility(session: GameSession, raw: Dictionary) -> void:
 	facility.stage = int(raw.get("stage", 1))
 	var grid: Array = raw.get("grid", [facility.grid_size.x, facility.grid_size.y])
 	facility.grid_size = Vector2i(int(grid[0]), int(grid[1]))
+	facility.inventory.assign(
+		raw.get("inventory", []).map(func(t: String) -> StringName: return StringName(t))
+	)
 	for saved in raw.get("placements", []):
 		var cell: Array = saved.get("cell", [0, 0])
 		facility.restore(
