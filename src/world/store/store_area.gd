@@ -18,16 +18,7 @@ const ROOF_RISE := 40.0
 const MAX_CUSTOMERS := 6
 const SHELF_PAUSE := 0.5
 const WORKER_SCENE := preload("res://src/entities/worker/worker.tscn")
-const PAVING_A := Color(0.7, 0.68, 0.64)
-const PAVING_B := Color(0.66, 0.64, 0.6)
-const WALL_FRONT := Color(0.86, 0.82, 0.74)
-const WALL_SIDE := Color(0.74, 0.7, 0.62)
-const ROOF := Color(0.36, 0.38, 0.42)
-const GLASS := Color(0.55, 0.72, 0.82)
-const FRAME := Color(0.3, 0.27, 0.24)
-const SIGN_COLOR := Color(0.75, 0.22, 0.18)
-const AWNING_A := Color(0.85, 0.3, 0.25)
-const AWNING_B := Color(0.96, 0.93, 0.86)
+const PAVING := "paving"
 const SALE_COLOR := Color(0.55, 0.95, 0.5)
 const CARRIER_COLORS := [Color("#d4ac0d"), Color("#3b2314"), Color("#c68e6a")]
 const SELLER_COLORS := [Color("#1f618d"), Color("#2c1f14"), Color("#e8b896")]
@@ -277,97 +268,10 @@ func _customer_def() -> WorkerDef:
 func _draw() -> void:
 	if grid == null:
 		return
-	var half := Vector2(grid.tile_size) / 2.0
 	# Fabrika ile mağaza arası kaldırım ve önlerindeki meydan.
-	for x in range(origin.x - GAP, origin.x):
-		for y in range(origin.y, grid.size.y):
-			IsoDraw.diamond(self, cell(Vector2i(x, y)), half, PAVING_B)
 	var plaza := plaza_rect()
-	for x in range(int(plaza.position.x), int(plaza.end.x)):
-		for y in range(int(plaza.position.y), int(plaza.end.y)):
-			var color := PAVING_A if (x + y) % 2 == 0 else PAVING_B
-			IsoDraw.diamond(self, cell(Vector2i(x, y)), half, color)
-	_draw_building()
-
-
-## Kapalı bina: görünen iki duvar (ön ve sağ), beşik çatı, tabela, vitrin, kapı ve tente.
-func _draw_building() -> void:
-	var x0 := origin.x - 0.5
-	var y0 := origin.y - 0.5
-	var x1 := x0 + SIZE.x
-	var y1 := y0 + SIZE.y
-	var up := Vector2(0, -WALL_HEIGHT)
-	var front_a := _iso(x0, y1)
-	var front_b := _iso(x1, y1)
-	var side_a := _iso(x1, y0)
-	draw_colored_polygon(
-		PackedVector2Array([front_a, front_b, front_b + up, front_a + up]), WALL_FRONT
+	IsoDraw.ground(self, grid, Rect2(origin.x - GAP, origin.y, GAP, SIZE.y), PAVING)
+	IsoDraw.ground(self, grid, plaza, PAVING)
+	SpriteBank.draw(
+		self, "store", _iso(origin.x + (SIZE.x - 1) / 2.0, origin.y + (SIZE.y - 1) / 2.0)
 	)
-	draw_colored_polygon(
-		PackedVector2Array([side_a, front_b, front_b + up, side_a + up]), WALL_SIDE
-	)
-	_draw_windows(x0, y1)
-	_draw_awning(front_a, front_b, up)
-	_draw_sign(front_a, front_b, up)
-	# Beşik çatı: mahya binanın uzun kenarı (x) boyunca.
-	var my := (y0 + y1) / 2.0
-	var ridge := Vector2(0, -WALL_HEIGHT - ROOF_RISE)
-	var r0 := _iso(x0, my) + ridge
-	var r1 := _iso(x1, my) + ridge
-	draw_colored_polygon(PackedVector2Array([front_a + up, front_b + up, r1, r0]), ROOF)
-	draw_colored_polygon(PackedVector2Array([side_a + up, front_b + up, r1]), ROOF.darkened(0.25))
-	draw_line(r0, r1, ROOF.darkened(0.4), 2.0)
-
-
-## Vitrin camları; ortadaki hücre kapı.
-func _draw_windows(x0: float, y1: float) -> void:
-	var door := SIZE.x / 2
-	for i in SIZE.x:
-		var a := _iso(x0 + i + 0.12, y1)
-		var b := _iso(x0 + i + 0.88, y1)
-		var low := Vector2(0, 0) if i == door else Vector2(0, -8)
-		var high := Vector2(0, -WALL_HEIGHT * 0.62)
-		draw_colored_polygon(PackedVector2Array([a + low, b + low, b + high, a + high]), FRAME)
-		var inset := Vector2(0, 3)
-		var a2 := a.lerp(b, 0.06)
-		var b2 := a.lerp(b, 0.94)
-		var glass := GLASS.darkened(0.25) if i == door else GLASS
-		draw_colored_polygon(
-			PackedVector2Array(
-				[a2 + low - inset, b2 + low - inset, b2 + high + inset, a2 + high + inset]
-			),
-			glass
-		)
-
-
-func _draw_awning(front_a: Vector2, front_b: Vector2, up: Vector2) -> void:
-	var top := up * 0.66
-	var stripes := SIZE.x * 2
-	for i in stripes:
-		var a := front_a.lerp(front_b, i / float(stripes)) + top
-		var b := front_a.lerp(front_b, (i + 1) / float(stripes)) + top
-		var drop := Vector2(-8, 12)
-		var color := AWNING_A if i % 2 == 0 else AWNING_B
-		draw_colored_polygon(PackedVector2Array([a, b, b + drop, a + drop]), color)
-
-
-func _draw_sign(front_a: Vector2, front_b: Vector2, up: Vector2) -> void:
-	var sign_a := front_a.lerp(front_b, 0.12) + up * 0.96
-	var sign_b := front_a.lerp(front_b, 0.88) + up * 0.96
-	var sign_h := Vector2(0, 24)
-	draw_colored_polygon(
-		PackedVector2Array([sign_a, sign_b, sign_b + sign_h, sign_a + sign_h]), SIGN_COLOR
-	)
-	var along := (sign_b - sign_a).normalized()
-	draw_set_transform_matrix(Transform2D(along, Vector2.DOWN, sign_a + sign_h * 0.8))
-	var text_x := sign_a.distance_to(sign_b) * 0.3
-	draw_string(
-		ThemeDB.fallback_font,
-		Vector2(text_x, 0),
-		"MAĞAZA",
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		18,
-		Color.WHITE
-	)
-	draw_set_transform_matrix(Transform2D.IDENTITY)

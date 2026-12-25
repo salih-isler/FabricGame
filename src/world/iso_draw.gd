@@ -1,13 +1,34 @@
 class_name IsoDraw
 extends RefCounted
-## Geçici çizimler için izometrik şekil yardımcıları. Gerçek çizimler gelene kadar (görev 5.2)
-## bütün nesneler bu fonksiyonlarla kodla çizilir.
+## İzometrik şekil ve dokulu zemin çizim yardımcıları.
 ##
 ## "base": şeklin zemine değen elmasının merkezi. "half": elmasın yarı genişlik/yüksekliği.
 
 const LEFT_SHADE := 0.2
 const RIGHT_SHADE := 0.4
 const OUTLINE_SHADE := 0.6
+## Bir dokunun kaç hücrede bir tekrarlandığı.
+const TILE_CELLS := 4.0
+
+
+## Hücre alanını (hücre i, [i, i+1)) dokuyla kaplar. Düğümün texture_repeat'i açık olmalı.
+static func ground(
+	canvas: CanvasItem, grid: IsoGrid, area: Rect2, tile: String, tint := Color.WHITE
+) -> void:
+	var half := Vector2(grid.tile_size) / 2.0
+	var points := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for corner: Vector2 in [
+		area.position,
+		Vector2(area.end.x, area.position.y),
+		area.end,
+		Vector2(area.position.x, area.end.y)
+	]:
+		points.append(
+			Vector2((corner.x - corner.y) * half.x + half.x, (corner.x + corner.y) * half.y)
+		)
+		uvs.append(corner / TILE_CELLS)
+	canvas.draw_polygon(points, PackedColorArray([tint]), uvs, SpriteBank.tile(tile))
 
 
 ## Zemin üzerinde düz elmas.

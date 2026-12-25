@@ -5,13 +5,12 @@ extends Node2D
 const MAX_VISIBLE_ITEMS := 8
 ## Bir kattaki ürün yerleşimi (2x2, izometrik); katlar üst üste biner.
 const LAYER_OFFSETS: Array[Vector2] = [
-	Vector2(0, -6), Vector2(-13, 0), Vector2(13, 0), Vector2(0, 6)
+	Vector2(0, -8), Vector2(-15, 0), Vector2(15, 0), Vector2(0, 8)
 ]
-const LAYER_HEIGHT := 14.0
-## Boşken de görünen palet (izometrik elmas).
-const PALLET_SIZE := Vector2(76, 38)
-const PALLET_COLOR := Color(0.45, 0.33, 0.2)
-const CRATE_COLOR := Color(0.55, 0.2, 0.18)
+const LAYER_HEIGHT := 13.0
+const PALLET_HEIGHT := 3.0
+## Hurda kasasının içindeki parçaların yüksekliği.
+const REJECT_BASE := 14.0
 
 ## Hatalı ürün kutusu mu (kırmızı kasa, kırmızımsı ürünler)?
 @export var reject := false
@@ -49,15 +48,10 @@ func _slot(index: int) -> Vector2:
 
 
 func _draw() -> void:
-	var half := PALLET_SIZE / 2.0
-	var pallet := PackedVector2Array(
-		[Vector2(0, -half.y), Vector2(half.x, 0), Vector2(0, half.y), Vector2(-half.x, 0)]
-	)
-	if reject:
-		IsoDraw.box(self, Vector2.ZERO, PALLET_SIZE / 2.0, 18.0, CRATE_COLOR)
-	else:
-		draw_colored_polygon(pallet, PALLET_COLOR)
-	var item_color := ProductItem.DEFECT_COLOR if reject else ProductItem.COLOR
-	var floor_offset := Vector2(0, -18.0) if reject else Vector2.ZERO
+	SpriteBank.draw(self, "prop_reject_bin" if reject else "prop_pallet", Vector2.ZERO)
 	for i in mini(count, MAX_VISIBLE_ITEMS):
-		ProductItem.draw_item_cube(self, floor_offset + _slot(i), item_color)
+		if reject:
+			var at := Vector2(0, -REJECT_BASE) + _slot(i) * 0.5
+			SpriteBank.draw(self, "product_planks", at, ProductItem.DEFECT_COLOR, 0.8)
+		else:
+			ProductItem.draw_item_cube(self, Vector2(0, -PALLET_HEIGHT) + _slot(i))

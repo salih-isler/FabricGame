@@ -1,6 +1,6 @@
 class_name Worker
 extends Node2D
-## Bir işçinin görüntüsü: kodla çizilen karakter, adı ve duruma göre animasyon.
+## Bir işçinin görüntüsü: karakter kareleri, adı ve duruma göre animasyon.
 ## Konumu ayaklarının bastığı noktadır. Hedefe yürüyerek gider.
 
 ## Yürüyüş bitti (walk_to ya da walk_path hedefine varıldı).
@@ -9,16 +9,12 @@ signal arrived
 enum State { IDLE, WALKING, WORKING, BREAK }
 enum Bubble { NONE, DEFECT, FIXED }
 
-const BODY_HEIGHT := 46.0
+const BODY_HEIGHT := 52.0
 const WALK_SPEED := 150.0
 ## Kalkışta hızlanma (piksel/sn²) ve varışta yavaşlama mesafesi.
 const WALK_ACCELERATION := 520.0
 const ARRIVE_DISTANCE := 40.0
-## Pozlar arası geçiş hızı (büyüdükçe daha çabuk).
-const POSE_BLEND := 10.0
-const SHADOW_COLOR := Color(0, 0, 0, 0.25)
-const PANTS_COLOR := Color(0.2, 0.22, 0.28)
-const SHOE_COLOR := Color(0.12, 0.1, 0.09)
+const SHADOW_COLOR := Color(0, 0, 0, 0.11)
 const SELECT_COLOR := Color(1.0, 0.85, 0.3, 0.95)
 ## Dokunma algılama yarıçapı (dünya pikseli), gövde ortasından.
 const TAP_RADIUS := 26.0
@@ -30,7 +26,18 @@ const FIXED_BUBBLE_COLOR := Color(0.25, 0.7, 0.3)
 const SWEAT_COLOR := Color(0.55, 0.8, 1.0)
 const CUP_COLOR := Color(0.95, 0.95, 0.92)
 const TEA_COLOR := Color(0.6, 0.25, 0.1)
-const CARRY_BOX_COLOR := Color(0.78, 0.6, 0.38)
+const TIE_COLOR := Color(0.7, 0.12, 0.12)
+const GLOOM_COLOR := Color(0.42, 0.45, 0.5, 0.85)
+const LOW_MORALE := 35.0
+const HEAD := Vector2(0, -47)
+const FRAME_IDLE := 0
+const FRAME_WALK := 1
+const FRAME_WORK := 9
+const FRAME_CARRY := 13
+const FRAME_BREAK := 21
+const FRAME_CARRY_STAND := 22
+const WALK_FPS := 12.0
+const WORK_FPS := 6.0
 
 var worker_id: StringName
 var state: State = State.IDLE
@@ -45,6 +52,8 @@ var fatigue := 0.0
 ## 0–100; ağız ifadesini belirler (görev 2.1: moral davranıştan anlaşılır).
 var morale := 50.0
 var facing := 1.0
+## Arkası oyuncuya dönük (ekranda yukarı bakıyor).
+var away := false
 var bubble: Bubble = Bubble.NONE
 ## Yönetici: kravatlı çizilir, tezgahlar arasında dolaşır.
 var is_manager := false
@@ -58,9 +67,6 @@ var patrol_points: Array[Vector2] = []
 ## Verilirse (from, to) -> Array[Vector2] ara noktaları verir: makinelerin etrafından dolaşılır.
 var router: Callable
 var _patrol_wait := 0.0
-var _shirt := Color.GRAY
-var _hair := Color.BLACK
-var _skin := Color.TAN
 var _time := 0.0
 var _bubble_left := 0.0
 var _target := Vector2.ZERO
@@ -68,24 +74,28 @@ var _target := Vector2.ZERO
 var _waypoints: Array[Vector2] = []
 ## Varınca dönülecek yön (bakılacak nokta verildiyse).
 var _arrive_facing := 0.0
+var _arrive_away := false
 var _speed := 0.0
 ## Zamanlı yürüyüşte varışa kalan saniye (1× hızda); 0 ise normal yürüyüş.
 var _timed_left := 0.0
-## Çizimde kullanılan, hedef poza doğru yumuşakça kayan değerler.
-var _pose_bob := 0.0
-var _pose_leg := 0.0
-var _pose_arm := 0.2
 var _moving := false
 
 @onready var _name_label: Label = $NameLabel
+@onready var _body: Sprite2D = $Body
+@onready var _overlay: Node2D = $Overlay
+
+
+func _ready() -> void:
+	_overlay.draw.connect(_draw_overlay)
 
 
 func setup(definition: WorkerDef, start_position: Vector2) -> void:
 	worker_id = definition.id
 	name = String(definition.id).to_pascal_case()
-	_shirt = definition.shirt_color
-	_hair = definition.hair_color
-	_skin = definition.skin_color
+	var tint: ShaderMaterial = _body.material
+	tint.set_shader_parameter("shirt", definition.shirt_color)
+	tint.set_shader_parameter("hair", definition.hair_color)
+	tint.set_shader_parameter("skin", definition.skin_color)
 	_name_label.text = definition.display_name
 	position = start_position
 	_target = start_position
@@ -104,12 +114,15 @@ func walk_to(target: Vector2, look_at_point: Vector2 = Vector2.INF) -> void:
 	if _waypoints.is_empty():
 		_waypoints.append(target)
 	_arrive_facing = 0.0
+	_arrive_away = false
 	if look_at_point != Vector2.INF:
 		_arrive_facing = 1.0 if look_at_point.x >= target.x else -1.0
+		_arrive_away = look_at_point.y < target.y
 	if _moving:
 		_face_towards(_waypoints[0])
 	elif _arrive_facing != 0.0:
 		facing = _arrive_facing
+		away = _arrive_away
 
 
 ## Hedefe tam verilen sürede varır (1× hızda saniye): ürün taşıyan işçi, oyun saatinin hesapladığı
@@ -165,6 +178,7 @@ func _travel(travel: float) -> void:
 		_moving = false
 		_speed = 0.0
 		_timed_left = 0.0
+		away = _arrive_away
 		if _arrive_facing != 0.0:
 			facing = _arrive_facing
 		arrived.emit()
@@ -182,6 +196,8 @@ func _remaining_distance() -> float:
 func _face_towards(point: Vector2) -> void:
 	if absf(point.x - position.x) > 0.5:
 		facing = 1.0 if point.x >= position.x else -1.0
+	if absf(point.y - position.y) > 0.5:
+		away = point.y < position.y
 
 
 ## Verilen noktalardan sırayla geçerek yürür (yol bulma kullanılmaz; atölye dışı için).
@@ -193,8 +209,10 @@ func walk_path(points: Array[Vector2], look_at_point: Vector2 = Vector2.INF) -> 
 	_target = points[-1]
 	_moving = true
 	_arrive_facing = 0.0
+	_arrive_away = false
 	if look_at_point != Vector2.INF:
 		_arrive_facing = 1.0 if look_at_point.x >= _target.x else -1.0
+		_arrive_away = look_at_point.y < _target.y
 	_face_towards(_waypoints[0])
 
 
@@ -262,127 +280,89 @@ func _process(delta: float) -> void:
 		state = State.WORKING
 	else:
 		state = State.IDLE
+	_update_body()
 	queue_redraw()
+	_overlay.queue_redraw()
 
 
+## Yerdeki gölge, seçim halkası ve (arkası dönükken) elindeki ürün gövdenin altında kalır.
 func _draw() -> void:
-	var target_bob := 0.0
-	var target_leg := 0.0
-	var target_arm := 0.2
-	match state:
-		State.WALKING:
-			target_bob = absf(sin(_time * 12.0)) * 2.0
-			target_leg = sin(_time * 12.0) * 4.0
-			target_arm = sin(_time * 12.0) * 0.6
-		State.WORKING:
-			target_arm = -0.9 + sin(_time * 9.0) * 0.5
-		State.IDLE:
-			target_bob = sin(_time * 2.0) * 0.6
-		State.BREAK:
-			target_arm = -1.6
-	var blend := 1.0 - exp(-POSE_BLEND * get_process_delta_time())
-	_pose_bob = lerpf(_pose_bob, target_bob, blend)
-	_pose_leg = lerpf(_pose_leg, target_leg, blend)
-	_pose_arm = lerpf(_pose_arm, target_arm, blend)
-	var bob := _pose_bob
-	var leg_swing := _pose_leg
-	var arm_angle := _pose_arm
 	if selected:
 		var ring := IsoDraw.ellipse_points(Vector2.ZERO, 20.0)
 		ring.append(ring[0])
 		draw_polyline(ring, SELECT_COLOR, 3.0)
-	draw_colored_polygon(IsoDraw.ellipse_points(Vector2.ZERO, 13.0), SHADOW_COLOR)
-	var lift := Vector2(0, -bob)
-	# Bacaklar.
-	_draw_leg(Vector2(-4, 0) + lift, leg_swing)
-	_draw_leg(Vector2(4, 0) + lift, -leg_swing)
-	# Gövde.
-	var torso := Rect2(Vector2(-9, -34) + lift, Vector2(18, 20))
-	draw_rect(torso, _shirt)
-	draw_rect(Rect2(torso.position + Vector2(0, 16), Vector2(18, 4)), _shirt.darkened(0.25))
-	if is_manager:
-		var collar := torso.position + Vector2(9, 1)
-		draw_colored_polygon(
-			PackedVector2Array(
-				[
-					collar + Vector2(-2, 0),
-					collar + Vector2(2, 0),
-					collar + Vector2(1.5, 12),
-					collar + Vector2(0, 14),
-					collar + Vector2(-1.5, 12)
-				]
-			),
-			Color(0.7, 0.12, 0.12)
-		)
-	# Kollar: biri öne (bakış yönüne) uzanır.
-	var shoulder_front := Vector2(7 * facing, -31) + lift
-	var shoulder_back := Vector2(-7 * facing, -31) + lift
-	if carrying:
-		arm_angle = -1.2
-	_draw_arm(shoulder_back, -arm_angle * 0.6, _shirt.darkened(0.2))
-	_draw_arm(shoulder_front, arm_angle, _shirt.darkened(0.05))
-	if carrying:
-		var box_center := Vector2(9 * facing, -27) + lift
-		IsoDraw.box(self, box_center + Vector2(0, 6), Vector2(9, 4.5), 10.0, CARRY_BOX_COLOR)
-	# Baş.
-	var head := Vector2(0, -41) + lift
-	draw_circle(head, 7.5, _skin)
-	draw_circle(head + Vector2(0, -3), 7.0, _hair, true, -1.0, true)
-	draw_rect(Rect2(head + Vector2(-7.5, -3), Vector2(15, 3)), _skin)
-	draw_circle(head + Vector2(3.0 * facing, 0.5), 1.1, Color(0.1, 0.08, 0.06))
-	_draw_mouth(head)
+	for i in 3:
+		draw_colored_polygon(IsoDraw.ellipse_points(Vector2(2, 0), 13.0 - i * 3.0), SHADOW_COLOR)
+	if carrying and away:
+		_draw_carried(self, Vector2(15.0 * facing, -24))
+
+
+## Gövdenin önündekiler: elindeki ürün, ter, moral bulutu, çay ve baloncuk.
+func _draw_overlay() -> void:
+	if is_manager and not away:
+		var collar := Vector2(5.0 * facing, -37)
+		_overlay.draw_line(collar, collar + Vector2(0.8 * facing, 8), TIE_COLOR, 2.2)
+	if carrying and not away:
+		_draw_carried(_overlay, Vector2(15.0 * facing, -16))
 	if fatigue >= TIRED_THRESHOLD and state != State.BREAK:
-		var drop := head + Vector2(-6.0 * facing, -2.0 + fmod(_time * 6.0, 5.0))
-		draw_circle(drop, 1.8, SWEAT_COLOR)
+		var drop := HEAD + Vector2(-7.0 * facing, -2.0 + fmod(_time * 6.0, 5.0))
+		_overlay.draw_circle(drop, 1.8, SWEAT_COLOR)
 	if bubble != Bubble.NONE:
-		_draw_bubble(head + Vector2(0, -16))
+		_draw_bubble(HEAD + Vector2(0, -16))
+	elif morale < LOW_MORALE:
+		_draw_gloom(HEAD + Vector2(0, -15))
 	if state == State.BREAK:
-		_draw_cup(shoulder_front + Vector2(sin(arm_angle) * facing, cos(arm_angle)) * 13.0)
+		_draw_cup(Vector2(7.0 * facing, -34))
 
 
-func _draw_leg(hip: Vector2, swing: float) -> void:
-	var foot := hip + Vector2(swing, 0)
-	draw_line(hip + Vector2(0, -14), foot + Vector2(0, -2), PANTS_COLOR, 5.0)
-	draw_line(foot + Vector2(-2, -1), foot + Vector2(2 + 2 * facing, -1), SHOE_COLOR, 3.0)
+func _draw_carried(canvas: CanvasItem, at: Vector2) -> void:
+	if carried_look.is_empty():
+		SpriteBank.draw(canvas, "prop_carton", at)
+	else:
+		ProductShapes.draw(canvas, at, carried_look[0], carried_look[1], carried_look[2])
 
 
-func _draw_arm(shoulder: Vector2, angle: float, color: Color) -> void:
-	var direction := Vector2(sin(angle) * facing, cos(angle))
-	var hand := shoulder + direction * 13.0
-	draw_line(shoulder, hand, color, 4.0)
-	draw_circle(hand, 2.2, _skin)
+## Morali düşük çalışanın başında küçük gri bulut (değer yazılmaz, davranıştan anlaşılır).
+func _draw_gloom(at: Vector2) -> void:
+	var sway := at + Vector2(sin(_time * 1.5) * 1.5, 0)
+	for puff in [Vector3(-5, 1, 4), Vector3(0, -2, 5), Vector3(5, 1, 4)]:
+		_overlay.draw_circle(sway + Vector2(puff.x, puff.y), puff.z, GLOOM_COLOR)
 
 
-## Moral yüksekse gülümser, düşükse asık surat.
-func _draw_mouth(head: Vector2) -> void:
-	var center := head + Vector2(2.5 * facing, 4.0)
-	var curve := clampf((morale - 50.0) / 50.0, -1.0, 1.0) * 1.6
-	var points := PackedVector2Array(
-		[
-			center + Vector2(-2.2, -curve * 0.3),
-			center + Vector2(0, curve),
-			center + Vector2(2.2, -curve * 0.3)
-		]
-	)
-	draw_polyline(points, Color(0.35, 0.15, 0.1), 1.0)
+## Duruma göre çalışan karesi. Kare sırası: duruş, 8 yürüyüş, 4 çalışma, 8 taşıma, mola, taşıyarak
+## duruş (tools/art/worker_model.gd).
+func _update_body() -> void:
+	var frame := FRAME_CARRY_STAND if carrying else FRAME_IDLE
+	match state:
+		State.WALKING:
+			var first := FRAME_CARRY if carrying else FRAME_WALK
+			frame = first + int(_time * WALK_FPS * maxf(time_scale, 1.0)) % 8
+		State.WORKING:
+			frame = FRAME_WORK + int(_time * WORK_FPS) % 4
+		State.BREAK:
+			frame = FRAME_BREAK
+	_body.frame_coords = Vector2i(frame, 1 if away else 0)
+	_body.flip_h = facing > 0.0
 
 
 func _draw_cup(hand: Vector2) -> void:
-	draw_rect(Rect2(hand + Vector2(-2.5, -6), Vector2(5, 6)), CUP_COLOR)
-	draw_rect(Rect2(hand + Vector2(-2, -5.5), Vector2(4, 2)), TEA_COLOR)
+	_overlay.draw_rect(Rect2(hand + Vector2(-2.5, -6), Vector2(5, 6)), CUP_COLOR)
+	_overlay.draw_rect(Rect2(hand + Vector2(-2, -5.5), Vector2(4, 2)), TEA_COLOR)
 	for i in 2:
 		var steam := hand + Vector2(-1 + i * 2.5, -9 - fmod(_time * 8.0 + i * 3.0, 6.0))
-		draw_circle(steam, 1.0, Color(1, 1, 1, 0.6))
+		_overlay.draw_circle(steam, 1.0, Color(1, 1, 1, 0.6))
 
 
 func _draw_bubble(anchor: Vector2) -> void:
 	var pop := 1.0 + maxf(0.0, _bubble_left - BUBBLE_SECONDS + 0.2) * 2.0
 	var radius := 7.0 * pop
 	var color := DEFECT_BUBBLE_COLOR if bubble == Bubble.DEFECT else FIXED_BUBBLE_COLOR
-	draw_circle(anchor, radius, color)
+	_overlay.draw_circle(anchor, radius, color)
 	if bubble == Bubble.DEFECT:
-		draw_line(anchor + Vector2(0, -4) * pop, anchor + Vector2(0, 1) * pop, Color.WHITE, 2.0)
-		draw_circle(anchor + Vector2(0, 3.5) * pop, 1.1 * pop, Color.WHITE)
+		_overlay.draw_line(
+			anchor + Vector2(0, -4) * pop, anchor + Vector2(0, 1) * pop, Color.WHITE, 2.0
+		)
+		_overlay.draw_circle(anchor + Vector2(0, 3.5) * pop, 1.1 * pop, Color.WHITE)
 	else:
 		var tick := PackedVector2Array(
 			[
@@ -391,4 +371,4 @@ func _draw_bubble(anchor: Vector2) -> void:
 				anchor + Vector2(3.5, -2.5) * pop
 			]
 		)
-		draw_polyline(tick, Color.WHITE, 2.0)
+		_overlay.draw_polyline(tick, Color.WHITE, 2.0)

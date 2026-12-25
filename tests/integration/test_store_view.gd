@@ -78,7 +78,8 @@ func test_buildings_are_enclosed_with_doors() -> void:
 	var grid := _workshop.grid
 	# Fabrika: ön iki duvar; rampa ve mağazaya bakan yan kapı boş.
 	var dock := WorkshopWalls.DOCK_WIDTH
-	assert_eq(_workshop.front_walls.size(), grid.size.x - dock + grid.size.y - 1)
+	var apron := WorkshopWalls.APRON
+	assert_eq(_workshop.front_walls.size(), grid.size.x - dock + grid.size.y - 1 + apron * 2)
 	# Mağaza kapalı bina; satış önündeki meydanda (raflar ve kasa binanın önünde).
 	var store := _workshop.store()
 	for shelf in store.shelves:

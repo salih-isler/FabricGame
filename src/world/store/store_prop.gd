@@ -5,12 +5,8 @@ extends Node2D
 
 enum Kind { SHELF, COUNTER }
 
-const SHELF_COLOR := Color(0.55, 0.4, 0.26)
-const COUNTER_COLOR := Color(0.45, 0.32, 0.22)
-const REGISTER_COLOR := Color(0.25, 0.27, 0.3)
 const HALF := Vector2(26, 13)
 const SHELF_HEIGHT := 38.0
-const COUNTER_HEIGHT := 22.0
 ## Rafta en fazla bu kadar ürün çizilir (sayı ayrıca yazılır).
 const MAX_DRAWN := 3
 const ITEM_SCALE := 0.55
@@ -25,10 +21,9 @@ var count := 0:
 
 func _draw() -> void:
 	if kind == Kind.COUNTER:
-		IsoDraw.box(self, Vector2.ZERO, HALF, COUNTER_HEIGHT, COUNTER_COLOR)
-		IsoDraw.box(self, Vector2(6, -COUNTER_HEIGHT - 2), Vector2(8, 4), 9.0, REGISTER_COLOR)
+		SpriteBank.draw(self, "prop_counter", Vector2.ZERO)
 		return
-	IsoDraw.box(self, Vector2.ZERO, HALF, SHELF_HEIGHT, SHELF_COLOR)
+	SpriteBank.draw(self, "prop_display_shelf", Vector2.ZERO)
 	if product_id == &"":
 		return
 	for i in mini(count, MAX_DRAWN):

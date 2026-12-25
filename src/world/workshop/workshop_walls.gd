@@ -1,8 +1,8 @@
 class_name WorkshopWalls
 extends Node2D
-## Atölyenin arka iki duvarı (sol üst ve sağ üst kenarlar): sıva, süpürgelik, pencereler ve
+## Atölyenin zemini ve arka iki duvarı: beton, çalışma alanları, sac duvar, raflar ve
 ## süslemeler (görev 5.2): oyun saatini gösteren duvar saati, günü gösteren takvim ve babanın
-## siyah kurdeleli fotoğrafı. Kodla çizilir.
+## siyah kurdeleli fotoğrafı.
 
 const WALL_HEIGHT := 150.0
 ## Kargo bölümü: ön sol kenarda (son satır) bu hücrelerden başlayan yükleme alanı.
@@ -12,17 +12,25 @@ const HAZARD_YELLOW := Color(0.95, 0.78, 0.15)
 const HAZARD_BLACK := Color(0.12, 0.12, 0.12)
 const SAFETY_LINE := Color(0.95, 0.8, 0.2, 0.85)
 const DOCK_SLAB := Color(0.5, 0.51, 0.52)
-const PANEL_SEAM := Color(0, 0, 0, 0.08)
-const BASEBOARD_HEIGHT := 12.0
 const LEFT_WALL_COLOR := Color(0.68, 0.69, 0.68)
 const RIGHT_WALL_COLOR := Color(0.58, 0.59, 0.58)
-const BASEBOARD_COLOR := Color(0.3, 0.31, 0.32)
-const WINDOW_FRAME_COLOR := Color(0.25, 0.27, 0.29)
-const WINDOW_GLASS_COLOR := Color(0.62, 0.8, 0.9)
-const WINDOW_SHINE_COLOR := Color(0.85, 0.95, 1.0, 0.6)
 const TOP_CAP_COLOR := Color(0.38, 0.4, 0.41)
-## Kaç hücrede bir pencere (fabrikada az ve yüksek pencere).
-const WINDOW_EVERY := 5
+const WALKWAY_COLOR := Color(0.2, 0.45, 0.33, 0.28)
+const PAD_COLOR := Color(0.1, 0.13, 0.16, 0.16)
+const LIGHT_POOL := Vector2(620, 310)
+## Arka duvarlarla makine alanı arasındaki şerit (hücre): raflar burada durur.
+const APRON := 1
+## [görsel, duvar boyunca konum]; büyüyen atölyede PROP_REPEAT hücrede bir yinelenir.
+const PROP_REPEAT := 11
+const RIGHT_PROPS: Array[Array] = [
+	["electric_cabinet", -0.3],
+	["shelving", 1.3],
+	["lumber_rack", 4.2],
+	["tool_cabinet", 6.0],
+	["barrels", 7.1],
+	["shelving", 9.0]
+]
+const LEFT_PROPS: Array[Array] = [["lumber_rack", 1.3], ["tool_cabinet", 3.2], ["shelving", 5.0]]
 
 const CLOCK_RADIUS := 15.0
 const CLOCK_FACE := Color(0.96, 0.93, 0.84)
@@ -36,6 +44,8 @@ const PHOTO_FIGURE := Color(0.46, 0.37, 0.27)
 const RIBBON := Color(0.08, 0.08, 0.08)
 
 var _grid: IsoGrid
+var _station_cells: Array[Vector2i] = []
+var _light: GradientTexture2D
 var _minute_of_day := 8 * 60
 var _day := 1
 var _cells := Vector2i.ONE
@@ -72,21 +82,74 @@ func _on_day_started(day: int) -> void:
 func _draw() -> void:
 	if _grid == null:
 		return
-	var half := Vector2(_grid.tile_size) / 2.0
-	var top := _grid.cell_to_world(Vector2i.ZERO) + Vector2(0, -half.y)
-	var right_end := _grid.cell_to_world(Vector2i(_grid.size.x - 1, 0)) + Vector2(half.x, 0)
-	var left_end := _grid.cell_to_world(Vector2i(0, _grid.size.y - 1)) + Vector2(-half.x, 0)
-	_draw_wall(top, left_end, _grid.size.y, LEFT_WALL_COLOR)
-	_draw_wall(top, right_end, _grid.size.x, RIGHT_WALL_COLOR)
-	_top = top
-	_left_end = left_end
-	_right_end = right_end
 	_cells = _grid.size
-	_on_wall(false, 3.0 / _cells.y, 0.6, _draw_photo)
-	_on_wall(true, 3.0 / _cells.x, 0.62, _draw_clock)
-	_on_wall(true, 4.5 / _cells.x, 0.58, _draw_calendar)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	var back := -0.5 - APRON
+	_top = _iso(back, back)
+	_right_end = _iso(_cells.x - 0.5, back)
+	_left_end = _iso(back, _cells.y - 0.5)
+	var floor_area := Rect2(-APRON, -APRON, _cells.x + APRON, _cells.y + APRON)
+	IsoDraw.ground(self, _grid, floor_area, "concrete")
 	_draw_floor_marks()
+	_draw_light_pools()
+	for i in _cells.x + APRON:
+		SpriteBank.draw(self, "wall_right_" + _wall_kind(i), _iso(i - APRON, back))
+	for i in _cells.y + APRON:
+		SpriteBank.draw(self, "wall_left_" + _wall_kind(i), _iso(back, i - APRON))
+	_on_wall(false, 3.5 / (_cells.y + APRON), 0.62, _draw_photo)
+	_on_wall(true, 3.5 / (_cells.x + APRON), 0.66, _draw_clock)
+	_on_wall(true, 5.5 / (_cells.x + APRON), 0.62, _draw_calendar)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_draw_back_props()
+
+
+## Tezgahların bulunduğu hücreler; altlarına işaretli çalışma alanı boyanır.
+func set_station_cells(cells: Array[Vector2i]) -> void:
+	_station_cells = cells.duplicate()
+	queue_redraw()
+
+
+## Fabrikanın dış köşeleri (arka duvarlar dahil), kamera sınırı için.
+func back_corners() -> Array[Vector2]:
+	var back := -0.5 - APRON
+	return [_iso(back, back), _iso(_grid.size.x - 0.5, back), _iso(back, _grid.size.y - 0.5)]
+
+
+static func _wall_kind(index: int) -> String:
+	match index % 4:
+		0:
+			return "column"
+		2:
+			return "window"
+	return "plain"
+
+
+## Arka duvarların dibindeki şerit: raflar, dolaplar ve forklift. Bu şeride makine konmaz.
+func _draw_back_props() -> void:
+	for x in range(0, _cells.x, PROP_REPEAT):
+		for item in RIGHT_PROPS:
+			if x + item[1] < _cells.x - 0.6:
+				SpriteBank.draw(self, "prop_" + item[0], _iso(x + item[1], -1.05))
+	for y in range(0, _cells.y - 3, PROP_REPEAT):
+		for item in LEFT_PROPS:
+			if y + item[1] < _cells.y - 2.5:
+				SpriteBank.draw(self, "prop_" + item[0] + "_side", _iso(-1.05, y + item[1]))
+	SpriteBank.draw(self, "prop_forklift", _iso(-0.9, _cells.y - 1.4))
+
+
+## Tavan lambalarının zemindeki yumuşak ışığı.
+func _draw_light_pools() -> void:
+	if _light == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1.0, 0.97, 0.88, 0.2))
+		gradient.set_color(1, Color(1.0, 0.97, 0.88, 0.0))
+		_light = GradientTexture2D.new()
+		_light.gradient = gradient
+		_light.fill = GradientTexture2D.FILL_RADIAL
+		_light.fill_from = Vector2(0.5, 0.5)
+		_light.fill_to = Vector2(1.0, 0.5)
+	for x in range(1, _cells.x, 4):
+		for y in range(1, _cells.y, 4):
+			draw_texture_rect(_light, Rect2(_iso(x, y) - LIGHT_POOL / 2.0, LIGHT_POOL), false)
 
 
 ## Duvar düzlemine çizer: yerel x duvar boyunca, yerel y dikey (yukarı negatif).
@@ -145,55 +208,6 @@ func _draw_photo() -> void:
 	)
 
 
-func _draw_wall(from: Vector2, to: Vector2, cells: int, color: Color) -> void:
-	var up := Vector2(0, -WALL_HEIGHT)
-	draw_colored_polygon(PackedVector2Array([from, to, to + up, from + up]), color)
-	# Alt kısım beton blok (biraz koyu), üstü dikey oluklu sac paneller.
-	var band := up * 0.35
-	draw_colored_polygon(
-		PackedVector2Array([from, to, to + band, from + band]), color.darkened(0.08)
-	)
-	draw_line(from + band, to + band, color.darkened(0.2), 2.0)
-	var seams := cells * 3
-	for i in range(1, seams):
-		var at := from.lerp(to, i / float(seams))
-		draw_line(at + band, at + up, PANEL_SEAM, 1.0)
-	var board := Vector2(0, -BASEBOARD_HEIGHT)
-	draw_colored_polygon(PackedVector2Array([from, to, to + board, from + board]), BASEBOARD_COLOR)
-	for i in range(1, cells, WINDOW_EVERY):
-		_draw_window(from, to, (i + 0.15) / cells, (i + 0.85) / cells)
-	var cap := Vector2(0, -6)
-	draw_colored_polygon(
-		PackedVector2Array([from + up, to + up, to + up + cap, from + up + cap]), TOP_CAP_COLOR
-	)
-
-
-func _draw_window(from: Vector2, to: Vector2, t0: float, t1: float) -> void:
-	var a := from.lerp(to, t0)
-	var b := from.lerp(to, t1)
-	var low := Vector2(0, -WALL_HEIGHT * 0.62)
-	var high := Vector2(0, -WALL_HEIGHT * 0.9)
-	draw_colored_polygon(
-		PackedVector2Array([a + low, b + low, b + high, a + high]), WINDOW_FRAME_COLOR
-	)
-	var pad := 4.0
-	var direction := (b - a).normalized()
-	var a2 := a + direction * pad
-	var b2 := b - direction * pad
-	var low2 := low + Vector2(0, -pad)
-	var high2 := high + Vector2(0, pad)
-	draw_colored_polygon(
-		PackedVector2Array([a2 + low2, b2 + low2, b2 + high2, a2 + high2]), WINDOW_GLASS_COLOR
-	)
-	var mid := a2.lerp(b2, 0.5)
-	draw_line(mid + low2, mid + high2, WINDOW_FRAME_COLOR, 3.0)
-	var shine_a := a2.lerp(b2, 0.15)
-	var shine_b := a2.lerp(b2, 0.35)
-	draw_line(
-		shine_a + high2 + Vector2(0, 6), shine_b + low2 + Vector2(0, -6), WINDOW_SHINE_COLOR, 2.0
-	)
-
-
 ## Kesirli hücre koordinatının dünya noktası (hücre merkezi tam sayıdadır).
 func _iso(fx: float, fy: float) -> Vector2:
 	var half := Vector2(_grid.tile_size) / 2.0
@@ -204,7 +218,17 @@ func _iso(fx: float, fy: float) -> Vector2:
 func _draw_floor_marks() -> void:
 	var size := _grid.size
 	var walkway_y := size.y - 3.5
-	draw_line(_iso(-0.3, walkway_y), _iso(size.x - 0.7, walkway_y), SAFETY_LINE, 3.0)
+	var lane := [
+		_iso(-0.5 - APRON, walkway_y),
+		_iso(size.x - 0.5, walkway_y),
+		_iso(size.x - 0.5, walkway_y + 1.6),
+		_iso(-0.5 - APRON, walkway_y + 1.6)
+	]
+	draw_colored_polygon(PackedVector2Array(lane), WALKWAY_COLOR)
+	draw_line(lane[0], lane[1], SAFETY_LINE, 3.0)
+	draw_line(lane[3], lane[2], SAFETY_LINE, 3.0)
+	for cell in _station_cells:
+		_draw_station_pad(cell)
 	var x0 := DOCK_START_X - 0.5
 	var x1 := DOCK_START_X + DOCK_WIDTH - 0.5
 	var edge := size.y - 0.5
@@ -237,6 +261,18 @@ func _draw_floor_marks() -> void:
 		]
 	)
 	draw_polyline(frame, SAFETY_LINE, 2.0)
+
+
+## Makinenin altındaki koyu alan ve köşelerindeki sarı işaretler.
+func _draw_station_pad(cell: Vector2i) -> void:
+	var c := Vector2(cell)
+	var pad := PackedVector2Array()
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var at := c + corner * 0.55
+		pad.append(_iso(at.x, at.y))
+		draw_line(_iso(at.x, at.y), _iso(at.x - corner.x * 0.25, at.y), SAFETY_LINE, 2.5)
+		draw_line(_iso(at.x, at.y), _iso(at.x, at.y - corner.y * 0.25), SAFETY_LINE, 2.5)
+	draw_colored_polygon(pad, PAD_COLOR)
 
 
 ## Kamyonun yanaşacağı nokta (rampanın dış kenarı, kargo bölümünün ortası).

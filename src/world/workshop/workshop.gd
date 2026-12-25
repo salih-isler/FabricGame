@@ -1,6 +1,6 @@
 class_name Workshop
 extends Node2D
-## Atölye odası: zemini ve duvarları çizer; istasyonları, biten ürün yığınını ve işçileri
+## Atölye odası: zemini ve duvarları kurar; istasyonları, biten ürün yığınını ve işçileri
 ## yerleştirir. Sistemleri dinleyerek görüntüyü günceller, dokunmaları sinyale çevirir.
 ## Hesap yapmaz.
 
@@ -305,11 +305,17 @@ func _update_paths() -> void:
 		if pile != null:
 			blocked.append(grid.world_to_cell(pile.position))
 	pathfinder.set_blocked(blocked)
+	var station_cells: Array[Vector2i] = []
+	for station in stations.values():
+		station_cells.append(station.cell)
+	_walls.set_station_cells(station_cells)
 
 
 ## Zemin ve duvarları kapsayan dikdörtgen (kamera sınırı ve sığdırma için).
 func get_world_rect() -> Rect2:
-	var rect := grid.world_rect().grow_side(SIDE_TOP, WorkshopWalls.WALL_HEIGHT)
+	var rect := grid.world_rect()
+	for corner in _walls.back_corners():
+		rect = rect.expand(corner).expand(corner + Vector2(0, -WorkshopWalls.WALL_HEIGHT))
 	rect = rect.expand(_walls.dock_point() + Vector2(0, 60))
 	return rect.merge(_store.world_rect())
 
@@ -335,14 +341,14 @@ func _build_front_walls() -> void:
 	side_door_y = grid.size.y - 2
 	var half := Vector2(grid.tile_size) / 2.0
 	var dock_end := WorkshopWalls.DOCK_START_X + WorkshopWalls.DOCK_WIDTH
-	for x in grid.size.x:
+	for x in range(-WorkshopWalls.APRON, grid.size.x):
 		if x >= WorkshopWalls.DOCK_START_X and x < dock_end:
 			continue
 		var c := grid.cell_to_world(Vector2i(x, grid.size.y - 1))
 		_add_front_wall(
 			c + Vector2(-half.x, 0), c + Vector2(0, half.y), WorkshopWalls.LEFT_WALL_COLOR
 		)
-	for y in grid.size.y:
+	for y in range(-WorkshopWalls.APRON, grid.size.y):
 		if y == side_door_y:
 			continue
 		var c := grid.cell_to_world(Vector2i(grid.size.x - 1, y))

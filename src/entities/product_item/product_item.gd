@@ -1,13 +1,11 @@
 class_name ProductItem
 extends Node2D
 ## Bir istasyondan diğerine taşınan ürünün geçici görüntüsü. Ürün biliniyorsa o aşamadaki biçimi
-## (tahta demeti ya da ürünün kendisi) çizilir; bilinmiyorsa küçük ahşap küp.
+## (tahta demeti ya da ürünün kendisi) çizilir; bilinmiyorsa koli.
 ## Hedefe vardığında kendini siler.
 
 signal arrived
 
-const SIZE := Vector2(26, 13)
-const HEIGHT := 14.0
 const COLOR := Color(0.87, 0.72, 0.5)
 const DEFECT_COLOR := Color(0.75, 0.42, 0.35)
 
@@ -71,6 +69,6 @@ func _draw() -> void:
 		ProductShapes.draw(self, Vector2.ZERO, product_id, form, color)
 
 
-## Küpü verilen düğüme çizer; biten ürün yığını (paketlenmiş koliler) da aynı görünümü kullanır.
+## Koliyi verilen düğüme çizer; biten ürün yığını (paketlenmiş koliler) da aynı görünümü kullanır.
 static func draw_item_cube(canvas: CanvasItem, base: Vector2, color: Color = COLOR) -> void:
-	ProductShapes.box(canvas, base, SIZE, HEIGHT, color)
+	SpriteBank.draw(canvas, "prop_carton", base, Color.WHITE if color == COLOR else color)

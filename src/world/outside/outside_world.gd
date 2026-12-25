@@ -6,19 +6,10 @@ extends Node2D
 
 ## Dünyanın fabrika çevresine taşan kısmı (hücre).
 const MARGIN := 10
-const GRASS_A := Color(0.42, 0.6, 0.32)
-const GRASS_B := Color(0.39, 0.57, 0.3)
-const ROAD := Color(0.3, 0.31, 0.33)
+const GRASS_OVERSCAN := 24.0
 const ROAD_LINE := Color(0.92, 0.86, 0.4)
-const SIDEWALK := Color(0.64, 0.64, 0.62)
-const TRUNK := Color(0.42, 0.3, 0.2)
-const LEAVES := [Color(0.25, 0.48, 0.24), Color(0.3, 0.55, 0.27), Color(0.22, 0.42, 0.22)]
-const HOUSE_WALLS := [
-	Color(0.9, 0.85, 0.74), Color(0.86, 0.76, 0.62), Color(0.8, 0.82, 0.78), Color(0.92, 0.8, 0.7)
-]
-const ROOFS := [Color(0.68, 0.28, 0.2), Color(0.55, 0.25, 0.2), Color(0.45, 0.32, 0.28)]
-const WINDOW := Color(0.62, 0.8, 0.9)
-const DOOR := Color(0.4, 0.28, 0.18)
+const HOUSE_VARIANTS := 3
+const TREE_VARIANTS := 4
 const SEED := 1907
 
 var grid: IsoGrid
@@ -82,7 +73,7 @@ func _plan() -> void:
 	# Kuzeyde, fabrikanın ve mağazanın arkasında bir sıra ev.
 	var x := -MARGIN + 1
 	while x < east_end:
-		_try_house(Rect2i(x, -5, rng.randi_range(2, 3), 2))
+		_try_house(Rect2i(x, -6, rng.randi_range(2, 3), 2))
 		x += rng.randi_range(4, 5)
 	# Güneyde, ana yolun karşısında.
 	x = -MARGIN + 1
@@ -117,7 +108,7 @@ func _try_house(cells: Rect2i) -> void:
 
 func _blocked_by_buildings(rect: Rect2) -> bool:
 	# Hücre alanında (hücre i, [i, i+1) aralığıdır): fabrika + rampa, mağaza + aradaki kaldırım.
-	var factory := Rect2(0, 0, grid.size.x, grid.size.y + 1)
+	var factory := Rect2(-2, -2, grid.size.x + 2, grid.size.y + 3)
 	# Mağaza binası + aradaki kaldırım + önündeki meydan (ana yola kadar).
 	var store := Rect2(
 		Vector2(store_origin) - Vector2(2, 0),
@@ -142,33 +133,22 @@ func _is_free(spot: Vector2, radius: float) -> bool:
 func _draw() -> void:
 	if grid == null:
 		return
-	var area := _area()
-	var half := Vector2(grid.tile_size) / 2.0
-	for cx in range(int(area.position.x), int(area.end.x)):
-		for cy in range(int(area.position.y), int(area.end.y)):
-			IsoDraw.diamond(self, _iso(cx, cy), half, GRASS_A if (cx + cy) % 2 == 0 else GRASS_B)
+	# Çimen gezinme alanının çok dışına taşar; ekranın köşelerinde boşluk kalmaz.
+	IsoDraw.ground(self, grid, _area().grow(GRASS_OVERSCAN), "grass")
 	# Önce bütün kaldırımlar, sonra asfalt, en son şerit çizgileri: kavşaklar üst üste binmez.
 	for road in _roads:
-		var walk := road.grow(0.25)
-		draw_colored_polygon(
-			_quad(walk.position.x, walk.position.y, walk.end.x, walk.end.y), SIDEWALK
-		)
+		IsoDraw.ground(self, grid, _stretched(road).grow(0.25), "paving")
 	for road in _roads:
-		draw_colored_polygon(_quad(road.position.x, road.position.y, road.end.x, road.end.y), ROAD)
+		IsoDraw.ground(self, grid, _stretched(road), "asphalt")
 	_draw_lane_marks(_roads[0])
 	_draw_items()
 
 
-func _quad(fx0: float, fy0: float, fx1: float, fy1: float) -> PackedVector2Array:
-	# Hücre kenarları merkezden yarım hücre uzaktadır.
-	return PackedVector2Array(
-		[
-			_iso(fx0 - 0.5, fy0 - 0.5),
-			_iso(fx1 - 0.5, fy0 - 0.5),
-			_iso(fx1 - 0.5, fy1 - 0.5),
-			_iso(fx0 - 0.5, fy1 - 0.5),
-		]
-	)
+## Ana yol çimenle birlikte görünen alanın dışına uzar.
+func _stretched(road: Rect2) -> Rect2:
+	if road != _roads[0]:
+		return road
+	return road.grow_individual(GRASS_OVERSCAN, 0, GRASS_OVERSCAN, 0)
 
 
 ## Orta şerit çizgisi: uzun kenar boyunca kesik kesik; kamyon yolunun kavşağında kesilir.
@@ -205,63 +185,13 @@ func _draw_items() -> void:
 
 func _draw_house(cells: Rect2i) -> void:
 	var index := absi(cells.position.x * 7 + cells.position.y * 13)
-	var wall: Color = HOUSE_WALLS[index % HOUSE_WALLS.size()]
-	var roof: Color = ROOFS[index % ROOFS.size()]
-	var x0 := cells.position.x - 0.5
-	var y0 := cells.position.y - 0.5
-	var x1 := x0 + cells.size.x
-	var y1 := y0 + cells.size.y
-	var h := 58.0
-	var up := Vector2(0, -h)
-	var left := PackedVector2Array(
-		[_iso(x0, y1), _iso(x1, y1), _iso(x1, y1) + up, _iso(x0, y1) + up]
-	)
-	var right := PackedVector2Array(
-		[_iso(x1, y0), _iso(x1, y1), _iso(x1, y1) + up, _iso(x1, y0) + up]
-	)
-	draw_colored_polygon(left, wall.darkened(0.12))
-	draw_colored_polygon(right, wall.darkened(0.28))
-	# Pencereler ve kapı ön yüzde.
-	for i in cells.size.x:
-		var a := _iso(x0 + i + 0.25, y1) + up * 0.75
-		var b := _iso(x0 + i + 0.75, y1) + up * 0.75
-		draw_colored_polygon(
-			PackedVector2Array([a, b, b + Vector2(0, 16), a + Vector2(0, 16)]), WINDOW
-		)
-	var d0 := _iso(x0 + 0.35, y1)
-	var d1 := _iso(x0 + 0.65, y1)
-	draw_colored_polygon(
-		PackedVector2Array([d0, d1, d1 + Vector2(0, -26), d0 + Vector2(0, -26)]), DOOR
-	)
-	# Beşik çatı: mahya uzun kenar boyunca.
-	var ridge_h := Vector2(0, -h - 28)
-	if cells.size.x >= cells.size.y:
-		var my := (y0 + y1) / 2.0
-		var r0 := _iso(x0, my) + ridge_h
-		var r1 := _iso(x1, my) + ridge_h
-		draw_colored_polygon(
-			PackedVector2Array([_iso(x0, y1) + up, _iso(x1, y1) + up, r1, r0]), roof
-		)
-		draw_colored_polygon(
-			PackedVector2Array([_iso(x1, y0) + up, _iso(x1, y1) + up, r1]), roof.darkened(0.25)
-		)
-	else:
-		var mx := (x0 + x1) / 2.0
-		var r0 := _iso(mx, y0) + ridge_h
-		var r1 := _iso(mx, y1) + ridge_h
-		draw_colored_polygon(
-			PackedVector2Array([_iso(x1, y0) + up, _iso(x1, y1) + up, r1, r0]), roof.darkened(0.25)
-		)
-		draw_colored_polygon(PackedVector2Array([_iso(x0, y1) + up, _iso(x1, y1) + up, r1]), roof)
+	var sprite := "house_%dx%d_%d" % [cells.size.x, cells.size.y, index % HOUSE_VARIANTS]
+	var center := Vector2(cells.position) + (Vector2(cells.size) - Vector2.ONE) / 2.0
+	SpriteBank.draw(self, sprite, _iso(center.x, center.y))
 
 
 func _draw_tree(spot: Vector2) -> void:
-	var base := _iso(spot.x - 0.5, spot.y - 0.5)
 	var index := int(absf(spot.x * 31.0 + spot.y * 17.0))
-	var leaves: Color = LEAVES[index % LEAVES.size()]
-	var size := 0.85 + (index % 5) * 0.08
-	draw_colored_polygon(IsoDraw.ellipse_points(base, 16.0 * size), Color(0, 0, 0, 0.18))
-	draw_line(base, base + Vector2(0, -22 * size), TRUNK, 5.0)
-	draw_circle(base + Vector2(0, -34 * size), 17.0 * size, leaves.darkened(0.1))
-	draw_circle(base + Vector2(-6, -40) * size, 12.0 * size, leaves)
-	draw_circle(base + Vector2(7, -38) * size, 11.0 * size, leaves.lightened(0.08))
+	var size := 0.9 + (index % 5) * 0.1
+	var sprite := "tree_%d" % (index % TREE_VARIANTS)
+	SpriteBank.draw(self, sprite, _iso(spot.x - 0.5, spot.y - 0.5), Color.WHITE, size)

@@ -9,11 +9,14 @@
 
 [node name="Workshop" type="Node2D"]
 script = ExtResource("1_script")
+texture_filter = 4
+texture_repeat = 2
 
 [node name="Outside" type="Node2D" parent="."]
 script = ExtResource("6_outside")
 
 [node name="Floor" type="TileMapLayer" parent="."]
+visible = false
 tile_set = ExtResource("2_tiles")
 
 [node name="Store" type="Node2D" parent="."]

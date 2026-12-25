@@ -1,15 +1,27 @@
 @tool
 class_name Station
 extends Node2D
-## Bir üretim istasyonunun görüntüsü: türüne göre kodla çizilen tezgah ya da kabin, adı,
-## mevcut işin ilerleme çubuğu ve kuyrukta bekleyen iş sayısı.
+## Bir üretim istasyonunun görüntüsü: türüne göre makine görseli, yanında bekleyen ürünler,
+## mevcut işin ilerleme çubuğu ve dokununca görünen adı.
 ## Konumu hücre merkezidir; çizim oradan yukarı doğru yapılır.
 
 const PROGRESS_BAR_SIZE := Vector2(64, 7)
 const PROGRESS_BACK_COLOR := Color(0, 0, 0, 0.55)
 const PROGRESS_FILL_COLOR := Color(0.35, 0.85, 0.4)
-const WOOD_COLOR := Color(0.6, 0.43, 0.26)
-const METAL_COLOR := Color(0.62, 0.65, 0.68)
+const DUST_COLOR := Color(0.93, 0.82, 0.62, 0.55)
+## Üst üste duran tahta demetlerinin yüksekliği.
+const PLANK_STACK := 6.5
+## Veri dosyasındaki çizim türü → makine görseli.
+const SPRITES: Dictionary[StringName, String] = {
+	&"saw": "saw",
+	&"sander": "sander",
+	&"assembly": "assembly",
+	&"paint_booth": "paint_booth",
+	&"panel_saw": "panel_saw",
+	&"edge_bander": "edge_bander",
+	&"upholstery": "upholstery",
+	&"cnc": "cnc",
+}
 const BENCH_HEIGHT := 30.0
 ## İlerleme çubuğunun tabana göre yüksekliği.
 const BAR_HEIGHT := 78.0
@@ -131,31 +143,15 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var half := tile_size * 0.38
 	if highlighted or selected:
 		var ring := IsoDraw.diamond_points(Vector2.ZERO, tile_size * 0.5)
 		ring.append(ring[0])
 		draw_polyline(ring, SELECT_COLOR, 3.0)
-	IsoDraw.diamond(self, Vector2(0, 2), half * 1.05, Color(0, 0, 0, 0.18))
-	match visual:
-		&"saw":
-			_draw_saw(half)
-		&"sander":
-			_draw_sander(half)
-		&"assembly":
-			_draw_assembly(half)
-		&"paint_booth":
-			_draw_paint_booth(half)
-		&"panel_saw":
-			_draw_panel_saw(half)
-		&"edge_bander":
-			_draw_edge_bander(half)
-		&"upholstery":
-			_draw_upholstery(half)
-		&"cnc":
-			_draw_cnc(half)
-		_:
-			IsoDraw.table(self, Vector2.ZERO, half, BENCH_HEIGHT, WOOD_COLOR)
+	_draw_items(_incoming, input_point() - global_position, false)
+	SpriteBank.draw(self, "station_" + String(SPRITES.get(visual, "assembly")), Vector2.ZERO)
+	if busy:
+		_draw_work_dust()
+	_draw_items(_outgoing, output_point() - global_position, true)
 	if busy:
 		_draw_progress_bar(Vector2(0, -BAR_HEIGHT))
 	if broken:
@@ -164,96 +160,28 @@ func _draw() -> void:
 		_draw_blocked()
 
 
-func _draw_saw(half: Vector2) -> void:
-	IsoDraw.box(self, Vector2.ZERO, half, BENCH_HEIGHT, color.darkened(0.1))
-	var top := Vector2(0, -BENCH_HEIGHT)
-	IsoDraw.diamond(self, top, half * 0.92, METAL_COLOR)
-	# Bıçak: döndükçe dişleri kayar.
-	var blade_center := top + Vector2(0, -10)
-	var blade := IsoDraw.upright_circle_points(blade_center, 13.0)
-	draw_colored_polygon(blade, METAL_COLOR.lightened(0.25))
-	for i in 6:
-		var angle := _time * 12.0 + TAU * i / 6.0
-		var tooth := blade_center + Vector2(cos(angle) * 11.0, sin(angle) * 11.0 + cos(angle) * 5.0)
-		draw_circle(tooth, 1.6, METAL_COLOR.darkened(0.4))
-	draw_colored_polygon(
-		PackedVector2Array(
-			[
-				blade_center + Vector2(-14, -10),
-				blade_center + Vector2(10, -16),
-				blade_center + Vector2(12, -10),
-				blade_center + Vector2(-12, -4),
-			]
-		),
-		color
-	)
-	if busy:
-		for i in 3:
-			var dust := top + Vector2(14 + i * 5, -4 - fmod(_time * 30.0 + i * 7.0, 18.0))
-			draw_circle(dust, 1.5, Color(0.9, 0.8, 0.6, 0.8))
+## Yanında bekleyen ürünler: tahta demetleri üst üste, biçim almış ürünler yan yana durur.
+func _draw_items(jobs: Array[ProductionJob], at: Vector2, finished_step: bool) -> void:
+	for i in mini(jobs.size(), MAX_SHOWN_ITEMS):
+		var job := jobs[i]
+		var look := (
+			ProductShapes.look_after_step(job) if finished_step else ProductShapes.look_for(job)
+		)
+		var planks: bool = look[0] == ProductShapes.Form.PLANKS
+		var step := Vector2(0, -PLANK_STACK) if planks else Vector2(10, 5)
+		var tint: Color = ProductItem.DEFECT_COLOR if job.is_defective() else look[1]
+		ProductShapes.draw(self, at + step * i, job.product.id, look[0], tint)
 
 
-func _draw_sander(half: Vector2) -> void:
-	IsoDraw.table(self, Vector2.ZERO, half, BENCH_HEIGHT, WOOD_COLOR)
-	var top := Vector2(0, -BENCH_HEIGHT)
-	IsoDraw.box(self, top + Vector2(-8, -2), Vector2(18, 9), 14.0, color)
-	var drum_center := top + Vector2(10, -10)
-	draw_colored_polygon(IsoDraw.ellipse_points(drum_center, 9.0), METAL_COLOR.darkened(0.2))
-	var spin := sin(_time * 25.0) * 3.0
-	draw_line(
-		drum_center + Vector2(-6 + spin, 0), drum_center + Vector2(6 + spin, 0), METAL_COLOR, 2.0
-	)
-	if busy:
-		for i in 4:
-			var dust := drum_center + Vector2(-10 + i * 6, -fmod(_time * 20.0 + i * 5.0, 16.0))
-			draw_circle(dust, 2.0, Color(0.95, 0.88, 0.7, 0.6))
-
-
-func _draw_assembly(half: Vector2) -> void:
-	var wide := Vector2(half.x * 1.15, half.y * 1.15)
-	IsoDraw.table(self, Vector2.ZERO, wide, BENCH_HEIGHT, WOOD_COLOR.lightened(0.08))
-	var top := Vector2(0, -BENCH_HEIGHT)
-	# Yarım kalmış sandalye iskeleti.
-	var frame_color := Color(0.85, 0.68, 0.45)
-	var seat := top + Vector2(-6, -12)
-	draw_colored_polygon(IsoDraw.diamond_points(seat, Vector2(11, 5.5)), frame_color)
-	for leg in [Vector2(-11, 0), Vector2(11, 0), Vector2(0, 5.5)]:
-		draw_line(seat + leg, seat + leg + Vector2(0, 11), frame_color.darkened(0.3), 2.0)
-	draw_line(seat + Vector2(-11, 0), seat + Vector2(-11, -16), frame_color.darkened(0.2), 2.0)
-	draw_line(seat + Vector2(0, -5.5), seat + Vector2(0, -21), frame_color.darkened(0.2), 2.0)
-	# Çekiç.
-	var hammer := top + Vector2(16, -3)
-	var swing := sin(_time * 10.0) * 4.0 if busy else 0.0
-	draw_line(hammer, hammer + Vector2(8, -6 + swing), WOOD_COLOR.darkened(0.3), 2.5)
-	draw_rect(Rect2(hammer + Vector2(6, -10 + swing), Vector2(7, 4)), METAL_COLOR.darkened(0.3))
-	IsoDraw.box(self, top + Vector2(12, 6), Vector2(6, 3), 5.0, color)
-
-
-func _draw_paint_booth(half: Vector2) -> void:
-	var booth := half * 1.1
-	var wall_height := 62.0
-	var back_top := Vector2(0, -booth.y)
-	var left := Vector2(-booth.x, 0)
-	var right := Vector2(booth.x, 0)
-	var up := Vector2(0, -wall_height)
-	draw_colored_polygon(
-		PackedVector2Array([left, back_top, back_top + up, left + up]), color.darkened(0.15)
-	)
-	draw_colored_polygon(
-		PackedVector2Array([back_top, right, right + up, back_top + up]), color.darkened(0.35)
-	)
-	IsoDraw.diamond(self, Vector2.ZERO, booth * 0.95, Color(0.3, 0.3, 0.32))
-	for i in range(-2, 3):
-		var a := Vector2(i * booth.x * 0.3, -booth.y * 0.6)
-		draw_line(a, a + Vector2(booth.x * 0.3, booth.y * 0.6), Color(0.2, 0.2, 0.22), 1.0)
-	# Boya kovası ve askıdaki ürün.
-	IsoDraw.box(self, Vector2(-14, 6), Vector2(6, 3), 10.0, color.lightened(0.3))
-	draw_line(Vector2(6, -wall_height + 8), Vector2(6, -24), METAL_COLOR, 1.5)
-	IsoDraw.box(self, Vector2(6, -14), Vector2(9, 4.5), 10.0, Color(0.87, 0.72, 0.5))
-	if busy:
-		for i in 5:
-			var mist := Vector2(-4 + i * 3, -30 + sin(_time * 8.0 + i) * 4.0)
-			draw_circle(mist, 3.0, Color(color.r, color.g, color.b, 0.35))
+## Çalışırken uçuşan talaş; boya kabininde boya sisi.
+func _draw_work_dust() -> void:
+	var paint := visual == &"paint_booth"
+	var dust := Color(color.lightened(0.4), 0.3) if paint else DUST_COLOR
+	for i in 7:
+		var life := fmod(_time * 0.9 + i * 0.143, 1.0)
+		var drift := Vector2(sin(i * 2.4) * 22.0 * life, -life * 24.0 - 26.0)
+		var radius := 2.0 + life * (5.0 if paint else 2.5)
+		draw_circle(drift, radius, Color(dust, dust.a * (1.0 - life)))
 
 
 func _draw_progress_bar(anchor: Vector2) -> void:
@@ -291,62 +219,3 @@ func _draw_broken() -> void:
 	draw_circle(mark, 11.0, Color(0.75, 0.15, 0.12))
 	draw_line(mark + Vector2(-5, -5), mark + Vector2(5, 5), Color.WHITE, 2.5)
 	draw_line(mark + Vector2(5, -5), mark + Vector2(-5, 5), Color.WHITE, 2.5)
-
-
-func _draw_panel_saw(half: Vector2) -> void:
-	# Geniş masalı daire testere: uzun tabla, ortada bıçak, kenarda paralel cetvel.
-	var wide := Vector2(half.x * 1.2, half.y * 1.2)
-	IsoDraw.box(self, Vector2.ZERO, wide * 0.7, BENCH_HEIGHT - 6.0, color.darkened(0.2))
-	var top := Vector2(0, -BENCH_HEIGHT)
-	IsoDraw.diamond(self, top, wide, METAL_COLOR.lightened(0.1))
-	var blade_center := top + Vector2(0, -8)
-	draw_colored_polygon(
-		IsoDraw.upright_circle_points(blade_center, 10.0), METAL_COLOR.lightened(0.3)
-	)
-	for i in 5:
-		var angle := _time * 14.0 + TAU * i / 5.0
-		var tooth := blade_center + Vector2(cos(angle) * 9.0, sin(angle) * 9.0 + cos(angle) * 4.0)
-		draw_circle(tooth, 1.4, METAL_COLOR.darkened(0.4))
-	draw_line(top + Vector2(-wide.x * 0.6, -2), top + Vector2(0, -wide.y * 0.9), color, 3.0)
-
-
-func _draw_edge_bander(half: Vector2) -> void:
-	# Kenar bantlama: uzun gövde, üstte bant makarası, yandan geçen levha.
-	IsoDraw.box(
-		self, Vector2.ZERO, Vector2(half.x * 1.15, half.y * 0.75), BENCH_HEIGHT + 6.0, color
-	)
-	var top := Vector2(0, -BENCH_HEIGHT - 6.0)
-	var reel := top + Vector2(-10, -10)
-	draw_circle(reel, 9.0, Color(0.25, 0.25, 0.28))
-	draw_circle(reel, 4.0, Color(0.85, 0.75, 0.45))
-	var spin := _time * 6.0
-	draw_line(reel, reel + Vector2(cos(spin), sin(spin)) * 8.0, Color(0.6, 0.6, 0.6), 1.5)
-	IsoDraw.box(self, top + Vector2(12, 4), Vector2(14, 7), 4.0, Color(0.87, 0.72, 0.5))
-
-
-func _draw_upholstery(half: Vector2) -> void:
-	# Döşeme tezgahı: masa üstünde kumaş topu ve yarım kanepe minderi, yanda dikiş makinesi.
-	IsoDraw.table(self, Vector2.ZERO, half * 1.1, BENCH_HEIGHT, WOOD_COLOR.lightened(0.05))
-	var top := Vector2(0, -BENCH_HEIGHT)
-	IsoDraw.box(self, top + Vector2(-8, 0), Vector2(16, 8), 8.0, color.lightened(0.1))
-	draw_circle(top + Vector2(14, -6), 6.0, color.darkened(0.2))
-	var machine := top + Vector2(10, 6)
-	IsoDraw.box(self, machine, Vector2(6, 3), 10.0, Color(0.9, 0.9, 0.88))
-	var needle := sin(_time * 30.0) * 2.0 if busy else 0.0
-	draw_line(machine + Vector2(-4, -10), machine + Vector2(-4, -6 + needle), METAL_COLOR, 1.5)
-
-
-func _draw_cnc(half: Vector2) -> void:
-	# CNC: kapalı kabin, cam kapak, üstte gezen kafa ve yanıp sönen ışık.
-	var cabin := half * 1.1
-	IsoDraw.box(self, Vector2.ZERO, cabin, 48.0, Color(0.85, 0.87, 0.9))
-	var top := Vector2(0, -48.0)
-	IsoDraw.diamond(self, top, cabin * 0.8, color)
-	var travel := sin(_time * 2.5) * cabin.x * 0.4 if busy else 0.0
-	IsoDraw.box(self, top + Vector2(travel, 0), Vector2(6, 3), 8.0, METAL_COLOR.darkened(0.2))
-	var lamp_on := busy and fmod(_time, 1.0) < 0.5
-	draw_circle(
-		top + Vector2(cabin.x * 0.7, -6),
-		3.0,
-		Color(0.3, 1.0, 0.4) if lamp_on else Color(0.2, 0.35, 0.2)
-	)
