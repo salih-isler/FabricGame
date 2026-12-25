@@ -83,3 +83,10 @@ func test_real_layout_places_four_stations_inside_workshop() -> void:
 	var grid_rect := Rect2i(Vector2i.ZERO, data.config.workshop_size)
 	for cell in data.layout.station_cells.values():
 		assert_true(grid_rect.has_point(cell))
+
+
+func test_intro_letter_loaded() -> void:
+	var data := GameData.load_from(GameData.DEFAULT_ROOT)
+	assert_false(data.intro_pages.is_empty())
+	assert_ne(data.intro_greeting, "")
+	assert_ne(data.intro_signature, "")

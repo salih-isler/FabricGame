@@ -3,7 +3,8 @@ extends SceneTree
 ## Kullanım (pencereli, başsız değil):
 ##   godot --path . -s tools/screenshot/capture.gd -- <çıktı.png> [dakika] [kip]
 ## kip: "kart" (ilk sabahın hikaye kartı), "ogretici" (öğretici ilk adımı), "ayarlar"
-## (ayarlar penceresi); verilmezse gün oynatılıp atölye çekilir.
+## (ayarlar penceresi), "cekmece" (Çalışanlar çekmecesi açık), "mektup" (açılış mektubu);
+## verilmezse gün oynatılıp atölye çekilir.
 ## Görsel değişiklikleri gözle kontrol etmek içindir; testlerin yerini tutmaz.
 
 const MAIN_SCENE := "res://src/main/main.tscn"
@@ -21,10 +22,17 @@ func _run(out_path: String, minutes: int, mode: String) -> void:
 	var game: Node = root.get_node("Game")
 	game.settings.tutorial_done = mode != "ogretici"
 	game.new_game(7)
+	game.intro_pending = mode == "mektup"
 	var main: Node = load(MAIN_SCENE).instantiate()
 	root.add_child(main)
 	await process_frame
 	var session: GameSession = game.session
+	if mode == "mektup":
+		# Mektup kayıp gelsin ve ilk sayfa yazılsın.
+		for i in 200:
+			await process_frame
+		await _save(out_path)
+		return
 	if mode in ["kart", "ogretici", "ayarlar"]:
 		# Öğretici, oyuncunun gördüğü gibi (kart ve teklifler açık) çekilir.
 		if mode != "ogretici":
@@ -54,6 +62,9 @@ func _run(out_path: String, minutes: int, mode: String) -> void:
 	for dialog in ["UI/OffersDialog", "UI/StoryCard"]:
 		if main.has_node(dialog):
 			main.get_node(dialog).hide()
+	# "cekmece": bir işçi seçili, Çalışanlar çekmecesi açık.
+	if mode == "cekmece":
+		main.get_node("SelectionController").select(&"emre")
 	await _save(out_path)
 
 

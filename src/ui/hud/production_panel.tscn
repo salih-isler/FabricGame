@@ -28,7 +28,7 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 8
 
-[node name="Row" type="HBoxContainer" parent="Panel/Margin"]
+[node name="Row" type="VBoxContainer" parent="Panel/Margin"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12

@@ -46,7 +46,11 @@ func start(
 	_steps = [
 		["Önce kartı oku ve bir seçim yap.", "", _card_done],
 		["Teklifler penceresinden bir siparişi kabul et.", "orders", _order_accepted],
-		["Sağdaki listeden ya da atölyeden bir işçiye dokun.", "roster", _worker_selected],
+		[
+			"Atölyede bir işçiye dokun (ya da sağdaki Çalışanlar menüsünden seç).",
+			"roster",
+			_worker_selected
+		],
 		["Şimdi bir tezgaha dokun: işçi oraya yürür.", "", _one_assigned],
 		[
 			"Dört tezgahın hepsine birer işçi koy. Kim nerede iyi? İzleyerek öğreneceksin.",
@@ -54,7 +58,11 @@ func start(
 			_all_assigned
 		],
 		["Günü başlat.", "start", _day_started],
-		["Aşağıdan bir ürünü üretime al. Malzeme parası kasadan çıkar.", "production", _producing],
+		[
+			"Sağdaki Üretim menüsünden bir ürünü üretime al. Malzeme parası kasadan çıkar.",
+			"production",
+			_producing
+		],
 		["Zamanı hızlandırmak için 2× ya da 4×'e dokun.", "speed", _sped_up],
 		[
 			(

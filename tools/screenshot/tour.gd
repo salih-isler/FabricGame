@@ -20,6 +20,7 @@ func _run() -> void:
 	var game: Node = root.get_node("Game")
 	game.settings.tutorial_done = true
 	game.new_game(9)
+	game.intro_pending = false
 	_main = load(MAIN_SCENE).instantiate()
 	root.add_child(_main)
 	await process_frame

@@ -26,6 +26,8 @@ var session: GameSession
 var clock: GameClock
 var settings := GameSettings.new()
 var audio: AudioManager
+## Ana sahne yeni oyunu kurarken açılış mektubunu göstermeli mi?
+var intro_pending := false
 ## Testler gerçek kayıt dosyasına dokunmasın diye kapatılabilir.
 var autosave_enabled := true
 var save_path := SaveSystem.DEFAULT_PATH
@@ -55,6 +57,8 @@ func _ready() -> void:
 ## data verilmezse varsayılan veri yüklenir (testler değiştirilmiş veri verebilir).
 func new_game(seed_value: int = randi(), data: GameData = null) -> GameSession:
 	_attach(GameSession.new(seed_value, data))
+	# Yeni oyunun başında babanın mektubu okunur (testlerde atlanır).
+	intro_pending = not _is_test_run()
 	return session
 
 
@@ -72,6 +76,7 @@ func continue_game() -> GameSession:
 	if loaded == null:
 		return null
 	_attach(loaded)
+	intro_pending = false
 	return session
 
 

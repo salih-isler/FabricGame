@@ -23,6 +23,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/dialogs/settings/settings_dialog.tscn" id="21_settings"]
 [ext_resource type="PackedScene" path="res://src/ui/tutorial/tutorial_overlay.tscn" id="22_tutorial"]
 [ext_resource type="Script" path="res://src/ui/components/popup_queue.gd" id="23_popups"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/side_menu.tscn" id="24_side_menu"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/intro/intro_screen.tscn" id="25_intro"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -62,6 +64,8 @@ script = ExtResource("23_popups")
 
 [node name="RosterPanel" parent="UI" instance=ExtResource("7_roster")]
 
+[node name="SideMenu" parent="UI" instance=ExtResource("24_side_menu")]
+
 [node name="DayTransition" parent="UI" instance=ExtResource("18_day")]
 
 [node name="PlacementBanner" parent="UI" instance=ExtResource("15_banner")]
@@ -79,6 +83,8 @@ script = ExtResource("23_popups")
 [node name="StoryCard" parent="UI" instance=ExtResource("13_story")]
 
 [node name="TutorialOverlay" parent="UI" instance=ExtResource("22_tutorial")]
+
+[node name="IntroScreen" parent="UI" instance=ExtResource("25_intro")]
 
 [node name="GameOverScreen" parent="UI" instance=ExtResource("11_game_over")]
 

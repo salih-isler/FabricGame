@@ -5,6 +5,8 @@ extends Node
 ## önceliğe göre sıralanır (yüksek önce). Oyuncunun düğmeyle açtığı pencereler sıraya girmez.
 
 ## Kart önce gelir: gün sonu ekranının "Sonraki gün" düğmesi bekleyen kart varken kilitlidir.
+## Açılış mektubu her şeyden önce gelir.
+const PRIORITY_INTRO := 100
 const PRIORITY_STORY := 30
 const PRIORITY_DAY_END := 20
 const PRIORITY_OFFERS := 10

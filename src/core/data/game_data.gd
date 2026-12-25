@@ -6,6 +6,7 @@ extends RefCounted
 const DEFAULT_ROOT := "res://data"
 const CONFIG_PATH := "config/game.json"
 const LAYOUT_PATH := "config/workshop_layout.json"
+const INTRO_PATH := "config/intro.json"
 const WORKERS_DIR := "workers"
 const STATIONS_DIR := "stations"
 const PRODUCTS_DIR := "products"
@@ -35,6 +36,10 @@ var manager_classes: Dictionary[StringName, ManagerClassDef] = {}
 var candidates: Dictionary[StringName, CandidateDef] = {}
 var markets: Dictionary[StringName, MarketDef] = {}
 var customers: Dictionary[StringName, CustomerDef] = {}
+## Yeni oyunun başındaki mektup (isteğe bağlı dosya): selam, sayfalar ve imza.
+var intro_greeting := ""
+var intro_pages: Array[String] = []
+var intro_signature := ""
 var errors: Array[String] = []
 
 
@@ -51,6 +56,7 @@ static func load_from(root: String) -> GameData:
 	var data := GameData.new()
 	data._load_config(root.path_join(CONFIG_PATH))
 	data._load_layout(root.path_join(LAYOUT_PATH))
+	data._load_intro(root.path_join(INTRO_PATH))
 	for raw in data._read_folder(root.path_join(WORKERS_DIR)):
 		data._add(data.workers, WorkerDef.from_dict(raw.data, raw.reader), raw)
 	for raw in data._read_folder(root.path_join(STATIONS_DIR)):
@@ -142,6 +148,18 @@ func _load_config(path: String) -> void:
 	var reader := DataReader.new(path)
 	var raw: Variant = _read_json(path, reader)
 	config = GameConfig.from_dict(raw if raw is Dictionary else {}, reader)
+	errors.append_array(reader.errors)
+
+
+func _load_intro(path: String) -> void:
+	if not FileAccess.file_exists(path):
+		return
+	var reader := DataReader.new(path)
+	var raw: Variant = _read_json(path, reader)
+	var data: Dictionary = raw if raw is Dictionary else {}
+	intro_greeting = reader.read_string(data, "greeting")
+	intro_pages = reader.read_string_array(data, "pages", false)
+	intro_signature = reader.read_string(data, "signature")
 	errors.append_array(reader.errors)
 
 

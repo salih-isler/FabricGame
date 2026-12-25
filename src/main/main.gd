@@ -8,6 +8,8 @@ extends Node2D
 @onready var _orders_panel: OrdersPanel = $UI/OrdersPanel
 @onready var _production_panel: ProductionPanel = $UI/ProductionPanel
 @onready var _roster_panel: RosterPanel = $UI/RosterPanel
+@onready var _side_menu: SideMenu = $UI/SideMenu
+@onready var _intro: IntroScreen = $UI/IntroScreen
 @onready var _offers_dialog: OffersDialog = $UI/OffersDialog
 @onready var _shop_dialog: ShopDialog = $UI/ShopDialog
 @onready var _people_dialog: PeopleDialog = $UI/PeopleDialog
@@ -57,6 +59,10 @@ func _build(session: GameSession) -> void:
 	_offers_dialog.popups = _popups
 	_day_end_screen.popups = _popups
 	_story_card.popups = _popups
+	var intro_active := Game.intro_pending and not session.data.intro_pages.is_empty()
+	Game.intro_pending = false
+	if intro_active:
+		_popups.request(_intro, _play_intro.bind(session), PopupQueue.PRIORITY_INTRO)
 	_offers_dialog.bind(session)
 	_shop_dialog.bind(session)
 	_people_dialog.bind(session)
@@ -66,6 +72,8 @@ func _build(session: GameSession) -> void:
 	_game_over_screen.bind(session)
 	_selection.bind(session, _workshop, _roster_panel)
 	_selection.selection_changed.connect(session.set_watched_worker)
+	_selection.selection_changed.connect(_on_selection_changed)
+	_setup_side_menu()
 
 	_orders_panel.offers_requested.connect(_offers_dialog.open)
 	_hud.shop_requested.connect(_shop_dialog.open)
@@ -74,7 +82,10 @@ func _build(session: GameSession) -> void:
 	_hud.settings_requested.connect(_settings_dialog.open)
 	_settings_dialog.tutorial_reset_requested.connect(_start_tutorial.bind(session))
 	if not Game.settings.tutorial_done and session.time.day == 1:
-		_start_tutorial(session)
+		if intro_active:
+			_intro.finished.connect(_start_tutorial.bind(session), CONNECT_ONE_SHOT)
+		else:
+			_start_tutorial(session)
 	Game.notification_requested.connect(_toast.show_message)
 	session.candidates_lost.connect(
 		func(names: Array[String]) -> void: _toast.show_message("Rakibe gitti: " + ", ".join(names))
@@ -92,15 +103,41 @@ func _build(session: GameSession) -> void:
 	session.stage_advanced.connect(_on_stage_advanced)
 
 
+func _play_intro(session: GameSession) -> void:
+	var data := session.data
+	_intro.play(data.intro_greeting, data.intro_pages, data.intro_signature)
+
+
 func _start_tutorial(session: GameSession) -> void:
 	var targets: Dictionary[String, Control] = {
-		"orders": _orders_panel,
-		"roster": _roster_panel,
+		"orders": _side_menu.tab_button("orders"),
+		"roster": _side_menu.tab_button("roster"),
 		"start": _hud.get_node("%StartDayButton"),
-		"production": _production_panel,
+		"production": _side_menu.tab_button("production"),
 		"speed": _hud.get_node("%Speed4Button"),
 	}
 	_tutorial.start(session, _selection, Game.settings, targets)
+
+
+## Siparişler, Üretim ve Çalışanlar sağdaki menüden çekmece olarak açılır.
+func _setup_side_menu() -> void:
+	var panels: Dictionary[String, Control] = {
+		"orders": _orders_panel,
+		"production": _production_panel,
+		"roster": _roster_panel,
+	}
+	var titles: Dictionary[String, String] = {
+		"orders": "Siparişler",
+		"production": "Üretim",
+		"roster": "Çalışanlar",
+	}
+	_side_menu.setup(panels, titles)
+
+
+## Atölyede bir işçi seçilince Çalışanlar çekmecesi açılır (değer tahminleri orada).
+func _on_selection_changed(worker_id: StringName) -> void:
+	if worker_id != &"":
+		_side_menu.open("roster")
 
 
 func _on_world_resized(rect: Rect2) -> void:

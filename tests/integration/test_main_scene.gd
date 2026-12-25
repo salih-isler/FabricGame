@@ -135,3 +135,49 @@ func test_settings_dialog_changes_volume() -> void:
 	dialog.get_node("%MusicSlider").value = 20.0
 	assert_almost_eq(Game.settings.music_volume, 0.2, 0.001)
 	Game.settings.set_volumes(0.9, 0.6, 0.8)
+
+
+func test_side_menu_drawers() -> void:
+	var menu: SideMenu = _main.get_node("UI/SideMenu")
+	var orders: Control = _main.get_node("UI/OrdersPanel")
+	var production: Control = _main.get_node("UI/ProductionPanel")
+	var roster: Control = _main.get_node("UI/RosterPanel")
+	assert_false(
+		orders.visible or production.visible or roster.visible, "Açılışta çekmeceler kapalı"
+	)
+	menu.tab_button("production").pressed.emit()
+	assert_true(production.visible)
+	assert_true(menu.tab_button("production").button_pressed)
+	menu.tab_button("orders").pressed.emit()
+	assert_true(orders.visible)
+	assert_false(production.visible, "Aynı anda tek çekmece")
+	menu.tab_button("orders").pressed.emit()
+	assert_false(orders.visible, "Aynı sekmeye tekrar basınca kapanır")
+	assert_eq(menu.current, "")
+	_main.get_node("SelectionController").select(&"emre")
+	assert_true(roster.visible, "İşçi seçilince Çalışanlar açılır")
+
+
+func test_intro_letter_before_game() -> void:
+	_main.queue_free()
+	Game.new_game(5)
+	Game.intro_pending = true
+	_main = MAIN_SCENE.instantiate()
+	add_child_autofree(_main)
+	var intro: IntroScreen = _main.get_node("UI/IntroScreen")
+	var offers: Control = _main.get_node("UI/OffersDialog")
+	await wait_until(func() -> bool: return intro.visible, 2.0)
+	assert_true(intro.is_playing(), "Yeni oyunda mektup açılır")
+	assert_false(offers.visible, "Mektup varken teklifler beklemede")
+	assert_eq(intro.page, 0)
+	var next: Button = intro.get_node("%NextButton")
+	await wait_until(func() -> bool: return not next.disabled, 3.0)
+	intro.advance()
+	assert_true(intro.get_node("%Body").visible_ratio >= 1.0, "İlk dokunuş yazıyı tamamlar")
+	intro.advance()
+	assert_eq(intro.page, 1, "İkinci dokunuş sayfayı çevirir")
+	intro.get_node("%SkipButton").pressed.emit()
+	await wait_until(func() -> bool: return offers.visible, 2.0)
+	assert_false(intro.is_playing(), "Atla mektubu kapatır")
+	assert_true(offers.visible, "Mektuptan sonra oyun başlar")
+	assert_false(Game.intro_pending)

@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/screens/intro/intro_screen.gd" id="1_intro"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
+bg_color = Color(0.95, 0.91, 0.8, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.62, 0.45, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 18
+shadow_offset = Vector2(6, 8)
+content_margin_left = 36.0
+content_margin_top = 30.0
+content_margin_right = 36.0
+content_margin_bottom = 26.0
+
+[node name="IntroScreen" type="Control"]
+visible = false
+theme = ExtResource("90_theme")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_intro")
+
+[node name="Dim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.04, 0.03, 0.78)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 60.0
+offset_top = -80.0
+offset_right = 520.0
+offset_bottom = 40.0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.45, 1)
+theme_override_font_sizes/font_size = 44
+text = "Babadan kalan atölye"
+autowrap_mode = 3
+
+[node name="Subtitle" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 60.0
+offset_top = 40.0
+offset_right = 520.0
+offset_bottom = 90.0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.8, 0.76, 0.7, 1)
+theme_override_font_sizes/font_size = 18
+text = "Kayseri, bir sonbahar sabahı"
+
+[node name="Letter" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(580, 0)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -680.0
+offset_top = -200.0
+offset_right = -100.0
+offset_bottom = 200.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
+
+[node name="Content" type="VBoxContainer" parent="Letter"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Greeting" type="Label" parent="Letter/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_font_sizes/font_size = 26
+text = "Sevgili evladım,"
+
+[node name="Body" type="Label" parent="Letter/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.24, 0.17, 0.11, 1)
+theme_override_constants/line_spacing = 6
+theme_override_font_sizes/font_size = 21
+text = "Mektup"
+autowrap_mode = 3
+
+[node name="Signature" type="Label" parent="Letter/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_font_sizes/font_size = 24
+text = "Baban"
+horizontal_alignment = 2
+
+[node name="Footer" type="HBoxContainer" parent="Letter/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PageLabel" type="Label" parent="Letter/Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.5, 0.42, 0.32, 1)
+theme_override_font_sizes/font_size = 16
+text = "1 / 3"
+
+[node name="NextButton" type="Button" parent="Letter/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 50)
+layout_mode = 2
+text = "Devam"
+
+[node name="SkipButton" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -72.0
+offset_right = 134.0
+offset_bottom = -24.0
+grow_vertical = 0
+text = "Atla"
