@@ -57,3 +57,18 @@ func test_customer_completes_visit_and_leaves() -> void:
 	# Ziyaret gerçek zamanlıdır: kapı → raf → kasa → sokak (yaklaşık 9 sn).
 	await wait_until(func() -> bool: return store.customers.is_empty(), 15.0)
 	assert_true(store.customers.is_empty(), "Müşteri alışverişi bitirip çıkar")
+
+
+func test_truck_docks_loads_and_leaves() -> void:
+	var truck := _workshop.truck
+	assert_false(truck.visible, "Gün içinde kamyon yok")
+	truck.arrive()
+	await wait_until(func() -> bool: return truck.is_docked, 5.0)
+	assert_true(truck.is_docked)
+	assert_almost_eq(truck.position.distance_to(truck.dock_point), 0.0, 1.0)
+	var report := DayReport.new()
+	var order := _session.data.orders[&"day1_kose_kafe"]
+	report.deliveries.append(DayReport.Delivery.new(order, 2, 2400))
+	_workshop.ship(report)
+	await wait_until(func() -> bool: return not truck.visible, 8.0)
+	assert_false(truck.visible, "Yüklenen kamyon gider")

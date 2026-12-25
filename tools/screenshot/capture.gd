@@ -65,6 +65,10 @@ func _run(out_path: String, minutes: int, mode: String) -> void:
 	# "cekmece": bir işçi seçili, Çalışanlar çekmecesi açık.
 	if mode == "cekmece":
 		main.get_node("SelectionController").select(&"emre")
+	# "kamyon": kamyon rampaya yanaşsın diye beklenir (dakika 580 civarı verilmeli).
+	if mode == "kamyon":
+		for i in 240:
+			await process_frame
 	await _save(out_path)
 
 

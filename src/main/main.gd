@@ -2,6 +2,9 @@ extends Node2D
 ## Giriş sahnesi: oyun oturumunu başlatır (kayıt varsa önce menü), dünyayı, kamerayı ve
 ## arayüzü birbirine bağlar.
 
+## Gün sonu raporu, kamyonun yüklenip gidişi görünsün diye bu kadar saniye sonra açılır.
+const DAY_END_DELAY := 2.2
+
 @onready var _workshop: Workshop = $Workshop
 @onready var _camera: WorkshopCamera = $WorkshopCamera
 @onready var _hud: Hud = $UI/Hud
@@ -48,6 +51,7 @@ func _build(session: GameSession) -> void:
 	_workshop.bind_facility(session.facility)
 	_workshop.bind_managers(session.managers)
 	_workshop.bind_retail(session.retail, session.facility.stage)
+	session.day_closed.connect(_workshop.ship)
 	_day_light.bind(session.time)
 	_day_transition.bind(session.time)
 	_camera.set_bounds(_workshop.get_world_rect())
@@ -60,6 +64,7 @@ func _build(session: GameSession) -> void:
 	_popups.clear()
 	_offers_dialog.popups = _popups
 	_day_end_screen.popups = _popups
+	_day_end_screen.open_delay = DAY_END_DELAY
 	_story_card.popups = _popups
 	var intro_active := Game.intro_pending and not session.data.intro_pages.is_empty()
 	Game.intro_pending = false

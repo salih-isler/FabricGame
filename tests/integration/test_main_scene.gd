@@ -51,7 +51,7 @@ func test_play_two_days_through_ui() -> void:
 		session.tick_minute()
 	var day_end: DayEndScreen = _main.get_node("UI/DayEndScreen")
 	# Gün sonu ve teklifler pencere sırasından bir sonraki karede açılır.
-	await wait_until(func() -> bool: return day_end.visible, 2.0)
+	await wait_until(func() -> bool: return day_end.visible, 5.0)
 	assert_true(day_end.visible)
 	day_end.get_node("%NextDayButton").pressed.emit()
 	assert_eq(session.time.day, 2)

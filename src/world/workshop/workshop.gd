@@ -17,6 +17,11 @@ const STATION_SCENE := preload("res://src/entities/station/station.tscn")
 const PILE_SCENE := preload("res://src/entities/finished_pile/finished_pile.tscn")
 const ITEM_SCENE := preload("res://src/entities/product_item/product_item.tscn")
 const WORKER_SCENE := preload("res://src/entities/worker/worker.tscn")
+## Kamyon mesai bitmeden bu kadar dakika önce rampaya gelir.
+const TRUCK_ARRIVE_BEFORE := 40
+## Gün sonunda kamyona uçan en fazla koli (görsel).
+const MAX_LOADED_BOXES := 8
+const BOX_STAGGER := 0.15
 ## Parmak bu kadar pikselden az kayarsa dokunma sayılır, fazlası kaydırmadır.
 const TAP_MAX_DISTANCE := 12.0
 
@@ -32,6 +37,7 @@ var finished_pile: FinishedPile
 var reject_bin: FinishedPile
 ## Makinelerin etrafından dolaşan yürüyüş yolları.
 var pathfinder: GridPathfinder
+var truck: CargoTruck
 var _production: ProductionSystem
 var _worker_system: WorkerSystem
 var _manager_system: ManagerSystem
@@ -73,6 +79,10 @@ func setup(data: GameData) -> void:
 	reject_bin.reject = true
 	_objects.add_child(reject_bin)
 	reject_bin.position = grid.cell_to_world(data.layout.reject_cell)
+	truck = CargoTruck.new()
+	truck.name = "Truck"
+	_objects.add_child(truck)
+	_place_truck()
 	_update_paths()
 
 
@@ -185,7 +195,49 @@ func bind_time(time: TimeSystem) -> void:
 	_walls.bind_time(time)
 	time.phase_changed.connect(_refresh_all_stations.unbind(1))
 	time.speed_changed.connect(_refresh_all_stations.unbind(1))
+	time.minute_passed.connect(_on_minute_for_truck)
+	time.phase_changed.connect(_on_phase_for_truck)
 	_refresh_all_stations()
+
+
+func _on_minute_for_truck(minute_of_day: int) -> void:
+	if truck != null and minute_of_day >= _time.work_end - TRUCK_ARRIVE_BEFORE:
+		truck.arrive()
+
+
+func _on_phase_for_truck(phase: TimeSystem.Phase) -> void:
+	if truck != null and phase == TimeSystem.Phase.MORNING:
+		truck.depart()
+
+
+## Gün sonu sevkiyatı: kamyon yanaşmamışsa gelir, teslim edilen siparişler kadar koli depodan
+## kamyona uçar, kamyon gider.
+func ship(report: DayReport) -> void:
+	if truck == null:
+		return
+	var count := 0
+	for delivery in report.deliveries:
+		count += delivery.count
+	if not truck.is_docked:
+		truck.arrive()
+		await truck.docked
+	var boxes := mini(count, MAX_LOADED_BOXES)
+	for i in boxes:
+		if not is_instance_valid(truck):
+			return
+		_spawn_item(finished_pile.drop_point(), truck.load_point())
+		await get_tree().create_timer(BOX_STAGGER).timeout
+	truck.depart(0.8)
+
+
+func _place_truck() -> void:
+	if truck == null:
+		return
+	truck.tile_size = Vector2(grid.tile_size)
+	truck.dock_point = _walls.dock_point()
+	truck.road_point = _walls.road_point()
+	if not truck.visible:
+		truck.position = truck.road_point
 
 
 func rebuild(size: Vector2i) -> void:
@@ -197,6 +249,7 @@ func rebuild(size: Vector2i) -> void:
 		_floor.set_cell(cell, FLOOR_SOURCE_ID, tile)
 	_walls.setup(grid)
 	_store.setup(grid, _objects)
+	_place_truck()
 	pathfinder = GridPathfinder.new(grid)
 	_update_paths()
 
@@ -222,6 +275,7 @@ func _update_paths() -> void:
 ## Zemin ve duvarları kapsayan dikdörtgen (kamera sınırı ve sığdırma için).
 func get_world_rect() -> Rect2:
 	var rect := grid.world_rect().grow_side(SIDE_TOP, WorkshopWalls.WALL_HEIGHT)
+	rect = rect.expand(_walls.dock_point() + Vector2(0, 60))
 	return rect.merge(_store.world_rect())
 
 

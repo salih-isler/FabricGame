@@ -5,16 +5,24 @@ extends Node2D
 ## siyah kurdeleli fotoğrafı. Kodla çizilir.
 
 const WALL_HEIGHT := 150.0
+## Kargo bölümü: ön sol kenarda (son satır) bu hücrelerden başlayan yükleme alanı.
+const DOCK_START_X := 1
+const DOCK_WIDTH := 3
+const HAZARD_YELLOW := Color(0.95, 0.78, 0.15)
+const HAZARD_BLACK := Color(0.12, 0.12, 0.12)
+const SAFETY_LINE := Color(0.95, 0.8, 0.2, 0.85)
+const DOCK_SLAB := Color(0.5, 0.51, 0.52)
+const PANEL_SEAM := Color(0, 0, 0, 0.08)
 const BASEBOARD_HEIGHT := 12.0
-const LEFT_WALL_COLOR := Color(0.78, 0.72, 0.62)
-const RIGHT_WALL_COLOR := Color(0.66, 0.6, 0.51)
-const BASEBOARD_COLOR := Color(0.36, 0.27, 0.18)
-const WINDOW_FRAME_COLOR := Color(0.32, 0.24, 0.16)
+const LEFT_WALL_COLOR := Color(0.68, 0.69, 0.68)
+const RIGHT_WALL_COLOR := Color(0.58, 0.59, 0.58)
+const BASEBOARD_COLOR := Color(0.3, 0.31, 0.32)
+const WINDOW_FRAME_COLOR := Color(0.25, 0.27, 0.29)
 const WINDOW_GLASS_COLOR := Color(0.62, 0.8, 0.9)
 const WINDOW_SHINE_COLOR := Color(0.85, 0.95, 1.0, 0.6)
-const TOP_CAP_COLOR := Color(0.5, 0.45, 0.38)
-## Kaç hücrede bir pencere.
-const WINDOW_EVERY := 3
+const TOP_CAP_COLOR := Color(0.38, 0.4, 0.41)
+## Kaç hücrede bir pencere (fabrikada az ve yüksek pencere).
+const WINDOW_EVERY := 5
 
 const CLOCK_RADIUS := 15.0
 const CLOCK_FACE := Color(0.96, 0.93, 0.84)
@@ -76,8 +84,9 @@ func _draw() -> void:
 	_cells = _grid.size
 	_on_wall(false, 3.0 / _cells.y, 0.6, _draw_photo)
 	_on_wall(true, 3.0 / _cells.x, 0.62, _draw_clock)
-	_on_wall(true, 6.0 / _cells.x, 0.58, _draw_calendar)
+	_on_wall(true, 4.5 / _cells.x, 0.58, _draw_calendar)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_draw_floor_marks()
 
 
 ## Duvar düzlemine çizer: yerel x duvar boyunca, yerel y dikey (yukarı negatif).
@@ -139,10 +148,16 @@ func _draw_photo() -> void:
 func _draw_wall(from: Vector2, to: Vector2, cells: int, color: Color) -> void:
 	var up := Vector2(0, -WALL_HEIGHT)
 	draw_colored_polygon(PackedVector2Array([from, to, to + up, from + up]), color)
-	# Yatay sıva çizgileri: duvara derinlik verir.
-	for i in range(1, 5):
-		var offset := up * (i / 5.0)
-		draw_line(from + offset, to + offset, color.darkened(0.06), 1.0)
+	# Alt kısım beton blok (biraz koyu), üstü dikey oluklu sac paneller.
+	var band := up * 0.35
+	draw_colored_polygon(
+		PackedVector2Array([from, to, to + band, from + band]), color.darkened(0.08)
+	)
+	draw_line(from + band, to + band, color.darkened(0.2), 2.0)
+	var seams := cells * 3
+	for i in range(1, seams):
+		var at := from.lerp(to, i / float(seams))
+		draw_line(at + band, at + up, PANEL_SEAM, 1.0)
 	var board := Vector2(0, -BASEBOARD_HEIGHT)
 	draw_colored_polygon(PackedVector2Array([from, to, to + board, from + board]), BASEBOARD_COLOR)
 	for i in range(1, cells, WINDOW_EVERY):
@@ -156,8 +171,8 @@ func _draw_wall(from: Vector2, to: Vector2, cells: int, color: Color) -> void:
 func _draw_window(from: Vector2, to: Vector2, t0: float, t1: float) -> void:
 	var a := from.lerp(to, t0)
 	var b := from.lerp(to, t1)
-	var low := Vector2(0, -WALL_HEIGHT * 0.38)
-	var high := Vector2(0, -WALL_HEIGHT * 0.86)
+	var low := Vector2(0, -WALL_HEIGHT * 0.62)
+	var high := Vector2(0, -WALL_HEIGHT * 0.9)
 	draw_colored_polygon(
 		PackedVector2Array([a + low, b + low, b + high, a + high]), WINDOW_FRAME_COLOR
 	)
@@ -177,3 +192,58 @@ func _draw_window(from: Vector2, to: Vector2, t0: float, t1: float) -> void:
 	draw_line(
 		shine_a + high2 + Vector2(0, 6), shine_b + low2 + Vector2(0, -6), WINDOW_SHINE_COLOR, 2.0
 	)
+
+
+## Kesirli hücre koordinatının dünya noktası (hücre merkezi tam sayıdadır).
+func _iso(fx: float, fy: float) -> Vector2:
+	var half := Vector2(_grid.tile_size) / 2.0
+	return Vector2((fx - fy) * half.x + half.x, (fx + fy) * half.y + half.y)
+
+
+## Zemin işaretleri: tezgah alanı ile yürüme yolunu ayıran sarı çizgi ve kargo bölümü.
+func _draw_floor_marks() -> void:
+	var size := _grid.size
+	var walkway_y := size.y - 3.5
+	draw_line(_iso(-0.3, walkway_y), _iso(size.x - 0.7, walkway_y), SAFETY_LINE, 3.0)
+	var x0 := DOCK_START_X - 0.5
+	var x1 := DOCK_START_X + DOCK_WIDTH - 0.5
+	var edge := size.y - 0.5
+	# Dışarıdaki yükleme rampası.
+	draw_colored_polygon(
+		PackedVector2Array(
+			[_iso(x0, edge), _iso(x1, edge), _iso(x1, edge + 0.6), _iso(x0, edge + 0.6)]
+		),
+		DOCK_SLAB
+	)
+	draw_line(_iso(x0, edge + 0.6), _iso(x1, edge + 0.6), DOCK_SLAB.darkened(0.35), 3.0)
+	# İçeride sarı-siyah tehlike şeridi ve yükleme alanı çerçevesi.
+	var stripes := DOCK_WIDTH * 4
+	for i in stripes:
+		var a := lerpf(x0, x1, i / float(stripes))
+		var b := lerpf(x0, x1, (i + 1) / float(stripes))
+		draw_colored_polygon(
+			PackedVector2Array(
+				[_iso(a, edge - 0.25), _iso(b, edge - 0.25), _iso(b, edge), _iso(a, edge)]
+			),
+			HAZARD_YELLOW if i % 2 == 0 else HAZARD_BLACK
+		)
+	var frame := PackedVector2Array(
+		[
+			_iso(x0, edge - 1.0),
+			_iso(x1, edge - 1.0),
+			_iso(x1, edge),
+			_iso(x0, edge),
+			_iso(x0, edge - 1.0)
+		]
+	)
+	draw_polyline(frame, SAFETY_LINE, 2.0)
+
+
+## Kamyonun yanaşacağı nokta (rampanın dış kenarı, kargo bölümünün ortası).
+func dock_point() -> Vector2:
+	return _iso(DOCK_START_X + (DOCK_WIDTH - 1) / 2.0, _grid.size.y + 0.1)
+
+
+## Kamyonun geldiği/gittiği uzak nokta.
+func road_point() -> Vector2:
+	return _iso(DOCK_START_X + (DOCK_WIDTH - 1) / 2.0, _grid.size.y + 9.0)

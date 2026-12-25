@@ -9,6 +9,8 @@ const BAD_COLOR := Color(1.0, 0.55, 0.45)
 
 ## Verilirse rapor pencere sırasına girer (önce hikaye kartı cevaplanır).
 var popups: PopupQueue
+## Pencere sırasıyla açılırken rapordan önce beklenecek süre (saniye).
+var open_delay := 0.0
 var _session: GameSession
 
 @onready var _title: Label = %Title
@@ -143,8 +145,11 @@ func _on_day_closed(report: DayReport) -> void:
 		return
 	if popups == null:
 		show_report(report)
-	else:
-		popups.request(self, _show_if_day_end.bind(report), PopupQueue.PRIORITY_DAY_END)
+		return
+	# Kamyonun yüklenip gidişi görünsün diye rapor biraz bekler.
+	if open_delay > 0.0:
+		await get_tree().create_timer(open_delay).timeout
+	popups.request(self, _show_if_day_end.bind(report), PopupQueue.PRIORITY_DAY_END)
 
 
 ## Sırası geldiğinde hâlâ gün sonundaysa (oyun bitmediyse) rapor açılır.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bce6hbv1snc5p"
-path="res://.godot/imported/floor_placeholder.svg-aa64028eb9e8a54f21efb3f2d4edd2dd.ctex"
+uid="uid://cp6sngoyck8gn"
+path="res://.godot/imported/floor_concrete.svg-d4c3de18219f5d5248935f53ef6ea977.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/tiles/floor_placeholder.svg"
-dest_files=["res://.godot/imported/floor_placeholder.svg-aa64028eb9e8a54f21efb3f2d4edd2dd.ctex"]
+source_file="res://assets/art/tiles/floor_concrete.svg"
+dest_files=["res://.godot/imported/floor_concrete.svg-d4c3de18219f5d5248935f53ef6ea977.ctex"]
 
 [params]
 
