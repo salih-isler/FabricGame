@@ -1,7 +1,7 @@
 {
   "work_start": "08:00",
   "work_end": "18:00",
-  "seconds_per_game_minute": 0.4,
+  "seconds_per_game_minute": 1.2,
   "workshop_size": [12, 10],
   "defect_base_chance": 0.3,
   "defect_fix_chance": 0.5,
@@ -33,6 +33,7 @@
     { "stage": 4, "name": "Büyük fabrika", "size": [22, 16], "price": 130000, "description": "Tırlar, otomasyon; sendika ve rakipler" },
     { "stage": 5, "name": "Marka", "size": [22, 16], "price": 220000, "description": "Mağazalar, ihracat; itibar ve basın" }
   ],
+  "transport": { "cells_per_minute": 2.5, "output_limit": 2 },
   "storage_base": 24,
   "delivery_base": 24,
   "order_generation": { "from_day": 8, "base_offers": 2, "per_stage": 1, "reputation_step": 25 },

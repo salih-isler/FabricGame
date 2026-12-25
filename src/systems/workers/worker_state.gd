@@ -14,6 +14,8 @@ var fatigue: float = 0.0
 var morale: float
 ## Moladaysa kalan dakika.
 var break_left: int = 0
+## Ürün taşıyor; bu sırada tezgahında çalışmaz.
+var hauling := false
 ## Günlük maaş (işe alırken anlaşılan; ilk ekip için veri dosyasındaki).
 var wage: int
 ## Söz verilen yan haklar.

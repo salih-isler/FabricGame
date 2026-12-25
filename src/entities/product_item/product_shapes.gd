@@ -15,11 +15,20 @@ const PAINT_TYPES: Array[StringName] = [&"painting"]
 const UPHOLSTERED: Array[StringName] = [&"sofa", &"armchair"]
 
 
+## Tezgahtan çıkmış, taşınmayı bekleyen ya da taşınan işin görünümü (son yapılan adım dahil).
+static func look_after_step(job: ProductionJob) -> Array:
+	return _look(job, job.step_index + 1)
+
+
 ## İşin tamamlanmış adımlarına bakarak biçimi ve rengi seçer.
 static func look_for(job: ProductionJob) -> Array:
+	return _look(job, job.step_index)
+
+
+static func _look(job: ProductionJob, done_steps: int) -> Array:
 	var assembled := false
 	var painted := false
-	for index in mini(job.step_index, job.product.steps.size()):
+	for index in mini(done_steps, job.product.steps.size()):
 		var station := job.product.steps[index].station_id
 		assembled = assembled or station in ASSEMBLY_TYPES
 		painted = painted or station in PAINT_TYPES

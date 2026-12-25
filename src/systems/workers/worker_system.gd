@@ -145,10 +145,10 @@ func worker_at(station_id: StringName) -> WorkerState:
 
 
 ## İstasyondaki işçinin dakikada çıkardığı iş (reçete süresine göre).
-## İşçi yoksa ya da moladaysa 0.
+## İşçi yoksa, moladaysa ya da ürün taşıyorsa 0.
 func station_rate(station_id: StringName) -> float:
 	var worker := worker_at(station_id)
-	if worker == null or worker.is_on_break():
+	if worker == null or worker.is_on_break() or worker.hauling:
 		return 0.0
 	var fatigue_factor := 1.0 - _config.fatigue_slowdown * worker.fatigue
 	return (
@@ -207,16 +207,19 @@ func tick_minute(production: ProductionSystem) -> void:
 				break_ended.emit(worker_id)
 				condition_changed.emit(worker_id)
 			continue
-		var working := (
+		var at_machine := (
 			worker.is_assigned()
 			and production.stations.has(worker.station_id)
 			and production.stations[worker.station_id].is_busy()
 		)
+		var working := worker.hauling or at_machine
 		var before := worker.fatigue
 		if working:
 			worker.worked_today += 1
 			worker.fatigue = minf(1.0, worker.fatigue + fatigue_gain(worker))
-			if worker.fatigue >= _config.break_threshold and _config.break_minutes > 0:
+			# Elinde ürün varken mola verilmez; önce taşımayı bitirir.
+			var tired := worker.fatigue >= _config.break_threshold
+			if tired and not worker.hauling and _config.break_minutes > 0:
 				worker.break_left = _config.break_minutes
 				break_started.emit(worker_id)
 		else:

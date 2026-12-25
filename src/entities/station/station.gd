@@ -15,6 +15,8 @@ const BENCH_HEIGHT := 30.0
 const BAR_HEIGHT := 78.0
 ## Ürünün tezgaha konduğu yükseklik.
 const WORK_HEIGHT := 34.0
+## Yanında gösterilen en fazla bekleyen ürün; fazlası sayıyla yazılır.
+const MAX_SHOWN_ITEMS := 3
 const SELECT_COLOR := Color(1.0, 0.85, 0.3, 0.9)
 
 @export var visual: StringName = &"bench":
@@ -49,6 +51,14 @@ var highlighted := false:
 	set(value):
 		highlighted = value
 		queue_redraw()
+## Oyuncu dokundu: adı ve çevre çizgisi yalnız bu sırada görünür.
+var selected := false:
+	set(value):
+		selected = value
+		_name_label.visible = value
+		queue_redraw()
+var _incoming: Array[ProductionJob] = []
+var _outgoing: Array[ProductionJob] = []
 var _time := 0.0
 ## Çizilen ilerleme; gerçek değere yumuşakça yetişir (dakika sıçramaları görünmez).
 var _shown_progress := 0.0
@@ -82,6 +92,23 @@ func set_queue_count(count: int) -> void:
 	_queue_label.visible = count > 0
 
 
+## Tezgahın solunda sırasını bekleyen, sağında taşınmayı bekleyen ürünler.
+func set_items(incoming: Array[ProductionJob], outgoing: Array[ProductionJob]) -> void:
+	_incoming = incoming.duplicate()
+	_outgoing = outgoing.duplicate()
+	_queue_label.visible = queue_count > MAX_SHOWN_ITEMS
+	queue_redraw()
+
+
+## Taşıyıcının ürün bıraktığı yer (tezgahın sol arkası) ve aldığı yer (sağ önü).
+func input_point() -> Vector2:
+	return global_position + Vector2(-tile_size.x * 0.42, -tile_size.y * 0.1)
+
+
+func output_point() -> Vector2:
+	return global_position + Vector2(tile_size.x * 0.36, tile_size.y * 0.3)
+
+
 ## Ürün görsellerinin gelip gittiği nokta (tezgahın üstü).
 func top_point() -> Vector2:
 	return global_position + Vector2(0, -WORK_HEIGHT) * global_scale.y
@@ -105,7 +132,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var half := tile_size * 0.38
-	if highlighted:
+	if highlighted or selected:
 		var ring := IsoDraw.diamond_points(Vector2.ZERO, tile_size * 0.5)
 		ring.append(ring[0])
 		draw_polyline(ring, SELECT_COLOR, 3.0)

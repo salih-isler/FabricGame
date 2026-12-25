@@ -113,7 +113,9 @@ func _build(session: GameSession) -> void:
 	_machine_slots.slot_tapped.connect(_selection.begin_placement)
 	_selection.placement_changed.connect(_on_placement_changed)
 	_selection.placement_failed.connect(_toast.show_message)
-	_placement_banner.get_node("%CancelButton").pressed.connect(_selection.cancel_placement)
+	_placement_banner.get_node("%CancelButton").pressed.connect(_on_banner_cancelled)
+	_placement_banner.get_node("%MoveButton").pressed.connect(_selection.begin_move)
+	_selection.station_changed.connect(_on_station_changed)
 	session.stage_advanced.connect(_on_stage_advanced)
 
 
@@ -159,8 +161,36 @@ func _on_world_resized(rect: Rect2) -> void:
 	_camera.fit_to(rect)
 
 
+func _on_banner_cancelled() -> void:
+	_selection.cancel_placement()
+	_selection.select_station(&"")
+
+
+## Seçili tezgahın adı, başındaki işçi ve "Taşı" düğmesi üstteki şeritte görünür.
+func _on_station_changed(station_id: StringName, moving: bool) -> void:
+	_placement_banner.visible = station_id != &""
+	if station_id == &"":
+		return
+	_placement_banner.get_node("%MoveButton").visible = not moving
+	var cancel: Button = _placement_banner.get_node("%CancelButton")
+	cancel.text = "İptal" if moving else "Kapat"
+	var session := Game.session
+	var type_id := session.facility.type_of(station_id)
+	var text := session.data.stations[type_id].display_name
+	if moving:
+		text += ": yeşil hücreye ya da yer değiştirmek için başka tezgaha dokun"
+	else:
+		var worker := session.workers.worker_at(station_id)
+		text += " · %s" % (worker.definition.display_name if worker != null else "işçi yok")
+		var state := session.production.stations[station_id]
+		text += " · sırada %d · çıkışta %d" % [state.queue.size(), state.outbox.size()]
+	_placement_banner.get_node("%Label").text = text
+
+
 func _on_placement_changed(type_id: StringName) -> void:
 	_placement_banner.visible = type_id != &""
+	_placement_banner.get_node("%MoveButton").hide()
+	_placement_banner.get_node("%CancelButton").text = "İptal"
 	if type_id != &"":
 		var station := Game.session.data.stations[type_id]
 		_placement_banner.get_node("%Label").text = (

@@ -9,6 +9,9 @@ extends RefCounted
 ##   2. Biten işler sonraki türün kuyruğuna geçer ya da üretimden çıkar. Depo doluysa son
 ##      adımı biten ürün makinede bekler (makine tıkanır).
 ##   3. Boştaki makineler kuyruktaki ilk işe başlar (ilerleme bir sonraki dakikada).
+##
+## transport verilirse biten iş kendiliğinden geçmez: makinenin çıkışında bekler, bir çalışan
+## alıp götürür. Çıkış dolarsa makine yeni işe başlamaz.
 
 signal job_queued(job: ProductionJob, station_id: StringName)
 signal job_started(job: ProductionJob, station_id: StringName)
@@ -20,6 +23,8 @@ signal job_rejected(job: ProductionJob, from_station: StringName)
 signal defect_made(job: ProductionJob, defect: ProductDefect)
 ## Biten ürün stoğu değişti (teslimat sonrası).
 signal stock_changed
+## Makinenin çıkışında bekleyen ürünler değişti (taşıma açıkken).
+signal output_changed(station_id: StringName)
 ## İstasyon arızalandı ya da tamir edildi.
 signal station_broken_changed(station_id: StringName, broken: bool)
 signal defect_fixed(job: ProductionJob, defect: ProductDefect, station_id: StringName)
@@ -34,6 +39,10 @@ var rejected: Array[ProductionJob] = []
 var rng := RandomNumberGenerator.new()
 ## Verilirse istasyon hızı atanan işçiden gelir; verilmezse her istasyon 1.0 hızda çalışır.
 var workers: WorkerSystem
+## Verilirse ürünleri makineler arasında çalışanlar taşır.
+var transport: TransportSystem
+## Çalışanların elindeki ürünler.
+var in_transit: Array[ProductionJob] = []
 ## Depoda tutulabilecek en fazla sağlam ürün; negatifse sınırsız (görev 3.3).
 var storage_capacity: int = -1
 var _data: GameData
@@ -116,7 +125,54 @@ func tick_minute() -> void:
 			completed.append(station)
 	for station in completed:
 		_complete_current(station)
+	if uses_carriers():
+		transport.tick_minute(self)
 	_start_idle_stations()
+
+
+## Ürünleri çalışanlar mı taşıyor? İşçi sistemi yoksa taşıyacak kimse de yoktur.
+func uses_carriers() -> bool:
+	return transport != null and workers != null and transport.is_enabled()
+
+
+## Çalışan ürünü makinenin çıkışından alır; gideceği makine o an en az dolu olandır.
+func pick_up(station_id: StringName, job: ProductionJob) -> void:
+	var station := stations[station_id]
+	station.outbox.erase(job)
+	job.target_station = &""
+	if not job.is_last_step():
+		job.target_station = _least_loaded(job.next_station_type()).id
+	in_transit.append(job)
+	refresh_output(station_id)
+
+
+## Çalışan ürünü götürdüğü yere bırakır: sonraki makinenin kuyruğu, depo ya da hurda kutusu.
+func drop_off(from_station: StringName, job: ProductionJob) -> void:
+	in_transit.erase(job)
+	if job.is_last_step():
+		_leave_production(job, from_station)
+		return
+	var target := stations[job.target_station]
+	job.target_station = &""
+	job.step_index += 1
+	target.queue.append(job)
+	job_queued.emit(job, target.id)
+	job_moved.emit(job, from_station, target.id)
+
+
+## Taşınamayan ürün alındığı makinenin çıkışına döner.
+func return_output(station_id: StringName, job: ProductionJob) -> void:
+	in_transit.erase(job)
+	job.target_station = &""
+	stations[station_id].outbox.append(job)
+	refresh_output(station_id)
+
+
+## Çıkıştaki ürün sayısına göre makinenin tıkanıp tıkanmadığını günceller.
+func refresh_output(station_id: StringName) -> void:
+	var station := stations[station_id]
+	_set_blocked(station, station.outbox.size() >= _data.config.transport_output_limit)
+	output_changed.emit(station_id)
 
 
 ## İstasyonun dakikada ne kadar iş çıkardığı. 1.0 = reçetedeki süreyle aynı hız.
@@ -175,8 +231,8 @@ func take_finished(product_id: StringName, max_count: int) -> int:
 func jobs_in_progress() -> int:
 	var total := 0
 	for station_id in stations:
-		total += load_of(station_id)
-	return total
+		total += load_of(station_id) + stations[station_id].outbox.size()
+	return total + in_transit.size()
 
 
 ## Bir ürünün üretimde (kuyrukta ya da makinede) kaç tanesi var.
@@ -185,21 +241,45 @@ func in_production_count(product_id: StringName) -> int:
 	for station in stations.values():
 		if station.current != null and station.current.product.id == product_id:
 			total += 1
-		for job in station.queue:
+		for job in station.queue + station.outbox:
 			if job.product.id == product_id:
 				total += 1
+	for job in in_transit:
+		if job.product.id == product_id:
+			total += 1
 	return total
 
 
 ## İşi, adımının türündeki en az dolu makinenin kuyruğuna koyar.
 func _enqueue(job: ProductionJob) -> void:
-	var candidates := stations_of_type(job.current_station_type())
-	var target: StationState = candidates[0]
-	for station in candidates:
-		if load_of(station.id) < load_of(target.id):
-			target = station
+	var target := _least_loaded(job.current_station_type())
 	target.queue.append(job)
 	job_queued.emit(job, target.id)
+
+
+## Türün en az dolu makinesi; yolda olan ürünler de sayılır.
+func _least_loaded(type_id: StringName) -> StationState:
+	var best: StationState = null
+	var best_load := 0
+	for station in stations_of_type(type_id):
+		var station_load := load_of(station.id)
+		for job in in_transit:
+			if job.target_station == station.id:
+				station_load += 1
+		if best == null or station_load < best_load:
+			best = station
+			best_load = station_load
+	return best
+
+
+## Son adımı biten ürün: hatalıysa hurdaya, değilse depoya.
+func _leave_production(job: ProductionJob, from_station: StringName) -> void:
+	if job.is_defective():
+		rejected.append(job)
+		job_rejected.emit(job, from_station)
+	else:
+		finished.append(job)
+		job_finished.emit(job, from_station)
 
 
 func _complete_current(station: StationState) -> void:
@@ -208,18 +288,17 @@ func _complete_current(station: StationState) -> void:
 	station.progress = 0.0
 	station_progressed.emit(station.id, 0.0)
 	_roll_quality(job, station)
-	if job.is_last_step():
-		if job.is_defective():
-			rejected.append(job)
-			job_rejected.emit(job, station.id)
-		elif is_storage_full():
+	if uses_carriers():
+		station.outbox.append(job)
+		refresh_output(station.id)
+	elif job.is_last_step():
+		if not job.is_defective() and is_storage_full():
 			# Depo dolu: sağlam ürün makinede bekler, yer açılınca bırakılır.
 			station.current = job
 			station.progress = job.current_step().minutes
 			_set_blocked(station, true)
 		else:
-			finished.append(job)
-			job_finished.emit(job, station.id)
+			_leave_production(job, station.id)
 	else:
 		job.step_index += 1
 		var next_type := job.current_station_type()
@@ -238,7 +317,7 @@ func _queued_station_of(job: ProductionJob, type_id: StringName) -> StringName:
 func _release_blocked() -> void:
 	for station_id in _station_order:
 		var station := stations[station_id]
-		if not station.blocked or is_storage_full():
+		if not station.blocked or station.current == null or is_storage_full():
 			continue
 		var job := station.current
 		station.current = null
@@ -274,7 +353,7 @@ func _roll_quality(job: ProductionJob, station: StationState) -> void:
 func _start_idle_stations() -> void:
 	for station_id in _station_order:
 		var station := stations[station_id]
-		if station.is_busy() or station.queue.is_empty():
+		if station.is_busy() or station.blocked or station.queue.is_empty():
 			continue
 		station.current = station.queue.pop_front()
 		station.progress = 0.0

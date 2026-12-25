@@ -7,6 +7,7 @@ scale = Vector2(1.15, 1.15)
 script = ExtResource("1_station")
 
 [node name="NameLabel" type="Label" parent="."]
+visible = false
 offset_left = -60.0
 offset_top = -110.0
 offset_right = 60.0

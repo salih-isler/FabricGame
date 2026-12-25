@@ -2,6 +2,11 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-25: Ürünleri çalışanlar taşır, tezgahlar yer değiştirir, uzun gün
+- **Karar (kullanıcı):** Tezgahların adı yalnız dokununca görünsün; tezgahlar yer değiştirebilsin; tezgahtan çıkan ürün kendiliğinden geçmesin, çalışanlar taşısın; bir gün gerçek zamanda 10–15 dakika sürsün; görseller daha gerçekçi olsun.
+- **Uygulama:** Taşımayı önce boştaki işçiler yapar; boşta kimse yoksa tezgahın kendi işçisi götürür ve o sırada tezgahı durur. Süre mesafeye bağlı, yani yerleşim önemli. Tezgaha dokun → "Taşı" → yeşil hücre ya da başka tezgah (ikisi yer değiştirir); bedelsiz.
+- **Sayılar (öneri):** dakikada 2,5 hücre yürüme, çıkışta en fazla 2 ürün, 1 oyun dakikası 1,2 sn (1× hızda gün 12 dk).
+
 ## 2026-12-25: Kapalı mağaza binası, önde satış, satış görevlisi, sade yollar
 - **Karar (kullanıcı):** Mağazanın içi görünmesin; çatılı ve tabelalı kapalı bir bina olsun, satış önünde gerçekleşsin; orada çalıştırılabilecek bir kişi sonradan elde edilsin. Yollar binaların içinden geçmesin, üst üste binmesin.
 - **Uygulama:** Mağaza fabrikanın önüyle aynı hizada, ana yola bakar; teşhir rafları ve kasa önündeki meydanda. Satış görevlisi (Esra) 5. günden itibaren Mağaza penceresinden işe alınır: günlük ₺900, %40 daha çok müşteri (öneri); tezgahın arkasında durur. Yollar: tek ana yol + rampadan inen kısa kamyon yolu; önce kaldırımlar, sonra asfalt çizilir. Fabrikanın yan kapısı mağazaya bakar.

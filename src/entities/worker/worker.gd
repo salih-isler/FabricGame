@@ -50,6 +50,10 @@ var bubble: Bubble = Bubble.NONE
 var is_manager := false
 ## Elinde koli taşıyor (mağaza taşıyıcısı).
 var carrying := false
+## Taşıdığı ürünün görünümü: [ürün, biçim, renk]; boşsa koli çizilir.
+var carried_look: Array = []
+## Zamanlı yürüyüşün hızı oyun hızına uyar: 0 duraklatılmış, 1×, 2×, 4×.
+var time_scale := 1.0
 var patrol_points: Array[Vector2] = []
 ## Verilirse (from, to) -> Array[Vector2] ara noktaları verir: makinelerin etrafından dolaşılır.
 var router: Callable
@@ -65,6 +69,8 @@ var _waypoints: Array[Vector2] = []
 ## Varınca dönülecek yön (bakılacak nokta verildiyse).
 var _arrive_facing := 0.0
 var _speed := 0.0
+## Zamanlı yürüyüşte varışa kalan saniye (1× hızda); 0 ise normal yürüyüş.
+var _timed_left := 0.0
 ## Çizimde kullanılan, hedef poza doğru yumuşakça kayan değerler.
 var _pose_bob := 0.0
 var _pose_leg := 0.0
@@ -89,6 +95,7 @@ func setup(definition: WorkerDef, start_position: Vector2) -> void:
 
 ## Hedef noktaya yürür. Vardığında working bayrağına göre çalışır ya da bekler.
 func walk_to(target: Vector2, look_at_point: Vector2 = Vector2.INF) -> void:
+	_timed_left = 0.0
 	_target = target
 	_moving = position.distance_to(target) > 1.0
 	_waypoints.clear()
@@ -105,13 +112,43 @@ func walk_to(target: Vector2, look_at_point: Vector2 = Vector2.INF) -> void:
 		facing = _arrive_facing
 
 
+## Hedefe tam verilen sürede varır (1× hızda saniye): ürün taşıyan işçi, oyun saatinin hesapladığı
+## anda yerine ulaşsın. Oyun duraklarsa durur.
+func walk_timed(target: Vector2, seconds: float, look_at_point: Vector2 = Vector2.INF) -> void:
+	walk_to(target, look_at_point)
+	if _moving:
+		_timed_left = maxf(seconds, 0.05)
+
+
+## Elindeki ürün; null ise elleri boşalır.
+func carry_job(job: ProductionJob) -> void:
+	carrying = job != null
+	carried_look = []
+	if job != null:
+		var look := ProductShapes.look_after_step(job)
+		var color: Color = ProductItem.DEFECT_COLOR if job.is_defective() else look[1]
+		carried_look = [job.product.id, look[0], color]
+
+
+func _step_timed(delta: float) -> void:
+	var elapsed := delta * time_scale
+	if elapsed <= 0.0:
+		return
+	var share := clampf(elapsed / _timed_left, 0.0, 1.0)
+	_timed_left = maxf(_timed_left - elapsed, 0.0001)
+	_travel(_remaining_distance() * share + (1.0 if share >= 1.0 else 0.0))
+
+
 ## Ara noktalar boyunca yürür: yavaş kalkış, yolda sabit hız, yalnız son noktaya yaklaşırken
 ## yavaşlama (köşelerde durmaz).
 func _step_along_path(delta: float) -> void:
 	var remaining := _remaining_distance()
 	var arrive_speed := WALK_SPEED * clampf(remaining / ARRIVE_DISTANCE, 0.25, 1.0)
 	_speed = minf(_speed + WALK_ACCELERATION * delta, arrive_speed)
-	var travel := _speed * delta
+	_travel(_speed * delta)
+
+
+func _travel(travel: float) -> void:
 	while travel > 0.0 and not _waypoints.is_empty():
 		var next := _waypoints[0]
 		var gap := position.distance_to(next)
@@ -127,6 +164,7 @@ func _step_along_path(delta: float) -> void:
 		position = _target
 		_moving = false
 		_speed = 0.0
+		_timed_left = 0.0
 		if _arrive_facing != 0.0:
 			facing = _arrive_facing
 		arrived.emit()
@@ -150,6 +188,7 @@ func _face_towards(point: Vector2) -> void:
 func walk_path(points: Array[Vector2], look_at_point: Vector2 = Vector2.INF) -> void:
 	if points.is_empty():
 		return
+	_timed_left = 0.0
 	_waypoints.assign(points)
 	_target = points[-1]
 	_moving = true
@@ -204,14 +243,18 @@ func _process(delta: float) -> void:
 		_bubble_left -= delta
 		if _bubble_left <= 0.0:
 			bubble = Bubble.NONE
-	if _moving:
+	if _moving and _timed_left > 0.0:
+		_step_timed(delta)
+	elif _moving:
 		_step_along_path(delta)
 	if is_manager and not _moving and not patrol_points.is_empty():
 		_patrol_wait -= delta
 		if _patrol_wait <= 0.0:
 			_patrol_wait = randf_range(3.0, 7.0)
 			walk_to(patrol_points[randi() % patrol_points.size()])
-	if _moving:
+	if _moving and _timed_left > 0.0 and time_scale <= 0.0:
+		state = State.IDLE
+	elif _moving:
 		state = State.WALKING
 	elif on_break:
 		state = State.BREAK

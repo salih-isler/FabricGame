@@ -50,6 +50,7 @@ var _time: TimeSystem
 var _idle_cells: Array[Vector2i] = []
 var _data: GameData
 var _touch_start := {}
+var _transport: TransportSystem
 
 @onready var _floor: TileMapLayer = $Floor
 @onready var _walls: WorkshopWalls = $Walls
@@ -107,6 +108,11 @@ func bind_production(production: ProductionSystem) -> void:
 	production.defect_fixed.connect(_on_defect_fixed)
 	production.stock_changed.connect(_on_stock_changed)
 	production.blocked_changed.connect(_on_blocked_changed)
+	production.output_changed.connect(_refresh_station)
+	_transport = production.transport
+	if _transport != null:
+		_transport.leg_started.connect(_on_leg_started)
+		_transport.task_finished.connect(_on_haul_finished)
 	for station_id in stations:
 		_refresh_station(station_id)
 		stations[station_id].broken = production.stations[station_id].is_broken()
@@ -122,7 +128,10 @@ func bind_facility(facility: FacilitySystem) -> void:
 	for placement in facility.placements:
 		if not stations.has(placement.instance_id):
 			_on_machine_placed(placement)
+		elif stations[placement.instance_id].cell != placement.cell:
+			_move_station(placement)
 	facility.machine_placed.connect(_on_machine_placed)
+	facility.machine_moved.connect(_on_machine_moved)
 	facility.expanded.connect(_on_expanded)
 
 
@@ -161,6 +170,10 @@ func bind_workers(worker_system: WorkerSystem) -> void:
 		_on_worker_condition_changed(worker_id)
 	for station_id in stations:
 		_refresh_station(station_id)
+	# Kayıttan dönen oyunda yolda kalan taşımalar.
+	if _transport != null:
+		for task in _transport.tasks.values():
+			_on_leg_started(task)
 
 
 ## Yöneticileri atölyede dolaşan karakterler olarak gösterir.
@@ -365,6 +378,12 @@ func set_selected_worker(worker_id: StringName) -> void:
 		station.highlighted = worker_id != &""
 
 
+## Dokunulan tezgahın adı görünür ve çevresi çizilir; boş kimlik hepsini gizler.
+func set_selected_station(station_id: StringName) -> void:
+	for id in stations:
+		stations[id].selected = id == station_id
+
+
 ## Dünya noktasındaki nesneyi bulup ilgili sinyali yayar. Önce işçiler (önde dururlar).
 func handle_tap(world_point: Vector2) -> void:
 	for id in workers:
@@ -432,14 +451,20 @@ func _refresh_station(station_id: StringName) -> void:
 	var state := _production.stations[station_id]
 	stations[station_id].set_progress(state.progress_ratio(), state.is_busy())
 	stations[station_id].set_queue_count(state.queue.size())
+	stations[station_id].set_items(state.queue, state.outbox)
 	if _worker_system != null:
 		var occupant := _worker_system.worker_at(station_id)
 		if occupant != null and workers.has(occupant.id()):
 			var clock_running := _time == null or _time.is_running()
-			workers[occupant.id()].set_working(state.is_busy() and clock_running)
+			var at_work := state.is_busy() and clock_running and not occupant.hauling
+			workers[occupant.id()].set_working(at_work)
 
 
 func _refresh_all_stations() -> void:
+	var clock_running := _time == null or _time.is_running()
+	var scale_now := float(_time.speed) if _time != null else 1.0
+	for worker in workers.values():
+		worker.time_scale = scale_now if clock_running else 0.0
 	for station_id in stations:
 		_refresh_station(station_id)
 
@@ -457,6 +482,9 @@ func _on_assignment_changed(
 	var worker := workers[worker_id]
 	worker.set_working(false)
 	var state := _worker_system.workers[worker_id]
+	# Elinde ürün olan önce onu bırakır; dönüş yolu yeni yerine göre kurulur.
+	if _is_delivering(worker_id):
+		return
 	var look := stations[station_id].global_position if stations.has(station_id) else Vector2.INF
 	worker.walk_to(_home_point(state), look)
 	_refresh_station(station_id)
@@ -471,6 +499,67 @@ func _on_machine_placed(placement: MachinePlacement) -> void:
 	)
 	station.appear()
 	_refresh_station(placement.instance_id)
+
+
+func _on_machine_moved(placement: MachinePlacement) -> void:
+	_move_station(placement)
+	if _worker_system == null:
+		return
+	var occupant := _worker_system.worker_at(placement.instance_id)
+	if occupant != null and not occupant.hauling:
+		var station := stations[placement.instance_id]
+		workers[occupant.id()].walk_to(station.worker_point(), station.global_position)
+
+
+func _move_station(placement: MachinePlacement) -> void:
+	var station := stations[placement.instance_id]
+	station.cell = placement.cell
+	station.position = grid.cell_to_world(placement.cell)
+	_update_paths()
+	for manager in managers.values():
+		manager.patrol_points = _patrol_points()
+
+
+## İşçi bir ürünü almaya ya da götürmeye gidiyor mu (dönüş yolu hariç)?
+func _is_delivering(worker_id: StringName) -> bool:
+	if _transport == null or not _transport.tasks.has(worker_id):
+		return false
+	return _transport.tasks[worker_id].leg != TransportTask.Leg.RETURN
+
+
+## Taşıma ayağı: işçi, oyun saatinin hesapladığı sürede hedefe yürür.
+func _on_leg_started(task: TransportTask) -> void:
+	if not workers.has(task.worker_id):
+		return
+	var worker := workers[task.worker_id]
+	worker.set_working(false)
+	var target := Vector2.ZERO
+	var look := Vector2.INF
+	match task.leg:
+		TransportTask.Leg.TO_PICKUP:
+			worker.carry_job(null)
+			target = stations[task.from_station].output_point()
+			look = stations[task.from_station].global_position
+		TransportTask.Leg.TO_TARGET:
+			worker.carry_job(task.job)
+			if task.job.is_last_step():
+				var pile := reject_bin if task.job.is_defective() else finished_pile
+				target = pile.position + Vector2(-46, 14)
+				look = pile.position
+			else:
+				target = stations[task.job.target_station].input_point()
+				look = stations[task.job.target_station].global_position
+		TransportTask.Leg.RETURN:
+			worker.carry_job(null)
+			var state := _worker_system.workers[task.worker_id]
+			target = _home_point(state)
+			if stations.has(state.station_id):
+				look = stations[state.station_id].global_position
+	worker.walk_timed(target, task.minutes_left * _data.config.seconds_per_game_minute, look)
+
+
+func _on_haul_finished(worker_id: StringName) -> void:
+	_refresh_station(_worker_system.workers[worker_id].station_id)
 
 
 func _on_expanded(stage: int, new_size: Vector2i) -> void:
@@ -542,12 +631,17 @@ func _on_job_started(_job: ProductionJob, station_id: StringName) -> void:
 
 func _on_job_moved(job: ProductionJob, from_station: StringName, to_station: StringName) -> void:
 	_refresh_station(from_station)
+	if _production.uses_carriers():
+		return
 	var item := _spawn_item(stations[from_station].top_point(), stations[to_station].top_point())
 	item.show_job(job)
 
 
 func _on_job_finished(job: ProductionJob, from_station: StringName) -> void:
 	_refresh_station(from_station)
+	if _production.uses_carriers():
+		finished_pile.set_count(_production.finished.size())
+		return
 	var item := _spawn_item(stations[from_station].top_point(), finished_pile.drop_point())
 	item.show_job(job)
 	item.arrived.connect(func() -> void: finished_pile.set_count(_production.finished.size()))
@@ -555,6 +649,9 @@ func _on_job_finished(job: ProductionJob, from_station: StringName) -> void:
 
 func _on_job_rejected(job: ProductionJob, from_station: StringName) -> void:
 	_refresh_station(from_station)
+	if _production.uses_carriers():
+		reject_bin.set_count(_production.rejected.size())
+		return
 	var item := _spawn_item(stations[from_station].top_point(), reject_bin.drop_point())
 	item.show_job(job)
 	item.color = ProductItem.DEFECT_COLOR

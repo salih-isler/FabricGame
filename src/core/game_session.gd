@@ -62,6 +62,8 @@ func _init(p_seed: int, p_data: GameData = null) -> void:
 	station_ids.assign(production.stations.keys())
 	workers = WorkerSystem.new(data, station_ids)
 	production.workers = workers
+	production.transport = TransportSystem.new(data, facility, workers)
+	workers.worker_removed.connect(_on_worker_removed)
 	effects = EffectSystem.new()
 	workers.effects = effects
 	production.rng.seed = rng.randi()
@@ -188,6 +190,11 @@ func place_from_inventory(type_id: StringName, cell: Vector2i) -> MachinePlaceme
 	var placement := facility.place(type_id, cell)
 	machine_bought.emit(placement)
 	return placement
+
+
+## Kurulu makineyi başka hücreye taşır; orada makine varsa ikisi yer değiştirir. Bedelsizdir.
+func move_machine(instance_id: StringName, cell: Vector2i) -> bool:
+	return not is_over and facility.move(instance_id, cell)
 
 
 func can_advance_stage() -> bool:
@@ -458,6 +465,10 @@ func _open_morning() -> void:
 			)
 		)
 	story.check(time.day, EventDef.WHEN_MORNING, story_context())
+
+
+func _on_worker_removed(worker_id: StringName) -> void:
+	production.transport.cancel(worker_id, production)
 
 
 func _on_machine_placed(placement: MachinePlacement) -> void:

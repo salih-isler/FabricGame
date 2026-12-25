@@ -3,7 +3,8 @@ extends Node
 ## Gerçek zamanı oyun dakikalarına çevirir. Hız çarpanı ne olursa olsun simülasyon
 ## hep 1 dakikalık sabit adımlarla ilerler; böylece sonuç kare hızından bağımsızdır.
 
-## 1× hızda bir oyun dakikasının gerçek süresi (saniye). Öneri: 0.4 sn → 10 saatlik mesai 4 dk.
+## 1× hızda bir oyun dakikasının gerçek süresi (saniye). Oyunda veriden gelir
+## (1.2 sn → 10 saatlik mesai 12 dk).
 @export var seconds_per_game_minute: float = 0.4
 ## Bir karede işlenecek en fazla dakika: takılan bir karede simülasyonun sıçramasını sınırlar.
 @export var max_minutes_per_frame: int = 30

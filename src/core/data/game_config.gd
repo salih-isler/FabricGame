@@ -39,6 +39,10 @@ var knowledge_shrink: float
 var knowledge_afternoon_start: int
 ## Gizli değer kaç gözlem dakikasında açılır. 0 = baştan bilinir, -1 = gözlemle açılmaz.
 var knowledge_reveal_minutes: Dictionary[StringName, int] = {}
+## Ürün taşıyan çalışan dakikada kaç hücre yürür (0 = ürünler kendiliğinden geçer).
+var transport_cells_per_minute := 0.0
+## Makinenin çıkışında bekleyebilecek ürün; dolunca makine durur.
+var transport_output_limit := 1
 ## Depoda tutulabilecek sağlam ürün (eklentiler artırır).
 var storage_base: int
 ## Gün sonunda teslim edilebilecek en fazla ürün (araçlar artırır).
@@ -125,6 +129,12 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 	config.orders_base = reader.read_int(generation, "base_offers", 0, 20)
 	config.orders_per_stage = reader.read_int(generation, "per_stage", 0, 20)
 	config.orders_reputation_step = reader.read_int(generation, "reputation_step", 1, 100)
+	if data.has("transport"):
+		var transport := reader.read_dict(data, "transport")
+		config.transport_cells_per_minute = reader.read_float(
+			transport, "cells_per_minute", 0.0, 100.0
+		)
+		config.transport_output_limit = reader.read_int(transport, "output_limit", 1, 100)
 	if data.has("bank"):
 		_read_bank(config, reader.read_dict(data, "bank"), reader)
 	if data.has("retail"):

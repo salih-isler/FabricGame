@@ -7,13 +7,15 @@ var id: StringName
 var type_id: StringName
 var queue: Array[ProductionJob] = []
 var current: ProductionJob
+## Bitmiş ama henüz bir çalışanın alıp götürmediği ürünler.
+var outbox: Array[ProductionJob] = []
 ## Mevcut işte tamamlanan dakika (işçi hızına göre kesirli olabilir).
 var progress: float = 0.0
 ## Gün boyunca çalışarak geçen dakika; verim ve darboğaz raporu için.
 var busy_minutes: int = 0
 ## Arızalıysa kalan iş dakikası; bu sürede istasyon çalışmaz.
 var downtime_left: int = 0
-## İş bitti ama depo dolu olduğu için ürün bırakılamıyor (görev 3.3).
+## Makine tıkandı: depo dolu olduğu için ürün bırakılamıyor (görev 3.3) ya da çıkışı doldu.
 var blocked := false
 
 

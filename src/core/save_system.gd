@@ -125,6 +125,7 @@ static func from_dict(save: Dictionary, data: GameData = null) -> GameSession:
 	_load_production(session, save.get("production", {}))
 	_load_people(session, save.get("people", {}))
 	_load_workers(session, save.get("workers", {}))
+	_load_transport(session, save.get("production", {}).get("transport", []))
 	_load_knowledge(session, save.get("knowledge", {}))
 	_load_retail(session.retail, save.get("retail", {}))
 	session.bank.loans.clear()
@@ -264,6 +265,7 @@ static func _production_to_dict(production: ProductionSystem) -> Dictionary:
 		stations[String(station_id)] = {
 			"queue": station.queue.map(_job_to_dict),
 			"current": _job_to_dict(station.current),
+			"outbox": station.outbox.map(_job_to_dict),
 			"progress": station.progress,
 			"busy_minutes": station.busy_minutes,
 			"downtime_left": station.downtime_left,
@@ -273,6 +275,21 @@ static func _production_to_dict(production: ProductionSystem) -> Dictionary:
 		"stations": stations,
 		"finished": production.finished.map(_job_to_dict),
 		"rejected": production.rejected.map(_job_to_dict),
+		"transport": production.transport.tasks.values().map(_task_to_dict),
+	}
+
+
+## Taşınan ürün yalnız burada yazılır; henüz alınmamış ürün çıkışta kayıtlıdır (job_id).
+static func _task_to_dict(task: TransportTask) -> Dictionary:
+	var carried := task.leg == TransportTask.Leg.TO_TARGET
+	return {
+		"worker": String(task.worker_id),
+		"from": String(task.from_station),
+		"leg": task.leg,
+		"minutes_left": task.minutes_left,
+		"job_id": task.job.id,
+		"job": _job_to_dict(task.job) if carried else {},
+		"target": String(task.job.target_station) if carried else "",
 	}
 
 
@@ -520,11 +537,42 @@ static func _load_production(session: GameSession, raw: Dictionary) -> void:
 		var saved: Dictionary = stations[station_id]
 		state.queue = _load_jobs(products, saved.get("queue", []))
 		state.current = _load_job(products, saved.get("current", {}))
+		state.outbox = _load_jobs(products, saved.get("outbox", []))
 		state.progress = float(saved.get("progress", 0.0))
 		state.busy_minutes = int(saved.get("busy_minutes", 0))
 		state.downtime_left = int(saved.get("downtime_left", 0))
 	production.finished = _load_jobs(products, raw.get("finished", []))
 	production.rejected = _load_jobs(products, raw.get("rejected", []))
+
+
+static func _load_transport(session: GameSession, raw_list: Array) -> void:
+	var production := session.production
+	for raw in raw_list:
+		var worker_id := StringName(raw.get("worker", ""))
+		var from := StringName(raw.get("from", ""))
+		if not session.workers.workers.has(worker_id) or not production.stations.has(from):
+			continue
+		var job := _load_job(session.data.products, raw.get("job", {}))
+		var leg := int(raw.get("leg", 0)) as TransportTask.Leg
+		match leg:
+			TransportTask.Leg.TO_PICKUP:
+				for waiting in production.stations[from].outbox:
+					if waiting.id == int(raw.get("job_id", 0)):
+						job = waiting
+			TransportTask.Leg.TO_TARGET:
+				if job != null:
+					job.target_station = StringName(raw.get("target", ""))
+					production.in_transit.append(job)
+			TransportTask.Leg.RETURN:
+				job = ProductionJob.new(int(raw.get("job_id", 0)), null)
+		if job == null:
+			continue
+		var task := TransportTask.new(worker_id, job, from)
+		task.leg = leg
+		task.minutes_left = int(raw.get("minutes_left", 1))
+		production.transport.restore(task)
+	for station_id in production.stations:
+		production.refresh_output(station_id)
 
 
 static func _load_workers(session: GameSession, raw: Dictionary) -> void:

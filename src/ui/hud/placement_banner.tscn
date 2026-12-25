@@ -28,6 +28,13 @@ text = "Makineyi koymak için yeşil bir hücreye dokun"
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="MoveButton" type="Button" parent="Row"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+text = "Taşı"
+
 [node name="CancelButton" type="Button" parent="Row"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 48)

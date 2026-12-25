@@ -5,6 +5,8 @@ extends RefCounted
 ## "_2", "_3" ekini alır. Makine yerleştirme ve genişletme kuralları burada denetlenir.
 
 signal machine_placed(placement: MachinePlacement)
+## Makinenin yeri değişti (yer değiştirmede iki makine için de yayılır).
+signal machine_moved(placement: MachinePlacement)
 signal expanded(stage: int, grid_size: Vector2i)
 ## Satın alınıp henüz yerleştirilmemiş makineler değişti.
 signal inventory_changed
@@ -109,9 +111,47 @@ func place(type_id: StringName, cell: Vector2i) -> MachinePlacement:
 	return item
 
 
-## Kayıttan makine geri koyar (kural denetimi ve ödeme olmadan).
+## Kurulu makine bu hücreye neden taşınamaz? Taşınabilirse boş metin.
+func move_problem(instance_id: StringName, cell: Vector2i) -> String:
+	if placement(instance_id) == null:
+		return "Bilinmeyen makine"
+	if is_cell_free(cell) or placement_at(cell) != null:
+		return ""
+	return "Buraya makine konamaz"
+
+
+## Makineyi taşır; hedefte makine varsa ikisi yer değiştirir.
+func move(instance_id: StringName, cell: Vector2i) -> bool:
+	if move_problem(instance_id, cell) != "":
+		return false
+	var item := placement(instance_id)
+	var other := placement_at(cell)
+	if other == item:
+		return true
+	if other != null:
+		other.cell = item.cell
+	item.cell = cell
+	machine_moved.emit(item)
+	if other != null:
+		machine_moved.emit(other)
+	return true
+
+
+func placement_at(cell: Vector2i) -> MachinePlacement:
+	for item in placements:
+		if item.cell == cell:
+			return item
+	return null
+
+
+## Kayıttan makine geri koyar (kural denetimi ve ödeme olmadan). Baştan kurulu makinelerin de
+## yeri değişmiş olabilir; onların yalnız hücresi güncellenir.
 func restore(instance_id: StringName, type_id: StringName, cell: Vector2i) -> void:
-	if placement(instance_id) != null or not _data.stations.has(type_id):
+	if not _data.stations.has(type_id):
+		return
+	var existing := placement(instance_id)
+	if existing != null:
+		existing.cell = cell
 		return
 	var item := MachinePlacement.new(instance_id, type_id, cell)
 	placements.append(item)
