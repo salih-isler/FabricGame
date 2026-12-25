@@ -244,6 +244,23 @@ func open_market(market_id: StringName) -> bool:
 	return true
 
 
+func can_hire_salesperson() -> bool:
+	return (
+		not is_over
+		and not retail.has_salesperson
+		and data.config.retail_salesperson_wage > 0
+		and time.day >= data.config.retail_salesperson_unlock_day
+	)
+
+
+## Mağaza tezgahına satış görevlisi alır (günlük maaşı gün sonunda ödenir).
+func hire_salesperson() -> bool:
+	if not can_hire_salesperson():
+		return false
+	retail.hire_salesperson()
+	return true
+
+
 ## Oyuncu kredi çeker: para hemen kasaya girer.
 func take_loan(amount: int) -> bool:
 	if is_over or bank.borrow(amount, facility.stage) == null:

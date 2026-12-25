@@ -89,7 +89,6 @@ func setup(data: GameData) -> void:
 	truck.name = "Truck"
 	_objects.add_child(truck)
 	_place_truck()
-	side_door_y = clampi(data.layout.output_cell.y - 1, 0, grid.size.y - 1)
 	_build_front_walls()
 	_store.setup(grid, _objects)
 	_update_paths()
@@ -319,6 +318,8 @@ func _build_front_walls() -> void:
 	front_walls.clear()
 	if _objects == null or not is_inside_tree():
 		return
+	# Yan kapı mağazaya bakar: fabrikanın önüne yakın.
+	side_door_y = grid.size.y - 2
 	var half := Vector2(grid.tile_size) / 2.0
 	var dock_end := WorkshopWalls.DOCK_START_X + WorkshopWalls.DOCK_WIDTH
 	for x in grid.size.x:

@@ -20,7 +20,7 @@ func before_each() -> void:
 func test_store_is_inside_world_rect() -> void:
 	var store := _workshop.store()
 	assert_true(_workshop.get_world_rect().encloses(store.world_rect()))
-	assert_gt(store.cell(Vector2i.ZERO).x, _workshop.grid.world_rect().get_center().x)
+	assert_gt(store.cell(store.origin).x, _workshop.grid.world_rect().get_center().x)
 
 
 func test_shelves_show_stock() -> void:
@@ -76,14 +76,13 @@ func test_truck_docks_loads_and_leaves() -> void:
 
 func test_buildings_are_enclosed_with_doors() -> void:
 	var grid := _workshop.grid
-	# Fabrika: ön iki duvar, rampa ve yan kapı boş.
+	# Fabrika: ön iki duvar; rampa ve mağazaya bakan yan kapı boş.
 	var dock := WorkshopWalls.DOCK_WIDTH
 	assert_eq(_workshop.front_walls.size(), grid.size.x - dock + grid.size.y - 1)
-	# Mağaza: ön iki duvar, girişte boşluk.
+	# Mağaza kapalı bina; satış önündeki meydanda (raflar ve kasa binanın önünde).
 	var store := _workshop.store()
-	assert_eq(store.front_walls.size(), StoreArea.SIZE.x - 1 + StoreArea.SIZE.y)
-	for wall in store.front_walls:
-		assert_true(wall.is_inside_tree())
+	for shelf in store.shelves:
+		assert_gt(grid.world_to_cell(shelf.position).y, store.origin.y + StoreArea.SIZE.y - 1)
 
 
 func test_outside_world_surrounds_buildings() -> void:
@@ -99,3 +98,12 @@ func test_carrier_walks_through_factory_door() -> void:
 	assert_ne(store.factory_door_inside, Vector2.ZERO)
 	var door_cell := _workshop.grid.world_to_cell(store.factory_door_outside)
 	assert_eq(door_cell.x, _workshop.grid.size.x, "Kapının dışı fabrikanın hemen yanında")
+
+
+func test_salesperson_appears_at_counter() -> void:
+	var store := _workshop.store()
+	assert_false(store.seller.visible)
+	_session.time.day = _session.data.config.retail_salesperson_unlock_day
+	_session.hire_salesperson()
+	assert_true(store.seller.visible)
+	assert_lt(store.seller.position.distance_to(store.counter.position), 40.0)

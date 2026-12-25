@@ -44,6 +44,7 @@
     "reputation_step": 20,
     "shelf_capacity": 20,
     "carrier": { "name": "Ali", "wage": 800, "items_per_trip": 2, "trip_minutes": 20 },
+    "salesperson": { "name": "Esra", "wage": 900, "customer_bonus": 0.4, "unlock_day": 5 },
     "demand": {
       "chair": 6, "table": 4, "coffee_table": 3, "shelf": 3, "wardrobe": 2,
       "tv_unit": 2, "sofa": 2, "armchair": 2, "bedroom_set": 1, "dining_set": 1

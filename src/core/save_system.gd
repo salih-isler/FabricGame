@@ -166,6 +166,7 @@ static func _retail_to_dict(retail: RetailSystem) -> Dictionary:
 		"sold_today": _counts_to_dict(retail.sold_today),
 		"missed_today": _counts_to_dict(retail.missed_today),
 		"income_today": retail.income_today,
+		"salesperson": retail.has_salesperson,
 	}
 
 
@@ -179,6 +180,7 @@ static func _load_retail(retail: RetailSystem, raw: Dictionary) -> void:
 	_counts_from_dict(retail.sold_today, raw.get("sold_today", {}))
 	_counts_from_dict(retail.missed_today, raw.get("missed_today", {}))
 	retail.income_today = int(raw.get("income_today", 0))
+	retail.has_salesperson = raw.get("salesperson", false) == true
 
 
 static func _counts_to_dict(counts: Dictionary) -> Dictionary:

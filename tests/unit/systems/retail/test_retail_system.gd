@@ -147,3 +147,30 @@ func test_retail_state_is_saved() -> void:
 	assert_eq(restored.retail.shelf_count(&"chair"), 4)
 	assert_eq(restored.retail.carrier_phase, RetailSystem.CarrierPhase.TO_STORE)
 	assert_eq(restored.retail.carrier_load, [&"table"] as Array[StringName])
+
+
+func test_salesperson_unlocks_and_boosts_customers() -> void:
+	var config := _data.config
+	assert_false(_session.can_hire_salesperson(), "Başta işe alınamaz")
+	_session.time.day = config.retail_salesperson_unlock_day
+	assert_true(_session.can_hire_salesperson())
+	var before := _session.retail.expected_customers(50, 100)
+	var payroll := _session.payroll()
+	assert_true(_session.hire_salesperson())
+	assert_true(_session.retail.has_salesperson)
+	assert_almost_eq(
+		_session.retail.expected_customers(50, 100),
+		before * (1.0 + config.retail_salesperson_bonus),
+		0.001
+	)
+	assert_eq(_session.payroll(), payroll + config.retail_salesperson_wage)
+	assert_false(_session.hire_salesperson(), "İkinci kez alınmaz")
+
+
+func test_salesperson_is_saved() -> void:
+	_session.time.day = _data.config.retail_salesperson_unlock_day
+	_session.hire_salesperson()
+	var restored := SaveSystem.from_dict(
+		JSON.parse_string(JSON.stringify(SaveSystem.to_dict(_session))), _data
+	)
+	assert_true(restored.retail.has_salesperson)

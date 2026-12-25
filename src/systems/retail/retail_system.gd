@@ -14,6 +14,8 @@ signal carrier_delivered(products: Array[StringName])
 ## Taşıyıcı depoya döndü.
 signal carrier_returned
 signal shelf_changed
+## Satış görevlisi işe alındı.
+signal salesperson_changed
 
 enum CarrierPhase { IDLE, TO_STORE, BACK }
 
@@ -25,6 +27,8 @@ var carrier_load: Array[StringName] = []
 var sold_today: Dictionary[StringName, int] = {}
 var missed_today: Dictionary[StringName, int] = {}
 var income_today := 0
+## Tezgahta satış görevlisi var mı (sonradan işe alınır).
+var has_salesperson := false
 var rng := RandomNumberGenerator.new()
 var _data: GameData
 var _config: GameConfig
@@ -54,7 +58,17 @@ func shelf_space() -> int:
 
 ## Günlük taşıyıcı maaşı.
 func payroll() -> int:
-	return _config.retail_carrier_wage
+	var wage := _config.retail_carrier_wage
+	if has_salesperson:
+		wage += _config.retail_salesperson_wage
+	return wage
+
+
+func hire_salesperson() -> void:
+	if has_salesperson:
+		return
+	has_salesperson = true
+	salesperson_changed.emit()
 
 
 ## O gün beklenen müşteri: mağaza yeni açıldığı için az başlar, her birkaç günde bir kişi artarak
@@ -65,7 +79,10 @@ func expected_customers(reputation: int, day: int) -> float:
 		_config.retail_customers_start + floori((day - 1) / float(_config.retail_growth_every_days))
 	)
 	var bonus := floorf((reputation - 50) / float(_config.retail_reputation_step))
-	return maxf(0.0, known + bonus)
+	var expected := maxf(0.0, known + bonus)
+	if has_salesperson:
+		expected *= 1.0 + _config.retail_salesperson_bonus
+	return expected
 
 
 ## Bir mesai dakikası: önce taşıyıcı, sonra müşteri gelişi.

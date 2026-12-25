@@ -66,6 +66,11 @@ var retail_carrier_wage := 0
 var retail_items_per_trip := 1
 var retail_trip_minutes := 20
 var retail_demand: Dictionary[StringName, int] = {}
+## Sonradan işe alınabilen satış görevlisi: tezgahta durur, müşteriyi oranca artırır.
+var retail_salesperson_name := ""
+var retail_salesperson_wage := 0
+var retail_salesperson_bonus := 0.0
+var retail_salesperson_unlock_day := 1
 ## Banka: çekilebilecek kredi tutarları, faiz (toplam, oran), vade (gün; her gün eşit taksit),
 ## otomatik acil kredinin faizi ve aşamaya göre en fazla toplam borç.
 var bank_loan_options: Array[int] = []
@@ -156,6 +161,12 @@ static func _read_retail(config: GameConfig, retail: Dictionary, reader: DataRea
 	config.retail_carrier_wage = reader.read_int(carrier, "wage", 0, 100000)
 	config.retail_items_per_trip = reader.read_int(carrier, "items_per_trip", 1, 100)
 	config.retail_trip_minutes = reader.read_int(carrier, "trip_minutes", 2, 600)
+	if retail.has("salesperson"):
+		var seller := reader.read_dict(retail, "salesperson")
+		config.retail_salesperson_name = reader.read_string(seller, "name")
+		config.retail_salesperson_wage = reader.read_int(seller, "wage", 0, 100000)
+		config.retail_salesperson_bonus = reader.read_float(seller, "customer_bonus", 0.0, 5.0)
+		config.retail_salesperson_unlock_day = reader.read_int(seller, "unlock_day", 1, 1000)
 	var demand := reader.read_dict(retail, "demand")
 	for product_id in demand:
 		config.retail_demand[StringName(product_id)] = reader.read_int(demand, product_id, 0, 1000)

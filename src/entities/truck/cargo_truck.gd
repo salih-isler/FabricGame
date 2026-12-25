@@ -39,8 +39,11 @@ func arrive() -> void:
 		return
 	visible = true
 	position = road_point
+	modulate.a = 0.0
 	_kill()
 	_tween = create_tween()
+	# Ana yolda belirir, geri geri rampaya yanaşır.
+	_tween.tween_property(self, "modulate:a", 1.0, 0.4)
 	(
 		_tween
 		. tween_property(self, "position", dock_point, DRIVE_SECONDS)
@@ -64,6 +67,7 @@ func depart(delay: float = 0.0) -> void:
 		. set_trans(Tween.TRANS_CUBIC)
 		. set_ease(Tween.EASE_IN)
 	)
+	_tween.tween_property(self, "modulate:a", 0.0, 0.4)
 	_tween.tween_callback(_on_left)
 
 

@@ -244,6 +244,6 @@ func dock_point() -> Vector2:
 	return _iso(DOCK_START_X + (DOCK_WIDTH - 1) / 2.0, _grid.size.y + 0.1)
 
 
-## Kamyonun geldiği/gittiği uzak nokta.
+## Kamyonun geldiği/gittiği nokta: ana yolun ortası.
 func road_point() -> Vector2:
-	return _iso(DOCK_START_X + (DOCK_WIDTH - 1) / 2.0, _grid.size.y + 9.0)
+	return _iso(DOCK_START_X + (DOCK_WIDTH - 1) / 2.0, _grid.size.y + 2.6)

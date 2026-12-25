@@ -67,37 +67,32 @@ func _iso(fx: float, fy: float) -> Vector2:
 
 ## Yollar, evler ve ağaçlar: binaların, yolların ve kaldırımların üstüne gelmezler.
 func _plan() -> void:
-	var gx := grid.size.x
 	var gy := grid.size.y
 	var area := _area()
-	var east_road_x := store_origin.x + store_size.x + 3
+	var east_end := store_origin.x + store_size.x + 3
 	_roads = [
-		# Fabrikanın önündeki ana yol (x boyunca).
+		# Fabrikanın ve mağazanın önündeki ana yol (x boyunca).
 		Rect2(area.position.x, gy + 2, area.size.x, 2),
-		# Mağazanın önündeki sokak.
-		Rect2(gx, store_size.y + 1, east_road_x - gx + 2, 2),
-		# Doğudaki yol (y boyunca), sokakla ana yolu bağlar.
-		Rect2(east_road_x, area.position.y, 2, area.size.y),
-		# Kamyon yolu: kargo rampasından güneye.
-		Rect2(truck_lane_x - 0.5, gy, 2, area.end.y - gy),
+		# Kamyon yolu: kargo rampasının önünden ana yola.
+		Rect2(truck_lane_x - 0.5, gy + 0.6, 2, 1.4),
 	]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
 	_houses.clear()
 	# Kuzeyde, fabrikanın ve mağazanın arkasında bir sıra ev.
 	var x := -MARGIN + 1
-	while x < east_road_x - 2:
+	while x < east_end:
 		_try_house(Rect2i(x, -5, rng.randi_range(2, 3), 2))
 		x += rng.randi_range(4, 5)
 	# Güneyde, ana yolun karşısında.
 	x = -MARGIN + 1
-	while x < east_road_x:
+	while x < east_end + 4:
 		_try_house(Rect2i(x, gy + 5, rng.randi_range(2, 3), 2))
 		x += rng.randi_range(4, 6)
 	# Doğuda, yolun ötesinde.
 	var y := -MARGIN + 2
-	while y < gy + 6:
-		_try_house(Rect2i(east_road_x + 3, y, 2, rng.randi_range(2, 3)))
+	while y < gy:
+		_try_house(Rect2i(east_end + 2, y, 2, rng.randi_range(2, 3)))
 		y += rng.randi_range(4, 5)
 	_trees.clear()
 	for i in 220:
@@ -123,7 +118,11 @@ func _try_house(cells: Rect2i) -> void:
 func _blocked_by_buildings(rect: Rect2) -> bool:
 	# Hücre alanında (hücre i, [i, i+1) aralığıdır): fabrika + rampa, mağaza + aradaki kaldırım.
 	var factory := Rect2(0, 0, grid.size.x, grid.size.y + 1)
-	var store := Rect2(Vector2(store_origin) - Vector2(2, 0), Vector2(store_size) + Vector2(2, 1))
+	# Mağaza binası + aradaki kaldırım + önündeki meydan (ana yola kadar).
+	var store := Rect2(
+		Vector2(store_origin) - Vector2(2, 0),
+		Vector2(store_size.x + 3, grid.size.y + 2 - store_origin.y)
+	)
 	return rect.intersects(factory) or rect.intersects(store)
 
 
@@ -148,8 +147,15 @@ func _draw() -> void:
 	for cx in range(int(area.position.x), int(area.end.x)):
 		for cy in range(int(area.position.y), int(area.end.y)):
 			IsoDraw.diamond(self, _iso(cx, cy), half, GRASS_A if (cx + cy) % 2 == 0 else GRASS_B)
+	# Önce bütün kaldırımlar, sonra asfalt, en son şerit çizgileri: kavşaklar üst üste binmez.
 	for road in _roads:
-		_draw_road(road)
+		var walk := road.grow(0.25)
+		draw_colored_polygon(
+			_quad(walk.position.x, walk.position.y, walk.end.x, walk.end.y), SIDEWALK
+		)
+	for road in _roads:
+		draw_colored_polygon(_quad(road.position.x, road.position.y, road.end.x, road.end.y), ROAD)
+	_draw_lane_marks(_roads[0])
 	_draw_items()
 
 
@@ -165,11 +171,8 @@ func _quad(fx0: float, fy0: float, fx1: float, fy1: float) -> PackedVector2Array
 	)
 
 
-func _draw_road(road: Rect2) -> void:
-	var walk := road.grow(0.25)
-	draw_colored_polygon(_quad(walk.position.x, walk.position.y, walk.end.x, walk.end.y), SIDEWALK)
-	draw_colored_polygon(_quad(road.position.x, road.position.y, road.end.x, road.end.y), ROAD)
-	# Orta şerit çizgisi, uzun kenar boyunca kesik kesik.
+## Orta şerit çizgisi: uzun kenar boyunca kesik kesik; kamyon yolunun kavşağında kesilir.
+func _draw_lane_marks(road: Rect2) -> void:
 	var along_x := road.size.x >= road.size.y
 	var length := road.size.x if along_x else road.size.y
 	var mid := road.get_center()
@@ -178,6 +181,8 @@ func _draw_road(road: Rect2) -> void:
 		if i % 2 == 1:
 			continue
 		var t0 := road.position.x + i if along_x else road.position.y + i
+		if along_x and absf(t0 - (truck_lane_x + 0.5)) < 1.5:
+			continue
 		var a := Vector2(t0, mid.y) if along_x else Vector2(mid.x, t0)
 		var b := a + (Vector2(0.6, 0) if along_x else Vector2(0, 0.6))
 		draw_line(_iso(a.x - 0.5, a.y - 0.5), _iso(b.x - 0.5, b.y - 0.5), ROAD_LINE, 2.0)

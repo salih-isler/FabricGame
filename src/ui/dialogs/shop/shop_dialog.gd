@@ -40,6 +40,7 @@ func _refresh() -> void:
 	if not visible:
 		return
 	_clear(_upgrade_cards)
+	_upgrade_cards.add_child(_salesperson_card())
 	for upgrade in _session.data.upgrade_list():
 		_upgrade_cards.add_child(_upgrade_card(upgrade))
 	_clear(_machine_cards)
@@ -72,6 +73,39 @@ func _card(id: String, text: String) -> Array:
 	button.custom_minimum_size = BUTTON_SIZE
 	row.add_child(button)
 	return [panel, button]
+
+
+## Mağaza tezgahına sonradan alınan satış görevlisi.
+func _salesperson_card() -> Control:
+	var config := _session.data.config
+	var parts := _card(
+		"salesperson",
+		(
+			"Satış görevlisi (%s) · %s/gün\nMağazanın önündeki tezgahta durur: %%%d daha çok müşteri."
+			% [
+				config.retail_salesperson_name,
+				UiFormat.money(config.retail_salesperson_wage),
+				roundi(config.retail_salesperson_bonus * 100.0),
+			]
+		)
+	)
+	var button: Button = parts[1]
+	if _session.retail.has_salesperson:
+		button.text = "Çalışıyor"
+		button.disabled = true
+	elif _session.time.day < config.retail_salesperson_unlock_day:
+		button.text = "%d. gün" % config.retail_salesperson_unlock_day
+		button.disabled = true
+	else:
+		button.text = "İşe al"
+		button.disabled = not _session.can_hire_salesperson()
+		button.pressed.connect(_on_hire_salesperson)
+	return parts[0]
+
+
+func _on_hire_salesperson() -> void:
+	if _session.hire_salesperson():
+		_refresh()
 
 
 func _upgrade_card(upgrade: UpgradeDef) -> Control:
