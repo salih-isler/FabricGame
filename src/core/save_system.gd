@@ -323,6 +323,8 @@ static func _workers_to_dict(workers: WorkerSystem) -> Dictionary:
 			"break_left": worker.break_left,
 			"wage": worker.wage,
 			"perks": worker.perks.map(func(perk: StringName) -> String: return String(perk)),
+			"worked_today": worker.worked_today,
+			"experience_days": worker.experience_days,
 		}
 	return result
 
@@ -484,6 +486,8 @@ static func _load_workers(session: GameSession, raw: Dictionary) -> void:
 		worker.fatigue = float(saved.get("fatigue", 0.0))
 		worker.morale = float(saved.get("morale", worker.morale))
 		worker.break_left = int(saved.get("break_left", 0))
+		worker.worked_today = int(saved.get("worked_today", 0))
+		worker.experience_days = int(saved.get("experience_days", 0))
 		worker.wage = int(saved.get("wage", worker.wage))
 		worker.perks.assign(
 			saved.get("perks", []).map(func(perk: String) -> StringName: return StringName(perk))

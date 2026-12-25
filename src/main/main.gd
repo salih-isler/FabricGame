@@ -60,6 +60,7 @@ func _build(session: GameSession) -> void:
 	_story_card.bind(session)
 	_game_over_screen.bind(session)
 	_selection.bind(session, _workshop, _roster_panel)
+	_selection.selection_changed.connect(session.set_watched_worker)
 
 	_orders_panel.offers_requested.connect(_offers_dialog.open)
 	_hud.shop_requested.connect(_shop_dialog.open)

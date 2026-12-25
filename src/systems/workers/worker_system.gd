@@ -21,8 +21,23 @@ const IDLE_RECOVERY_RATIO := 0.5
 const NEUTRAL_MORALE := 50.0
 
 const TRAIT_FIXES_OTHERS := "fixes_others_defects"
+const TRAIT_SLACKS := "slacks_when_unwatched"
+const TRAIT_FAST_LEARNER := "fast_learner"
+const TRAIT_TALKS_TO_RIVAL := "talks_to_rival"
+const TRAINING_PERK := &"training"
+## Öneri: izlenmeyen "gevşek" işçinin hız çarpanı.
+const SLACK_SPEED := 0.8
+## Öneri: hızlı öğrenenin her deneyim gününde hata çarpanındaki düşüş ve en fazla düşüş.
+const LEARNING_PER_DAY := 0.05
+const LEARNING_MAX := 0.5
+## Günün deneyim sayılması için gereken en az çalışma dakikası.
+const LEARNING_MIN_MINUTES := 60
 
 var workers: Dictionary[StringName, WorkerState] = {}
+## Gözetim var mı (gözlemci yönetici ya da kart basma saati): gevşek işçi yavaşlamaz.
+var supervised := false
+## Oyuncunun şu an seçili tuttuğu (izlediği) işçi.
+var watched_worker: StringName = &""
 ## Verilirse güçlendirme/zayıflatma çarpanları uygulanır.
 var effects: EffectSystem
 var _config: GameConfig
@@ -141,6 +156,7 @@ func station_rate(station_id: StringName) -> float:
 		* fatigue_factor
 		* morale_speed_factor(worker)
 		* _effect_speed(worker)
+		* slack_factor(worker)
 	)
 
 
@@ -167,6 +183,7 @@ func defect_chance(station_id: StringName) -> float:
 	var chance := _config.defect_base_chance * (1.0 - attention) * morale_defect_factor(worker)
 	if effects != null:
 		chance *= effects.defect_factor(worker.id())
+	chance *= learning_factor(worker)
 	return clampf(chance, 0.0, 1.0)
 
 
@@ -197,6 +214,7 @@ func tick_minute(production: ProductionSystem) -> void:
 		)
 		var before := worker.fatigue
 		if working:
+			worker.worked_today += 1
 			worker.fatigue = minf(1.0, worker.fatigue + fatigue_gain(worker))
 			if worker.fatigue >= _config.break_threshold and _config.break_minutes > 0:
 				worker.break_left = _config.break_minutes
@@ -225,6 +243,8 @@ func end_day() -> void:
 			worker.change_morale(-_config.morale_overwork_penalty)
 		if effects != null:
 			worker.change_morale(effects.morale_change(worker_id))
+		if _is_learner(worker) and worker.worked_today >= LEARNING_MIN_MINUTES:
+			worker.experience_days += 2 if TRAINING_PERK in worker.perks else 1
 		condition_changed.emit(worker_id)
 
 
@@ -234,6 +254,7 @@ func start_day() -> void:
 		var worker := workers[worker_id]
 		worker.fatigue = 0.0
 		worker.break_left = 0
+		worker.worked_today = 0
 		var base := float(worker.definition.stat(&"morale"))
 		worker.morale = lerpf(worker.morale, base, _config.morale_daily_drift)
 		condition_changed.emit(worker_id)
@@ -244,6 +265,26 @@ func change_morale_all(amount: float) -> void:
 	for worker_id in _order:
 		workers[worker_id].change_morale(amount)
 		condition_changed.emit(worker_id)
+
+
+## "Sen yokken yavaşlar": gözetim yoksa ve oyuncu onu izlemiyorsa yavaşlar.
+func slack_factor(worker: WorkerState) -> float:
+	if TRAIT_SLACKS not in worker.definition.traits:
+		return 1.0
+	if supervised or watched_worker == worker.id():
+		return 1.0
+	return SLACK_SPEED
+
+
+## "İyi eğitilirse en iyisi olur": çalıştıkça hatası azalır (eğitim yan hakkıyla iki kat hızlı).
+func learning_factor(worker: WorkerState) -> float:
+	if not _is_learner(worker):
+		return 1.0
+	return 1.0 - minf(LEARNING_MAX, LEARNING_PER_DAY * worker.experience_days)
+
+
+func _is_learner(worker: WorkerState) -> bool:
+	return TRAIT_FAST_LEARNER in worker.definition.traits
 
 
 func _effect_speed(worker: WorkerState) -> float:

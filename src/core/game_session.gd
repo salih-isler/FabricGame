@@ -21,6 +21,10 @@ const ENDING_BANKRUPT := &"bankrupt"
 const FIRING_MORALE_PENALTY := 4
 ## Sözü verilen yan hak kaldırılınca moral kaybı.
 const BROKEN_PROMISE_MORALE := 15
+## Bu eklenti (kart basma saati) gevşek işçiyi gözetim altına alır.
+const SUPERVISION_UPGRADE := &"time_clock"
+## 9. gün Murat'ın rakiple görüşmesi görmezden gelindiyse konan bayrak.
+const RIVAL_FLAG := &"murat_sizdiriyor"
 
 var seed_value: int
 var rng := RandomNumberGenerator.new()
@@ -343,6 +347,24 @@ func _refresh_observation() -> void:
 		if data.upgrades.has(upgrade_id):
 			factor *= data.upgrades[upgrade_id].observation_multiplier
 	knowledge.observation_multiplier = factor
+	# Gözlemci yönetici (ustabaşı vb.) ya da kart basma saati varsa gevşek işçi yavaşlamaz.
+	workers.supervised = factor > 1.0 or SUPERVISION_UPGRADE in owned_upgrades
+
+
+## Oyuncunun seçili tuttuğu işçi (görüntü katmanı bildirir): izlenen işçi gevşemez.
+func set_watched_worker(worker_id: StringName) -> void:
+	workers.watched_worker = worker_id
+
+
+## Rakiple konuşan işçi hâlâ fabrikadaysa ve oyuncu bunu görmezden geldiyse rakip her sabah bir
+## teklifi kapar.
+func rival_steals_offers() -> bool:
+	if not story.has_flag(RIVAL_FLAG):
+		return false
+	for worker in workers.worker_list():
+		if WorkerSystem.TRAIT_TALKS_TO_RIVAL in worker.definition.traits:
+			return true
+	return false
 
 
 ## Hikaye koşulları için anlık durum.
@@ -367,7 +389,11 @@ func _open_morning() -> void:
 				time.day,
 				facility.stage,
 				economy.reputation,
-				managers.extra_offers() + _upgrade_extra_offers(),
+				(
+					managers.extra_offers()
+					+ _upgrade_extra_offers()
+					- (1 if rival_steals_offers() else 0)
+				),
 				managers.overpromises(),
 				economy.open_markets,
 				economy.rates,

@@ -20,6 +20,10 @@ var wage: int
 var perks: Array[StringName] = []
 ## Babadan kalan ilk ekipten mi (sonlar için önemli).
 var original := true
+## Bugün çalışılan dakika ("fast_learner" deneyimi için).
+var worked_today: int = 0
+## Hızlı öğrenen işçinin biriktirdiği deneyim günü (kayda girer).
+var experience_days: int = 0
 
 
 func _init(p_definition: WorkerDef) -> void:

@@ -94,7 +94,7 @@ Her görevde: mantık + birim testi → görüntü → yerel kontrol (GUT, gdfor
 ## 6. Durum (2026-12-25, gece)
 
 Bütün aşamaların kodu tamamlandı; kalan işler kullanıcının hesabını, telefonunu ya da kararını
-gerektiriyor. 253 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
+gerektiriyor. 261 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
 Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/yayin_kontrol_listesi.md).
 
 | Görev | Durum |
@@ -114,6 +114,11 @@ Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/y
 | 5.5 denge | Tamam, değerler onaylandı: 28 günlük büyüme botu 6/6 tohumda bitiriyor |
 | 5.6 yayın hazırlığı | Belgeler, görseller ve CI'da AAB hazır; yayın anahtarı ve Play Console kullanıcıda |
 
+**Gizli özellikler (öneri sayılar)**
+- `slacks_when_unwatched` (Murat): izlenmezse hız ×0,8; seçili tutmak, gözlemci yönetici ya da kart basma saati engeller.
+- `fast_learner` (Emre): 60+ dakika çalıştığı her gün hata −%5 (eğitim yan hakkıyla −%10), en fazla −%50.
+- `talks_to_rival` (Murat): 9. gün görmezden gelinirse Murat fabrikadayken her sabah bir teklif eksik.
+
 **Kalite güvencesi**
 - 7 günlük simülasyon: mantıklı oyuncu 5 tohumda da ilk haftayı atlatır; hiçbir şey yapmayan 7. gün iflas eder.
 - 28 günlük simülasyon: büyüyen oyuncu 6 tohumda da dört haftayı bitirir ("Babanın mirası").
@@ -122,7 +127,6 @@ Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/y
 
 **Bilinen eksikler / teknik borç**
 - Bazı oyuncu metinleri GDScript içinde; çeviri altyapısıyla birlikte veri dosyasına taşınacak.
-- Bazı gizli özellikler (`slacks_when_unwatched`, `talks_to_rival`, `fast_learner`) mekanik olarak etkisiz; şimdilik hikaye kartlarıyla temsil ediliyor.
 - Çizimler ve sesler geçici (kodla çizim, sentez ses); gerçek sanat istenirse ayrı karar.
 - İşçiler düz çizgide yürür (yol bulma yok).
 - GUT'un resmi 4.8 sürümü yok (9.7.1, 4.7 için); şimdilik sorunsuz.

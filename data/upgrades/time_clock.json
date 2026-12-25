@@ -1,7 +1,7 @@
 {
   "id": "time_clock",
   "name": "Kart basma sistemi",
-  "description": "Geliş ve mola saatleri kaydedilir. Herkesin dayanıklılığı ortaya çıkar.",
+  "description": "Geliş ve mola saatleri kaydedilir. Herkesin dayanıklılığı ortaya çıkar; kimse sen yokken gevşeyemez.",
   "price": 4000,
   "unlock_day": 4,
   "effects": { "reveal": { "stamina": 16 } }
