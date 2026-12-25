@@ -16,6 +16,8 @@ Android derlemesi için ayrıca Java JDK 17, Android SDK ve Godot Android dışa
 
 ## Çalıştırma
 
+Windows'ta en kolayı: proje klasöründeki **oyunu_baslat.bat** dosyasına çift tıkla.
+
 ```sh
 git clone https://github.com/salih-isler/FabricGame.git
 cd FabricGame
