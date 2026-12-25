@@ -94,7 +94,7 @@ Her görevde: mantık + birim testi → görüntü → yerel kontrol (GUT, gdfor
 ## 6. Durum (2026-12-25, gece)
 
 Bütün aşamaların kodu tamamlandı; kalan işler kullanıcının hesabını, telefonunu ya da kararını
-gerektiriyor. 268 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
+gerektiriyor. 269 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
 Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/yayin_kontrol_listesi.md).
 
 | Görev | Durum |
@@ -123,7 +123,7 @@ Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/y
 - 7 günlük simülasyon: mantıklı oyuncu 5 tohumda da ilk haftayı atlatır; hiçbir şey yapmayan 7. gün iflas eder.
 - 28 günlük simülasyon: büyüyen oyuncu 6 tohumda da dört haftayı bitirir ("Babanın mirası").
 - Son seçimi: koşullara göre gizli son / imparator / babanın mirası doğru seçilir, tek son gelir.
-- Kaos testi: rastgele oyuncu 8 tohumda değişmezleri bozmaz. Kayıt-yükleme birebir aynı sürer.
+- Kaos testi: rastgele oyuncu 8 tohumda değişmezleri bozmaz; parası bol rastgele oyuncu 5 tohumda 28 günü her yola (makine, aşama, işe alım/çıkarma, yönetici, pazar, kayıt) dokunarak bitirir. Kayıt-yükleme birebir aynı sürer.
 
 **Bilinen eksikler / teknik borç**
 - Bazı oyuncu metinleri GDScript içinde; çeviri altyapısıyla birlikte veri dosyasına taşınacak.
