@@ -12,6 +12,10 @@ const SIZE := Vector2i(5, 5)
 const WORKER_SCENE := preload("res://src/entities/worker/worker.tscn")
 const SLOT_COUNT := 4
 const WALL_HEIGHT := 70.0
+## Ön duvarlar içerisi görünsün diye alçak.
+const FRONT_WALL_HEIGHT := 26.0
+## Müşteri girişi: ön sol duvardaki bu hücre boş.
+const ENTRANCE_X := 2
 ## Aynı anda dükkânda en fazla bu kadar müşteri yürür (hızlı oyunda fazlası yalnız yazıyla görünür).
 const MAX_CUSTOMERS := 6
 const SHELF_PAUSE := 0.5
@@ -21,8 +25,6 @@ const WALL_LEFT := Color(0.72, 0.78, 0.74)
 const WALL_RIGHT := Color(0.62, 0.68, 0.64)
 const WALL_CAP := Color(0.4, 0.45, 0.42)
 const SIDEWALK := Color(0.62, 0.62, 0.6)
-const ROAD := Color(0.3, 0.31, 0.33)
-const ROAD_LINE := Color(0.92, 0.86, 0.4)
 const SIGN_COLOR := Color(0.75, 0.22, 0.18)
 const AWNING_A := Color(0.85, 0.3, 0.25)
 const AWNING_B := Color(0.96, 0.93, 0.86)
@@ -39,6 +41,10 @@ var carrier: Worker
 var shelves: Array[StoreProp] = []
 var counter: StoreProp
 var customers: Array[Worker] = []
+var front_walls: Array[WallSegment] = []
+## Fabrikanın yan kapısı (taşıyıcı buradan çıkıp mağazaya gider).
+var factory_door_inside := Vector2.ZERO
+var factory_door_outside := Vector2.ZERO
 var _objects: Node2D
 var _retail: RetailSystem
 var _data: GameData
@@ -117,12 +123,38 @@ func side_door_outside() -> Vector2:
 func _layout() -> void:
 	if grid == null:
 		return
+	_build_front_walls()
 	for index in shelves.size():
 		shelves[index].position = cell(Vector2i(1 + index, 0))
 	if counter != null:
 		counter.position = cell(Vector2i(4, 3))
 	if carrier != null and not carrier.is_moving():
 		carrier.position = _depot_point
+
+
+## Ön iki duvar, hücre hücre (derinlik sırasına girsin diye); girişte boşluk.
+func _build_front_walls() -> void:
+	for wall in front_walls:
+		if is_instance_valid(wall):
+			wall.queue_free()
+	front_walls.clear()
+	if _objects == null:
+		return
+	var half := Vector2(grid.tile_size) / 2.0
+	for x in SIZE.x:
+		if x == ENTRANCE_X:
+			continue
+		var c := cell(Vector2i(x, SIZE.y - 1))
+		_add_wall(c + Vector2(-half.x, 0), c + Vector2(0, half.y), WALL_LEFT)
+	for y in SIZE.y:
+		var c := cell(Vector2i(SIZE.x - 1, y))
+		_add_wall(c + Vector2(half.x, 0), c + Vector2(0, half.y), WALL_RIGHT)
+
+
+func _add_wall(a: Vector2, b: Vector2, color: Color) -> void:
+	var wall := WallSegment.make(a, b, FRONT_WALL_HEIGHT, color, WALL_CAP)
+	_objects.add_child(wall)
+	front_walls.append(wall)
 
 
 func _create_props() -> void:
@@ -171,13 +203,25 @@ func _slot_of(product_id: StringName) -> int:
 
 func _on_carrier_departed(_products: Array[StringName]) -> void:
 	carrier.carrying = true
-	var path: Array[Vector2] = [side_door_outside(), side_door_inside(), shelf_point(0)]
+	var path: Array[Vector2] = [
+		factory_door_inside,
+		factory_door_outside,
+		side_door_outside(),
+		side_door_inside(),
+		shelf_point(0)
+	]
 	carrier.walk_path(path)
 
 
 func _on_carrier_delivered() -> void:
 	carrier.carrying = false
-	var path: Array[Vector2] = [side_door_inside(), side_door_outside(), _depot_point]
+	var path: Array[Vector2] = [
+		side_door_inside(),
+		side_door_outside(),
+		factory_door_outside,
+		factory_door_inside,
+		_depot_point
+	]
 	carrier.walk_path(path)
 
 
@@ -252,18 +296,6 @@ func _draw() -> void:
 	if grid == null:
 		return
 	var half := Vector2(grid.tile_size) / 2.0
-	# Sokak ve kaldırım (mağazanın önü boyunca).
-	for x in range(-GAP, SIZE.x + 3):
-		IsoDraw.diamond(self, cell(Vector2i(x, SIZE.y)), half, SIDEWALK)
-		for y in [SIZE.y + 1, SIZE.y + 2]:
-			IsoDraw.diamond(self, cell(Vector2i(x, y)), half, ROAD)
-		var mid := cell(Vector2i(x, SIZE.y + 1)).lerp(cell(Vector2i(x, SIZE.y + 2)), 0.5)
-		draw_line(
-			mid + Vector2(-half.x * 0.25, -half.y * 0.25),
-			mid + Vector2(half.x * 0.25, half.y * 0.25),
-			ROAD_LINE,
-			2.0
-		)
 	# Fabrika ile mağaza arası kaldırım.
 	for x in range(-GAP, 0):
 		for y in SIZE.y:

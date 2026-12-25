@@ -22,6 +22,8 @@ const TRUCK_ARRIVE_BEFORE := 40
 ## Gün sonunda kamyona uçan en fazla koli (görsel).
 const MAX_LOADED_BOXES := 8
 const BOX_STAGGER := 0.15
+## Ön duvarlar içerisi görünsün diye alçak (kesit görünümü).
+const FRONT_WALL_HEIGHT := 30.0
 ## Parmak bu kadar pikselden az kayarsa dokunma sayılır, fazlası kaydırmadır.
 const TAP_MAX_DISTANCE := 12.0
 
@@ -38,6 +40,9 @@ var reject_bin: FinishedPile
 ## Makinelerin etrafından dolaşan yürüyüş yolları.
 var pathfinder: GridPathfinder
 var truck: CargoTruck
+var front_walls: Array[WallSegment] = []
+## Fabrikanın mağazaya bakan yan kapısı (ön sağ duvarda bu satır boş).
+var side_door_y := 3
 var _production: ProductionSystem
 var _worker_system: WorkerSystem
 var _manager_system: ManagerSystem
@@ -49,6 +54,7 @@ var _touch_start := {}
 @onready var _floor: TileMapLayer = $Floor
 @onready var _walls: WorkshopWalls = $Walls
 @onready var _store: StoreArea = $Store
+@onready var _outside: OutsideWorld = $Outside
 ## Makine yerleştirirken boş hücreleri gösterir.
 @onready var _placement_overlay: PlacementOverlay = $PlacementOverlay
 ## Derinlik sıralı (y-sort) katman: istasyonlar, yığın, işçiler.
@@ -83,6 +89,9 @@ func setup(data: GameData) -> void:
 	truck.name = "Truck"
 	_objects.add_child(truck)
 	_place_truck()
+	side_door_y = clampi(data.layout.output_cell.y - 1, 0, grid.size.y - 1)
+	_build_front_walls()
+	_store.setup(grid, _objects)
 	_update_paths()
 
 
@@ -260,6 +269,9 @@ func rebuild(size: Vector2i) -> void:
 		_floor.set_cell(cell, FLOOR_SOURCE_ID, tile)
 	_walls.setup(grid)
 	_store.setup(grid, _objects)
+	var lane_x := WorkshopWalls.DOCK_START_X + (WorkshopWalls.DOCK_WIDTH - 1) / 2.0
+	_outside.setup(grid, _store.origin, StoreArea.SIZE, lane_x)
+	_build_front_walls()
 	_place_truck()
 	pathfinder = GridPathfinder.new(grid)
 	_update_paths()
@@ -292,7 +304,48 @@ func get_world_rect() -> Rect2:
 
 ## Yandaki mağaza: raflar, kasa, müşteriler ve taşıyıcı (depo yığınının yanında bekler).
 func bind_retail(retail: RetailSystem, stage: int) -> void:
+	var door := Vector2i(grid.size.x - 1, side_door_y)
+	_store.factory_door_inside = grid.cell_to_world(door)
+	_store.factory_door_outside = grid.cell_to_world(door + Vector2i(1, 0))
 	_store.bind(retail, _data, finished_pile.position + Vector2(40, 22), stage)
+
+
+## Fabrikanın ön iki duvarı, hücre hücre (derinlik sırasına girsin diye). Kargo rampasında ve
+## mağazaya bakan yan kapıda boşluk vardır.
+func _build_front_walls() -> void:
+	for wall in front_walls:
+		if is_instance_valid(wall):
+			wall.queue_free()
+	front_walls.clear()
+	if _objects == null or not is_inside_tree():
+		return
+	var half := Vector2(grid.tile_size) / 2.0
+	var dock_end := WorkshopWalls.DOCK_START_X + WorkshopWalls.DOCK_WIDTH
+	for x in grid.size.x:
+		if x >= WorkshopWalls.DOCK_START_X and x < dock_end:
+			continue
+		var c := grid.cell_to_world(Vector2i(x, grid.size.y - 1))
+		_add_front_wall(
+			c + Vector2(-half.x, 0), c + Vector2(0, half.y), WorkshopWalls.LEFT_WALL_COLOR
+		)
+	for y in grid.size.y:
+		if y == side_door_y:
+			continue
+		var c := grid.cell_to_world(Vector2i(grid.size.x - 1, y))
+		_add_front_wall(
+			c + Vector2(half.x, 0), c + Vector2(0, half.y), WorkshopWalls.RIGHT_WALL_COLOR
+		)
+
+
+func _add_front_wall(a: Vector2, b: Vector2, color: Color) -> void:
+	var wall := WallSegment.make(a, b, FRONT_WALL_HEIGHT, color, WorkshopWalls.TOP_CAP_COLOR)
+	_objects.add_child(wall)
+	front_walls.append(wall)
+
+
+## Kameranın gezebileceği alan: dışarıdaki dünya dahil.
+func get_bounds_rect() -> Rect2:
+	return get_world_rect().merge(_outside.world_rect())
 
 
 func store() -> StoreArea:

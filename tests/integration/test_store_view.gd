@@ -72,3 +72,30 @@ func test_truck_docks_loads_and_leaves() -> void:
 	_workshop.ship(report)
 	await wait_until(func() -> bool: return not truck.visible, 8.0)
 	assert_false(truck.visible, "Yüklenen kamyon gider")
+
+
+func test_buildings_are_enclosed_with_doors() -> void:
+	var grid := _workshop.grid
+	# Fabrika: ön iki duvar, rampa ve yan kapı boş.
+	var dock := WorkshopWalls.DOCK_WIDTH
+	assert_eq(_workshop.front_walls.size(), grid.size.x - dock + grid.size.y - 1)
+	# Mağaza: ön iki duvar, girişte boşluk.
+	var store := _workshop.store()
+	assert_eq(store.front_walls.size(), StoreArea.SIZE.x - 1 + StoreArea.SIZE.y)
+	for wall in store.front_walls:
+		assert_true(wall.is_inside_tree())
+
+
+func test_outside_world_surrounds_buildings() -> void:
+	var bounds := _workshop.get_bounds_rect()
+	assert_true(bounds.encloses(_workshop.get_world_rect()), "Dünya binaları kapsar")
+	assert_gt(bounds.get_area(), _workshop.get_world_rect().get_area() * 2.0)
+
+
+func test_carrier_walks_through_factory_door() -> void:
+	var store := _workshop.store()
+	var load: Array[StringName] = [&"chair"]
+	_session.retail.carrier_departed.emit(load)
+	assert_ne(store.factory_door_inside, Vector2.ZERO)
+	var door_cell := _workshop.grid.world_to_cell(store.factory_door_outside)
+	assert_eq(door_cell.x, _workshop.grid.size.x, "Kapının dışı fabrikanın hemen yanında")

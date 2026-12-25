@@ -4,6 +4,7 @@ Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
 ## 2026-12-25: Görsel yenilik ve makine deposu
 - **Karar (kullanıcı):** Fabrika daha fabrikaya benzesin: beton zemin, az pencere, bir köşede kargo bölümü; kamyon geri geri gelip siparişleri yükler. Satın alınan makineler önce sağdaki slotta (depo) bekler, sürükle-bırak ile yerleştirilir. Çalışan özellik çubukları değer kadar yeşil dolar.
+- **Dış dünya ve dört duvar (kullanıcı):** Fabrika ve mağaza dört duvarlı; içerisi görünsün diye ön duvarlar alçak (kesit görünümü) ve derinlik sırasına göre çizilir. Rampada, fabrikanın mağazaya bakan yan kapısında ve mağaza girişinde boşluk var. Çevrede çimen, yollar (ana yol, mağaza sokağı, doğu yolu, kamyon yolu), kaldırımlar, evler ve ağaçlar; kamera dışarıyı da gezebilir.
 - **Uygulama:** Kamyon mesai bitmeden 40 dk önce rampaya yanaşır, gün kapanınca teslim edilen siparişler kadar koli (en çok 8) depodan kamyona uçar; gün sonu raporu 2,2 sn sonra açılır. Gizli değerler korunur: çubukta kesin bilinen kısım koyu, belirsiz kısım açık yeşil.
 
 ## 2026-12-25: Perakende mağazası, banka kredisi ve uzun oyun

@@ -55,7 +55,7 @@ func _build(session: GameSession) -> void:
 	session.day_closed.connect(_workshop.ship)
 	_day_light.bind(session.time)
 	_day_transition.bind(session.time)
-	_camera.set_bounds(_workshop.get_world_rect())
+	_camera.set_bounds(_workshop.get_bounds_rect())
 	_camera.fit_to(_workshop.get_world_rect())
 
 	_hud.bind(session)
@@ -155,7 +155,7 @@ func _on_selection_changed(worker_id: StringName) -> void:
 
 
 func _on_world_resized(rect: Rect2) -> void:
-	_camera.set_bounds(rect)
+	_camera.set_bounds(_workshop.get_bounds_rect())
 	_camera.fit_to(rect)
 
 
