@@ -6,10 +6,10 @@ gerektirir. CLAUDE.md kuralı gereği Claude bunları tek başına yapmaz.
 
 ## 1. Kod ve içerik
 
-- [x] **[Hazır]** 28 günlük oyun: 4 hafta, 23 hikaye olayı, 6 son (iflas, satış, babanın mirası,
-      imparator, gizli son).
+- [x] **[Hazır]** Uzun süren oyun: fabrika + yandaki perakende mağaza, siparişler ve kargo, banka
+      kredisi; oyun yalnız iflasla biter. Hikaye kartları şimdilik kapalı (açılış mektubu var).
 - [x] **[Hazır]** Öğretici (atlanabilir), ayarlar (ses düzeyleri), ses ve müzik.
-- [x] **[Hazır]** 269 otomatik test; 6 tohumda 28 günlük denge simülasyonu geçiyor.
+- [x] **[Hazır]** 309 otomatik test; 6 tohumda 8 haftalık denge simülasyonu geçiyor.
 - [x] **[Hazır]** Kayıt sistemi: otomatik kayıt, "Devam et".
 - [ ] **[Sen]** Oyunu baştan sona bir kez oynayıp (görev 2.8) zorluk ve metinleri onayla.
       Denge sayıları onaylandı (bölüm 5); oyuncu denemesi yine de değiştirebilir.
@@ -55,7 +55,7 @@ kararlardır ve indirme gerektirir, bu yüzden hazırlanmadı:
 - [x] **[Hazır]** Görseller ([gorseller/](gorseller/)):
       - `icon_512.png`: 512×512 uygulama simgesi
       - `feature_graphic_1024x500.png`: tanıtım görseli
-      - `ekran_1_atolye.png`, `ekran_2_hikaye.png`, `ekran_3_aksam.png`: 1920×1080 ekran
+      - `ekran_1_atolye.png`, `ekran_2_mektup.png`, `ekran_3_kamyon.png`: 1920×1080 ekran
         görüntüleri
       - Yeniden üretmek için: `tools/screenshot/capture.gd` ve `store_assets.gd` (kullanımı
         dosyaların başında)

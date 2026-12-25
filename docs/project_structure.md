@@ -27,8 +27,8 @@ FabricGame/
 │   ├── main/             Giriş sahnesi (main.tscn)
 │   ├── core/             Global servisler, autoload'lar: olay yolu, kayıt, ayarlar
 │   ├── systems/          Saf oyun mantığı: zaman, üretim, işçiler, ekonomi, hikaye
-│   ├── entities/         Dünyadaki nesneler: worker/, station/, machine/ ...
-│   ├── world/            Atölye, izometrik ızgara, kamera
+│   ├── entities/         Dünyadaki nesneler: worker/, station/, truck/, float_text/ ...
+│   ├── world/            Atölye, izometrik ızgara, yol bulma, kamera, store/ (yandaki mağaza)
 │   └── ui/
 │       ├── hud/          Oyun sırasında sürekli görünen arayüz
 │       ├── screens/      Tam ekranlar: ana menü, gün sonu, ayarlar
@@ -42,6 +42,7 @@ FabricGame/
 └── tools/                Geliştirme ve CI betikleri. Oyuna girmez.
     ├── audio/            Ses ve müzik sentezleyicisi (Python standart kütüphanesi)
     ├── ci/               GitHub Actions'ın kullandığı betikler
+    ├── sim/              Gün gün denge dökümü (day_by_day.gd)
     └── screenshot/       Ekran görüntüsü ve mağaza görseli araçları
 ```
 

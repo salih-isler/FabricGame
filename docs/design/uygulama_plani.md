@@ -91,41 +91,35 @@ Her görevde: mantık + birim testi → görüntü → yerel kontrol (GUT, gdfor
 - 2.7 sonu: oynanabilir haftanın denemesi, ardından 2.8
 - Tasarım belgesinde karşılığı olmayan her oyun kuralı veya sayı (denge değerleri `data/` içinde önerilir, kullanıcı onaylar)
 
-## 6. Durum (2026-12-25, gece)
+## 6. Durum (2026-12-25)
 
-Bütün aşamaların kodu tamamlandı; kalan işler kullanıcının hesabını, telefonunu ya da kararını
-gerektiriyor. 269 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
-Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/yayin_kontrol_listesi.md).
+Oyun ilk tasarımdan şu yöne döndü (kullanıcı kararları, ayrıntı: `docs/decisions/kararlar.md`):
+hikaye kartları şimdilik kapalı, oynanış öne çıktı; ürünler fabrikanın yanındaki kendi
+mağazamızda satılıyor; siparişler sürüyor (kargo kamyonu); kasa eksiye inmiyor, banka kredisi var;
+oyun uzun sürüyor ve yalnız iflasla bitiyor. 309 otomatik test.
 
-| Görev | Durum |
+| Konu | Durum |
 | --- | --- |
-| 0.1–0.4 | Tamam |
-| 0.5 CD | APK derleniyor; telefonda deneme ve `ANDROID_DEBUG_KEYSTORE_BASE64` secret'ı bekleniyor |
-| 1.1–1.3, 1.5–1.8 | Tamam |
-| 1.4 | Kod tamam; telefonda deneme bekleniyor |
-| 2.1–2.7 | Tamam |
-| 2.8 | Kullanıcının işi: 3–5 kişiyle deneme |
-| 3.1–3.5 (büyüme) | Tamam |
-| 4.1–4.5 (yöneticiler, işe alım, ihracat) | Tamam |
-| 5.1 hikaye ve sonlar | Tamam: 4 hafta, 23 olay, 6 son |
-| 5.2 görsel cila | Tamam: ürün biçimleri, duvar saati, takvim, fotoğraf (çizimler hâlâ kodla) |
-| 5.3 ses | Tamam: sentezlenmiş 14 efekt + müzik döngüsü |
-| 5.4 öğretici ve ayarlar | Tamam |
-| 5.5 denge | Tamam, değerler onaylandı: 28 günlük büyüme botu 6/6 tohumda bitiriyor |
-| 5.6 yayın hazırlığı | Belgeler, görseller ve CI'da AAB hazır; yayın anahtarı ve Play Console kullanıcıda |
-
-**Gizli özellikler (öneri sayılar)**
-- `slacks_when_unwatched` (Murat): izlenmezse hız ×0,8; seçili tutmak, gözlemci yönetici ya da kart basma saati engeller.
-- `fast_learner` (Emre): 60+ dakika çalıştığı her gün hata −%5 (eğitim yan hakkıyla −%10), en fazla −%50.
-- `talks_to_rival` (Murat): 9. gün görmezden gelinirse Murat fabrikadayken her sabah bir teklif eksik.
+| Aşama 0–5 (çekirdek, büyüme, yöneticiler, ihracat, ses, öğretici) | Tamam |
+| Açılış mektubu (babanın mektubu) | Tamam |
+| Sağ menü çubuğu (Siparişler, Üretim, Çalışanlar), pencereler sırayla | Tamam |
+| Perakende mağazası (mantık + bina, raflar, müşteriler, taşıyıcı) | Tamam |
+| Banka kredisi, acil kredi, iflas | Tamam |
+| Fabrika görseli (beton, endüstriyel duvar, kargo bölümü, kamyon) | Tamam |
+| Makine deposu ve sürükle-bırak yerleştirme | Tamam |
+| Yeşil özellik çubukları | Tamam |
+| Günlük hedefler | Kullanıcı ileride tanımlayacak |
+| Hikaye kartları | Kapalı (`story_enabled: false`); oynanış oturunca geri açılacak |
+| Telefon denemesi, oyuncu denemesi, Google Play | Kullanıcıda (yayın listesi) |
 
 **Kalite güvencesi**
-- 7 günlük simülasyon: mantıklı oyuncu 5 tohumda da ilk haftayı atlatır; hiçbir şey yapmayan 7. gün iflas eder.
-- 28 günlük simülasyon: büyüyen oyuncu 6 tohumda da dört haftayı bitirir ("Babanın mirası").
-- Son seçimi: koşullara göre gizli son / imparator / babanın mirası doğru seçilir, tek son gelir.
-- Kaos testi: rastgele oyuncu 8 tohumda değişmezleri bozmaz; parası bol rastgele oyuncu 5 tohumda 28 günü her yola (makine, aşama, işe alım/çıkarma, yönetici, pazar, kayıt) dokunarak bitirir. Kayıt-yükleme birebir aynı sürer.
+- 8 haftalık büyüme simülasyonu: 6/6 tohumda iflas yok (dar kasayla).
+- Gün gün döküm: `godot --headless --path . -s tools/sim/day_by_day.gd -- <tohum> <gün>`.
+- Kaos testleri: rastgele oyuncu (12 gün, 8 tohum) ve parası bol rastgele oyuncu (28 gün, 5 tohum) değişmezleri bozmaz.
+- Mağaza, banka, makine deposu, kamyon ve müşteri ziyareti için birim ve entegrasyon testleri.
 
 **Bilinen eksikler / teknik borç**
 - Bazı oyuncu metinleri GDScript içinde; çeviri altyapısıyla birlikte veri dosyasına taşınacak.
-- Çizimler ve sesler geçici (kodla çizim, sentez ses); gerçek sanat istenirse ayrı karar.
-- GUT'un resmi 4.8 sürümü yok (9.7.1, 4.7 için); şimdilik sorunsuz.
+- Çizimler ve sesler geçici (kodla çizim, sentez ses).
+- Hikaye kapalıyken bazı olay tabanlı ürünler/özellikler (Fatma'nın tasarımı, Emre'nin kursu) devreye girmez.
+- Bütün denge sayıları öneridir; oyuncu denemesiyle ayarlanacak.
