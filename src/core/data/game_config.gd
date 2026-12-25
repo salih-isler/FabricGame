@@ -51,6 +51,8 @@ var orders_base: int
 var orders_per_stage: int
 ## İtibar 50'den her bu kadar sapmada günlük teklif sayısı bir artar/azalır.
 var orders_reputation_step: int
+## Hikaye kartları açık mı. Kapalıyken yalnız 28. günün son kartları ("final" grubu) gelir.
+var story_enabled := true
 ## Oyun başındaki kasa (₺).
 var starting_money: int
 ## Malzeme alırken kasanın inebileceği en düşük değer: -credit_limit (₺).
@@ -98,6 +100,11 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 	config.orders_base = reader.read_int(generation, "base_offers", 0, 20)
 	config.orders_per_stage = reader.read_int(generation, "per_stage", 0, 20)
 	config.orders_reputation_step = reader.read_int(generation, "reputation_step", 1, 100)
+	if data.has("story_enabled"):
+		if data["story_enabled"] is bool:
+			config.story_enabled = data["story_enabled"]
+		else:
+			reader.add_error("'story_enabled' true ya da false olmalı")
 	config.starting_money = reader.read_int(data, "starting_money", 0, 100000000)
 	config.credit_limit = reader.read_int(data, "credit_limit", 0, 100000000)
 	for raw in reader.read_array(data, "debt_installments", true):

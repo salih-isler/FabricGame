@@ -20,6 +20,7 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `fatigue` | nesne | `per_minute` (çalışılan dakikada yorgunluk), `slowdown` (tam yorgunlukta hız kaybı), `break_threshold`, `break_minutes`, `break_recovery` |
 | `morale` | nesne | `speed_effect`, `defect_effect` (moral 50'den sapmanın etkisi), `daily_drift` (gece olağan morale yaklaşma), `overwork_penalty` |
 | `knowledge` | nesne | Tahmini değerler: `initial_width`, `min_width`, `observe_minutes` (bu kadar izlemede bir daralır), `shrink`, `afternoon_start` (dayanıklılık bu saatten sonra gözlenir), `reveal_minutes` (değer başına: 0 = baştan bilinir, -1 = izlemeyle açılmaz) |
+| `story_enabled` | true/false (isteğe bağlı, varsayılan true) | Hikaye kartları açık mı; kapalıyken yalnız `final` grubundaki son kartları gelir |
 | `starting_money`, `credit_limit` | sayı | Başlangıç kasası; malzeme alırken inilebilecek en düşük kasa (-credit_limit) |
 | `debt_installments` | liste | `{ "day": 7, "amount": 36000 }`: o günün sonunda ödenemezse iflas |
 | `defect_fix_chance` | ondalık (0–1) | "fixes_others_defects" özellikli işçinin gelen hatayı düzeltme olasılığı |

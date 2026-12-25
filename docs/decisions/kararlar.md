@@ -2,6 +2,11 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-25: Hikaye kartları şimdilik kapalı, pencereler sırayla
+- **Karar:** `data/config/game.json` içinde `"story_enabled": false`. Yalnız 28. günün son kartları (`final` grubu) gelir. Kendiliğinden açılan pencereler (kart, gün sonu, teklifler) `PopupQueue` ile sırayla açılır: biri kapanınca sıradaki. Kullanıcı istedi: önce oynanışa odaklanılacak, hikayeye sonra dönülecek.
+- **Neden:** Kartlar ve teklifler üst üste açılıyordu; hikaye oynanışı denemeyi bölüyordu.
+- **Geri almak:** `"story_enabled": true`. Hikaye testleri bu ayarı kendileri açarak çalışmaya devam eder.
+
 ## 2026-12-25: Denge değerleri onaylandı
 - **Karar:** Taksitler 36k / 42k / 60k / 80k (7/14/21/28. gün); Hasan Usta hastalığı 2 gün %40 hız; 8 yeni işçi adayı (gün 8–24). Kullanıcı onayladı.
 - **Neden:** 28 günlük büyüme botu eski değerlerle (50k/70k/90k) 14. günde batıyordu; yenileriyle 6/6 tohum dört haftayı bitiriyor.

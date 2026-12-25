@@ -52,8 +52,9 @@ func _ready() -> void:
 
 
 ## Yeni oyun başlatır. Tohum verilmezse rastgele seçilir; aynı tohum aynı oyunu üretir.
-func new_game(seed_value: int = randi()) -> GameSession:
-	_attach(GameSession.new(seed_value))
+## data verilmezse varsayılan veri yüklenir (testler değiştirilmiş veri verebilir).
+func new_game(seed_value: int = randi(), data: GameData = null) -> GameSession:
+	_attach(GameSession.new(seed_value, data))
 	return session
 
 

@@ -7,6 +7,8 @@ const LINE_FONT_SIZE := 18
 const GOOD_COLOR := Color(0.55, 0.9, 0.55)
 const BAD_COLOR := Color(1.0, 0.55, 0.45)
 
+## Verilirse rapor pencere sırasına girer (önce hikaye kartı cevaplanır).
+var popups: PopupQueue
 var _session: GameSession
 
 @onready var _title: Label = %Title
@@ -113,7 +115,16 @@ func _add_line(text: String, value: String, color: Color) -> void:
 func _on_day_closed(report: DayReport) -> void:
 	if report.installment > 0 and not report.installment_paid:
 		return
-	show_report(report)
+	if popups == null:
+		show_report(report)
+	else:
+		popups.request(self, _show_if_day_end.bind(report), PopupQueue.PRIORITY_DAY_END)
+
+
+## Sırası geldiğinde hâlâ gün sonundaysa (oyun bitmediyse) rapor açılır.
+func _show_if_day_end(report: DayReport) -> void:
+	if _session.time.phase == TimeSystem.Phase.DAY_END and not _session.is_over:
+		show_report(report)
 
 
 func _on_phase_changed(phase: TimeSystem.Phase) -> void:

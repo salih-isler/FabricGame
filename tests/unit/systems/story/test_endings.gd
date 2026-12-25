@@ -8,6 +8,7 @@ var _session: GameSession
 
 func before_each() -> void:
 	_data = GameData.load_from(GameData.DEFAULT_ROOT)
+	_data.config.story_enabled = true
 	_session = GameSession.new(3, _data)
 	_session.story.pending.clear()
 

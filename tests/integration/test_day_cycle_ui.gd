@@ -10,7 +10,10 @@ var _day_end: DayEndScreen
 
 
 func before_each() -> void:
-	_session = GameSession.new(1)
+	var data := GameData.load_from(GameData.DEFAULT_ROOT)
+	# Kart akışı da denensin diye hikaye açık.
+	data.config.story_enabled = true
+	_session = GameSession.new(1, data)
 	_hud = HUD_SCENE.instantiate()
 	_day_end = DAY_END_SCENE.instantiate()
 	add_child_autofree(_hud)

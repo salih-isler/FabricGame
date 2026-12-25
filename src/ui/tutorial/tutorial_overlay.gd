@@ -65,6 +65,9 @@ func start(
 			Callable()
 		],
 	]
+	# Hikaye kapalıysa ya da kart yoksa "kartı oku" adımı atlanır.
+	if not _session.story.has_pending():
+		_steps.pop_front()
 	step = 0
 	show()
 	_show_step()

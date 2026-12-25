@@ -8,6 +8,8 @@ var _data: GameData
 
 func before_each() -> void:
 	_data = GameData.load_from(GameData.DEFAULT_ROOT)
+	# Bekleyen kartın kayda girdiği de denensin diye hikaye açık.
+	_data.config.story_enabled = true
 	SaveSystem.delete_save(TEST_PATH)
 
 

@@ -23,7 +23,9 @@ func test_scene_builds_everything() -> void:
 	var workshop: Workshop = _main.get_node("Workshop")
 	assert_eq(workshop.stations.size(), 4)
 	assert_eq(workshop.workers.size(), 4)
-	assert_true(_main.get_node("UI/OffersDialog").visible, "Sabah teklifler açık")
+	var offers: Control = _main.get_node("UI/OffersDialog")
+	await wait_until(func() -> bool: return offers.visible, 2.0)
+	assert_true(offers.visible, "Sabah teklifler açık")
 
 
 func test_play_two_days_through_ui() -> void:
@@ -38,10 +40,7 @@ func test_play_two_days_through_ui() -> void:
 	session.workers.assign(&"hasan_usta", &"assembly")
 	session.workers.assign(&"murat", &"painting")
 	var card: StoryCard = _main.get_node("UI/StoryCard")
-	assert_true(card.visible, "Tanıtım kartı açık")
-	card.get_node("%Choices/Choice0").pressed.emit()
-	card.get_node("%ContinueButton").pressed.emit()
-	assert_false(UiAnim.is_shown(card))
+	assert_false(UiAnim.is_shown(card), "Hikaye kapalı: kart gelmez")
 	var hud: Hud = _main.get_node("UI/Hud")
 	hud.get_node("%StartDayButton").pressed.emit()
 	assert_eq(session.time.phase, TimeSystem.Phase.WORKDAY)
@@ -50,11 +49,13 @@ func test_play_two_days_through_ui() -> void:
 	panel.get_node("%ProductButtons/TableButton").pressed.emit()
 	while session.time.phase == TimeSystem.Phase.WORKDAY:
 		session.tick_minute()
-	await wait_physics_frames(1)
 	var day_end: DayEndScreen = _main.get_node("UI/DayEndScreen")
+	# Gün sonu ve teklifler pencere sırasından bir sonraki karede açılır.
+	await wait_until(func() -> bool: return day_end.visible, 2.0)
 	assert_true(day_end.visible)
 	day_end.get_node("%NextDayButton").pressed.emit()
 	assert_eq(session.time.day, 2)
+	await wait_until(func() -> bool: return offers.visible, 2.0)
 	assert_true(offers.visible, "İkinci günün teklifleri açılır")
 
 
@@ -87,14 +88,31 @@ func _start_with_tutorial() -> TutorialOverlay:
 func test_tutorial_runs_and_advances() -> void:
 	var tutorial := _start_with_tutorial()
 	assert_true(tutorial.is_running(), "İlk gün öğretici açılır")
-	assert_eq(tutorial.step, 0)
-	Game.session.choose(0)
-	await wait_until(func() -> bool: return tutorial.step >= 1, 2.0)
-	assert_eq(tutorial.step, 1, "Kart seçilince sonraki adım")
+	assert_eq(tutorial.step, 0, "Hikaye kapalı: ilk adım sipariş kabulü")
 	Game.session.economy.accept(Game.session.economy.offers[0].id)
-	await wait_until(func() -> bool: return tutorial.step >= 2, 2.0)
-	assert_eq(tutorial.step, 2, "Sipariş kabul edilince sonraki adım")
+	await wait_until(func() -> bool: return tutorial.step >= 1, 2.0)
+	assert_eq(tutorial.step, 1, "Sipariş kabul edilince sonraki adım")
 	Game.settings.tutorial_done = true
+
+
+## Hikaye açıkken sabah önce kart gelir; teklifler kart cevaplanıp kapanınca açılır.
+func test_popups_open_one_after_another() -> void:
+	_main.queue_free()
+	var data := GameData.load_from(GameData.DEFAULT_ROOT)
+	data.config.story_enabled = true
+	Game.new_game(5, data)
+	_main = MAIN_SCENE.instantiate()
+	add_child_autofree(_main)
+	await wait_physics_frames(3)
+	var card: StoryCard = _main.get_node("UI/StoryCard")
+	var offers: OffersDialog = _main.get_node("UI/OffersDialog")
+	assert_true(UiAnim.is_shown(card), "Önce kart")
+	assert_false(offers.visible, "Kart açıkken teklifler beklemede")
+	card.get_node("%Choices/Choice0").pressed.emit()
+	card.get_node("%ContinueButton").pressed.emit()
+	await wait_until(func() -> bool: return UiAnim.is_shown(offers), 2.0)
+	assert_true(UiAnim.is_shown(offers), "Kart kapanınca teklifler açılır")
+	assert_false(UiAnim.is_shown(card))
 
 
 func test_tutorial_skip_marks_done() -> void:

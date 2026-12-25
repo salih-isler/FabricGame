@@ -7,6 +7,7 @@ var _session: GameSession
 
 func before_each() -> void:
 	_data = GameData.load_from(GameData.DEFAULT_ROOT)
+	_data.config.story_enabled = true
 	_data.config.defect_base_chance = 0.0
 	_session = GameSession.new(4, _data)
 

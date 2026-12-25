@@ -5,6 +5,8 @@ extends Control
 
 const CARD_FONT_SIZE := 17
 
+## Verilirse sabah kendiliğinden açılış pencere sırasına girer.
+var popups: PopupQueue
 var _session: GameSession
 
 @onready var _cards: VBoxContainer = %Cards
@@ -22,7 +24,7 @@ func bind(session: GameSession) -> void:
 	session.time.phase_changed.connect(_on_phase_changed)
 	_refresh()
 	if not session.economy.offers.is_empty() and session.time.phase == TimeSystem.Phase.MORNING:
-		UiAnim.open(self)
+		_auto_open()
 
 
 func open() -> void:
@@ -97,4 +99,17 @@ func _on_accept_pressed(order_id: StringName) -> void:
 
 func _on_phase_changed(phase: TimeSystem.Phase) -> void:
 	if phase == TimeSystem.Phase.MORNING and not _session.economy.offers.is_empty():
+		_auto_open()
+
+
+func _auto_open() -> void:
+	if popups == null:
+		open()
+	else:
+		popups.request(self, _open_if_offers, PopupQueue.PRIORITY_OFFERS)
+
+
+## Sırası geldiğinde teklifler hâlâ duruyorsa açılır.
+func _open_if_offers() -> void:
+	if not _session.economy.offers.is_empty():
 		open()

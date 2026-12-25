@@ -16,6 +16,7 @@ extends Node2D
 @onready var _tutorial: TutorialOverlay = $UI/TutorialOverlay
 @onready var _day_end_screen: DayEndScreen = $UI/DayEndScreen
 @onready var _story_card: StoryCard = $UI/StoryCard
+@onready var _popups: PopupQueue = $PopupQueue
 @onready var _game_over_screen: GameOverScreen = $UI/GameOverScreen
 @onready var _main_menu: MainMenu = $UI/MainMenu
 @onready var _placement_banner: PanelContainer = $UI/PlacementBanner
@@ -52,6 +53,10 @@ func _build(session: GameSession) -> void:
 	_orders_panel.bind(session)
 	_production_panel.bind(session)
 	_roster_panel.bind(session)
+	_popups.clear()
+	_offers_dialog.popups = _popups
+	_day_end_screen.popups = _popups
+	_story_card.popups = _popups
 	_offers_dialog.bind(session)
 	_shop_dialog.bind(session)
 	_people_dialog.bind(session)

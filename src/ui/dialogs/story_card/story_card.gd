@@ -5,6 +5,8 @@ extends Control
 
 const CHOICE_FONT_SIZE := 18
 
+## Verilirse kart pencere sırasına girer (başka pencere açıkken bekler).
+var popups: PopupQueue
 var _session: GameSession
 var _chosen := -1
 
@@ -25,7 +27,7 @@ func _ready() -> void:
 func bind(session: GameSession) -> void:
 	_session = session
 	session.story.event_queued.connect(_on_event_queued.unbind(1))
-	_show_current()
+	_request()
 
 
 ## Ekranda açık bir kart var mı?
@@ -35,7 +37,14 @@ func is_open() -> bool:
 
 func _on_event_queued() -> void:
 	if not UiAnim.is_shown(self):
+		_request()
+
+
+func _request() -> void:
+	if popups == null:
 		_show_current()
+	elif _session.story.has_pending():
+		popups.request(self, _show_current, PopupQueue.PRIORITY_STORY)
 
 
 func _show_current() -> void:
