@@ -89,10 +89,10 @@ func test_tutorial_runs_and_advances() -> void:
 	assert_true(tutorial.is_running(), "İlk gün öğretici açılır")
 	assert_eq(tutorial.step, 0)
 	Game.session.choose(0)
-	await wait_frames(2)
+	await wait_until(func() -> bool: return tutorial.step >= 1, 2.0)
 	assert_eq(tutorial.step, 1, "Kart seçilince sonraki adım")
 	Game.session.economy.accept(Game.session.economy.offers[0].id)
-	await wait_frames(2)
+	await wait_until(func() -> bool: return tutorial.step >= 2, 2.0)
 	assert_eq(tutorial.step, 2, "Sipariş kabul edilince sonraki adım")
 	Game.settings.tutorial_done = true
 

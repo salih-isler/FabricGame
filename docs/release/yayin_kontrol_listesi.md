@@ -75,9 +75,10 @@ Bunlar `data/config/game.json` ve veri dosyalarındadır; oynayınca değiştirm
 | Taksitler (7/14/21/28. gün) | 36k / 42k / 60k / 80k | Önceki 50k/70k/90k ile dikkatli oynayan bot bile 14. günde batıyordu |
 | Hasan Usta hastalığı | 2 gün, hız %40 | %5 hızda hat tamamen duruyordu |
 | Yeni işçi adayları | 8 kişi (gün 8–24) | Büyüyen oyuncu 2. haftadan sonra eleman bulamıyordu |
+| Gizli son ve İmparator için aşama (öneri) | 3 (önceden 4) | 4. aşamaya 28 günde ulaşılamıyordu; şimdi iyi oynayan bot 6 tohumun 2'sinde gizli sona ulaşıyor |
 | Gün uzunluğu | 0,4 sn/oyun dakikası (1× hızda bir gün 4 dk) | Telefonda kısa oturumlar |
 | Başlangıç parası / kredi | ₺6.000 / ₺10.000 | İlk hafta gergin ama geçilebilir |
 
 Simülasyonun sonucu (bilgili diziliş: Emre montajda, Hasan Usta boyada): 6 tohumun 6'sı
-28. günü bitiriyor, 1'i 3. aşamaya çıkıyor. İşçileri rastgele dizen oyuncu zorlanıyor; oyunun
+28. günü bitiriyor; 2'si 3. aşamaya çıkıp gizli sona ulaşıyor, 4'ü "Babanın mirası". İşçileri rastgele dizen oyuncu zorlanıyor; oyunun
 "insanları tanı" fikri bu.
