@@ -62,3 +62,23 @@ func test_setup_uses_data_workshop_size() -> void:
 	_workshop.setup(GameData.load_from("res://tests/fixtures/data_alt"))
 	assert_eq(_workshop.grid_size, Vector2i(8, 6))
 	assert_eq(_workshop.stations.size(), 1)
+
+
+func test_walking_routes_avoid_machines() -> void:
+	var data := GameData.load_from(GameData.DEFAULT_ROOT)
+	_workshop.setup(data)
+	var machine_cells: Array[Vector2i] = []
+	for station in _workshop.stations.values():
+		machine_cells.append(station.cell)
+		assert_true(_workshop.pathfinder.is_blocked(station.cell))
+	# Bekleme alanından en uzaktaki tezgahın önüne, ardından depo yığınına yürüyüş.
+	var start := _workshop.grid.cell_to_world(data.layout.idle_cells[0])
+	for station in _workshop.stations.values():
+		var points := _workshop.route(start, station.worker_point())
+		assert_eq(points[-1], station.worker_point())
+		var from := start
+		for point in points:
+			for i in 10:
+				var cell := _workshop.grid.world_to_cell(from.lerp(point, i / 10.0))
+				assert_false(cell in machine_cells, "Yol makinenin içinden geçti: %s" % cell)
+			from = point

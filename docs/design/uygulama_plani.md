@@ -94,7 +94,7 @@ Her görevde: mantık + birim testi → görüntü → yerel kontrol (GUT, gdfor
 ## 6. Durum (2026-12-25, gece)
 
 Bütün aşamaların kodu tamamlandı; kalan işler kullanıcının hesabını, telefonunu ya da kararını
-gerektiriyor. 261 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
+gerektiriyor. 268 otomatik test; CI'da kod stili, proje açılışı, testler ve Android APK yeşil.
 Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/yayin_kontrol_listesi.md).
 
 | Görev | Durum |
@@ -128,5 +128,4 @@ Yayın için yapılacaklar: [docs/release/yayin_kontrol_listesi.md](../release/y
 **Bilinen eksikler / teknik borç**
 - Bazı oyuncu metinleri GDScript içinde; çeviri altyapısıyla birlikte veri dosyasına taşınacak.
 - Çizimler ve sesler geçici (kodla çizim, sentez ses); gerçek sanat istenirse ayrı karar.
-- İşçiler düz çizgide yürür (yol bulma yok).
 - GUT'un resmi 4.8 sürümü yok (9.7.1, 4.7 için); şimdilik sorunsuz.

@@ -30,6 +30,8 @@ var workers: Dictionary[StringName, Worker] = {}
 var managers: Dictionary[StringName, Worker] = {}
 var finished_pile: FinishedPile
 var reject_bin: FinishedPile
+## Makinelerin etrafından dolaşan yürüyüş yolları.
+var pathfinder: GridPathfinder
 var _production: ProductionSystem
 var _worker_system: WorkerSystem
 var _manager_system: ManagerSystem
@@ -70,6 +72,7 @@ func setup(data: GameData) -> void:
 	reject_bin.reject = true
 	_objects.add_child(reject_bin)
 	reject_bin.position = grid.cell_to_world(data.layout.reject_cell)
+	_update_paths()
 
 
 func bind_production(production: ProductionSystem) -> void:
@@ -117,6 +120,7 @@ func bind_workers(worker_system: WorkerSystem) -> void:
 		_objects.add_child(worker)
 		workers[worker_state.id()] = worker
 		worker.setup(worker_state.definition, _home_point(worker_state))
+		worker.router = route
 	worker_system.assignment_changed.connect(_on_assignment_changed)
 	worker_system.worker_added.connect(_on_worker_added)
 	worker_system.worker_removed.connect(_on_worker_removed)
@@ -152,6 +156,7 @@ func _spawn_manager(manager: ManagerState) -> void:
 	var view: Worker = WORKER_SCENE.instantiate()
 	_objects.add_child(view)
 	view.setup(manager.candidate.worker, finished_pile.position + Vector2(-60, 30))
+	view.router = route
 	view.is_manager = true
 	view.patrol_points = _patrol_points()
 	view.fade_in()
@@ -190,6 +195,26 @@ func rebuild(size: Vector2i) -> void:
 		var tile := LIGHT_TILE if (cell.x + cell.y) % 2 == 0 else DARK_TILE
 		_floor.set_cell(cell, FLOOR_SOURCE_ID, tile)
 	_walls.setup(grid)
+	pathfinder = GridPathfinder.new(grid)
+	_update_paths()
+
+
+## Dünya noktasından noktaya yürüyüş ara noktaları (işçi görünümleri kullanır).
+func route(from: Vector2, to: Vector2) -> Array[Vector2]:
+	return pathfinder.route(from, to)
+
+
+## Makine, depo ve hurda hücrelerini yol bulmada engel yapar.
+func _update_paths() -> void:
+	if pathfinder == null:
+		return
+	var blocked: Array[Vector2i] = []
+	for station in stations.values():
+		blocked.append(station.cell)
+	for pile in [finished_pile, reject_bin]:
+		if pile != null:
+			blocked.append(grid.world_to_cell(pile.position))
+	pathfinder.set_blocked(blocked)
 
 
 ## Zemin ve duvarları kapsayan dikdörtgen (kamera sınırı ve sığdırma için).
@@ -247,6 +272,7 @@ func _add_station(definition: StationDef, cell: Vector2i, instance_id: StringNam
 	station.tile_size = Vector2(grid.tile_size)
 	station.setup(definition, cell, grid.cell_to_world(cell), instance_id)
 	stations[instance_id] = station
+	_update_paths()
 	return station
 
 
@@ -336,6 +362,7 @@ func _on_worker_added(worker_id: StringName) -> void:
 	_objects.add_child(view)
 	workers[worker_id] = view
 	view.setup(state.definition, _home_point(state))
+	view.router = route
 	view.fade_in()
 	_on_worker_condition_changed(worker_id)
 

@@ -45,6 +45,8 @@ var bubble: Bubble = Bubble.NONE
 ## Yönetici: kravatlı çizilir, tezgahlar arasında dolaşır.
 var is_manager := false
 var patrol_points: Array[Vector2] = []
+## Verilirse (from, to) -> Array[Vector2] ara noktaları verir: makinelerin etrafından dolaşılır.
+var router: Callable
 var _patrol_wait := 0.0
 var _shirt := Color.GRAY
 var _hair := Color.BLACK
@@ -52,6 +54,10 @@ var _skin := Color.TAN
 var _time := 0.0
 var _bubble_left := 0.0
 var _target := Vector2.ZERO
+## Yürünecek ara noktalar; sonuncusu hedeftir.
+var _waypoints: Array[Vector2] = []
+## Varınca dönülecek yön (bakılacak nokta verildiyse).
+var _arrive_facing := 0.0
 var _speed := 0.0
 ## Çizimde kullanılan, hedef poza doğru yumuşakça kayan değerler.
 var _pose_bob := 0.0
@@ -79,10 +85,58 @@ func setup(definition: WorkerDef, start_position: Vector2) -> void:
 func walk_to(target: Vector2, look_at_point: Vector2 = Vector2.INF) -> void:
 	_target = target
 	_moving = position.distance_to(target) > 1.0
+	_waypoints.clear()
+	if _moving and router.is_valid():
+		_waypoints.assign(router.call(position, target))
+	if _waypoints.is_empty():
+		_waypoints.append(target)
+	_arrive_facing = 0.0
 	if look_at_point != Vector2.INF:
-		facing = 1.0 if look_at_point.x >= target.x else -1.0
-	elif _moving:
-		facing = 1.0 if target.x >= position.x else -1.0
+		_arrive_facing = 1.0 if look_at_point.x >= target.x else -1.0
+	if _moving:
+		_face_towards(_waypoints[0])
+	elif _arrive_facing != 0.0:
+		facing = _arrive_facing
+
+
+## Ara noktalar boyunca yürür: yavaş kalkış, yolda sabit hız, yalnız son noktaya yaklaşırken
+## yavaşlama (köşelerde durmaz).
+func _step_along_path(delta: float) -> void:
+	var remaining := _remaining_distance()
+	var arrive_speed := WALK_SPEED * clampf(remaining / ARRIVE_DISTANCE, 0.25, 1.0)
+	_speed = minf(_speed + WALK_ACCELERATION * delta, arrive_speed)
+	var travel := _speed * delta
+	while travel > 0.0 and not _waypoints.is_empty():
+		var next := _waypoints[0]
+		var gap := position.distance_to(next)
+		if gap > travel:
+			position = position.move_toward(next, travel)
+			break
+		position = next
+		travel -= gap
+		_waypoints.pop_front()
+		if not _waypoints.is_empty():
+			_face_towards(_waypoints[0])
+	if _waypoints.is_empty():
+		position = _target
+		_moving = false
+		_speed = 0.0
+		if _arrive_facing != 0.0:
+			facing = _arrive_facing
+
+
+func _remaining_distance() -> float:
+	var total := 0.0
+	var from := position
+	for point in _waypoints:
+		total += from.distance_to(point)
+		from = point
+	return total
+
+
+func _face_towards(point: Vector2) -> void:
+	if absf(point.x - position.x) > 0.5:
+		facing = 1.0 if point.x >= position.x else -1.0
 
 
 func set_working(value: bool) -> void:
@@ -131,15 +185,7 @@ func _process(delta: float) -> void:
 		if _bubble_left <= 0.0:
 			bubble = Bubble.NONE
 	if _moving:
-		var distance := position.distance_to(_target)
-		# Yavaş kalkış, yolda sabit hız, varışa yaklaşınca yavaşlama.
-		var arrive_speed := WALK_SPEED * clampf(distance / ARRIVE_DISTANCE, 0.25, 1.0)
-		_speed = minf(_speed + WALK_ACCELERATION * delta, arrive_speed)
-		position = position.move_toward(_target, _speed * delta)
-		if position.distance_to(_target) < 0.5:
-			position = _target
-			_moving = false
-			_speed = 0.0
+		_step_along_path(delta)
 	if is_manager and not _moving and not patrol_points.is_empty():
 		_patrol_wait -= delta
 		if _patrol_wait <= 0.0:

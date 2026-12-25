@@ -9,7 +9,7 @@ gerektirir. CLAUDE.md kuralı gereği Claude bunları tek başına yapmaz.
 - [x] **[Hazır]** 28 günlük oyun: 4 hafta, 23 hikaye olayı, 6 son (iflas, satış, babanın mirası,
       imparator, gizli son).
 - [x] **[Hazır]** Öğretici (atlanabilir), ayarlar (ses düzeyleri), ses ve müzik.
-- [x] **[Hazır]** 261 otomatik test; 6 tohumda 28 günlük denge simülasyonu geçiyor.
+- [x] **[Hazır]** 268 otomatik test; 6 tohumda 28 günlük denge simülasyonu geçiyor.
 - [x] **[Hazır]** Kayıt sistemi: otomatik kayıt, "Devam et".
 - [ ] **[Sen]** Oyunu baştan sona bir kez oynayıp (görev 2.8) zorluk ve metinleri onayla.
       Denge sayıları onaylandı (bölüm 5); oyuncu denemesi yine de değiştirebilir.
