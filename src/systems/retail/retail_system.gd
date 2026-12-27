@@ -72,14 +72,16 @@ func hire_salesperson() -> void:
 
 
 ## O gün beklenen müşteri: mağaza yeni açıldığı için az başlar, her birkaç günde bir kişi artarak
-## en çok customers_per_day olur; itibar bunu artırır ya da azaltır.
-func expected_customers(reputation: int, day: int) -> float:
+## en çok customers_per_day olur. Fabrika büyüdükçe her aşama customers_per_stage ekler; itibar
+## bunu artırır ya da azaltır.
+func expected_customers(reputation: int, day: int, stage: int = 1) -> float:
 	var known := mini(
 		_config.retail_customers_per_day,
 		_config.retail_customers_start + floori((day - 1) / float(_config.retail_growth_every_days))
 	)
 	var bonus := floorf((reputation - 50) / float(_config.retail_reputation_step))
-	var expected := maxf(0.0, known + bonus)
+	var from_stage := _config.retail_customers_per_stage * (stage - 1)
+	var expected := maxf(0.0, known + from_stage + bonus)
 	if has_salesperson:
 		expected *= 1.0 + _config.retail_salesperson_bonus
 	return expected
@@ -90,7 +92,7 @@ func tick_minute(
 	production: ProductionSystem, economy: EconomySystem, stage: int, day: int
 ) -> void:
 	_tick_carrier(production, economy)
-	var chance := expected_customers(economy.reputation, day) / _day_minutes
+	var chance := expected_customers(economy.reputation, day, stage) / _day_minutes
 	if rng.randf() < chance:
 		_serve_customer(economy, stage)
 

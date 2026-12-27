@@ -113,7 +113,7 @@ oyun uzun sürüyor ve yalnız iflasla bitiyor. 309 otomatik test.
 | Telefon denemesi, oyuncu denemesi, Google Play | Kullanıcıda (yayın listesi) |
 
 **Kalite güvencesi**
-- 8 haftalık büyüme simülasyonu: ilk taksitten sonra yatırım yapan bot 6/6 tohumda ayakta (dar kasayla).
+- 8 haftalık büyüme simülasyonu: ilk haftadan yatırım yapan bot 6/6 tohumda ayakta.
 - Gün gün döküm: `godot --headless --path . -s tools/sim/day_by_day.gd -- <tohum> <gün>`.
 - Kaos testleri: rastgele oyuncu (12 gün, 8 tohum) ve parası bol rastgele oyuncu (28 gün, 5 tohum) değişmezleri bozmaz.
 - Mağaza, banka, makine deposu, kamyon ve müşteri ziyareti için birim ve entegrasyon testleri.
@@ -121,6 +121,5 @@ oyun uzun sürüyor ve yalnız iflasla bitiyor. 309 otomatik test.
 **Bilinen eksikler / teknik borç**
 - Bazı oyuncu metinleri GDScript içinde; çeviri altyapısıyla birlikte veri dosyasına taşınacak.
 - Çizimler ve sesler geçici (kodla çizim, sentez ses).
-- Büyüme yeterince kazandırmıyor: hiç yatırım yapmayan bot 12/12, ilk haftadan yatırım yapan bot 7/12 tohumda 8 haftayı atlatır.
 - Sipariş ve kart kimlikleri eski günleri taşır (`day1_...`); kayıtlarda geçtikleri için değişmedi, gerçek gün dosyanın içindedir.
 - Bütün denge sayıları öneridir; oyuncu denemesiyle ayarlanacak.

@@ -5,6 +5,6 @@
   "products": ["chair", "table", "coffee_table", "shelf"],
   "quantity": [15, 30],
   "due_days": [4, 6],
-  "price_factor": [0.65, 0.75],
+  "price_factor": [0.81, 0.94],
   "descriptions": ["Toptancı bol adet, ucuz fiyat istiyor."]
 }

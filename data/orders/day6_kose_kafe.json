@@ -3,7 +3,7 @@
   "customer": "Köşe Kafe",
   "product": "chair",
   "quantity": 6,
-  "unit_price": 1200,
+  "unit_price": 1500,
   "offer_day": 14,
   "due_day": 15,
   "requires": { "not_flag": "kose_kafe_kizgin" },

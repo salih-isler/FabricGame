@@ -43,6 +43,7 @@
   "retail": {
     "customers_start": 7,
     "customers_per_day": 12,
+    "customers_per_stage": 4,
     "growth_every_days": 3,
     "reputation_step": 20,
     "shelf_capacity": 20,

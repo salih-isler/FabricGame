@@ -2,6 +2,12 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-27: Yurt içi siparişler %25 daha iyi öder, büyüyen fabrikaya daha çok müşteri gelir
+- **Karar (kullanıcı onayladı):** Yurt içi müşterilerin `price_factor` değerleri ve elle yazılmış siparişlerin fiyatları ×1,25. Her büyüme aşaması mağazaya günde 4 müşteri ekler (`customers_per_stage`). Makine, büyütme, maaş, taksit ve ihracat fiyatları değişmedi. "İlk siparişler toptan fiyatlı (~%80)" kuralının yerini alır.
+- **Neden:** Siparişler ürünü mağazadan ucuza alıp üretimi yutuyordu; büyüyen oyuncu yeni işçinin maaşını çıkaramıyordu.
+- **Ölçüm (8 hafta, 12 tohum, son iki haftanın günlük kârı):** yatırımsız 12/12 ve ₺7.100; ilk haftadan büyüyen 12/12 ve ₺8.200; ilk taksitten sonra büyüyen 12/12 ve ₺9.900.
+- **Alternatif:** +%40 (fazla kolay); makine -%30 ya da maaş -%20 (tek başına yetmedi).
+
 ## 2026-12-27: İlk hafta yalnız üretim ve satış; sipariş ve kartlar sonra
 - **Karar (kullanıcı):** 1–7. günlerde sipariş, kart ve taksit yok. 8. günde ilk sipariş (tanıtım kartıyla), 14. güne kadar günde en fazla bir; 10. günden sonra 2–3 günde bir kart (koşula bağlı kartlar araya girebilir); 15. günden sonra üretilen teklifler. Taksitler birer hafta kaydı, tutarlar aynı. 28. günün son kartları `story_finals_enabled: false` ile kapalı.
 - **Sayılar (öneri):** mağaza 7 müşteriyle açılır (4 idi), en çok 12 (10 idi). "Bir teşekkür" kartı en çok 12, "Sallanan sandalyeler" en az 13 hatalı üründe gelir.

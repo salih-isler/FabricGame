@@ -119,6 +119,16 @@ func test_new_store_starts_with_few_customers() -> void:
 	)
 
 
+func test_bigger_factory_brings_more_customers() -> void:
+	var retail := _session.retail
+	var extra := float(_data.config.retail_customers_per_stage)
+	assert_gt(extra, 0.0)
+	for day: int in [1, 1000]:
+		var base := retail.expected_customers(50, day, 1)
+		assert_almost_eq(retail.expected_customers(50, day, 2), base + extra, 0.001)
+		assert_almost_eq(retail.expected_customers(50, day, 4), base + 3.0 * extra, 0.001)
+
+
 func test_day_report_and_payroll() -> void:
 	assert_eq(
 		_session.payroll(), _session.workers.payroll(_data.perks) + _data.config.retail_carrier_wage

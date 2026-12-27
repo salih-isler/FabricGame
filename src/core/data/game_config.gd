@@ -67,6 +67,8 @@ var retail_customers_per_day := 0
 ## Mağaza yeni açıldı: ilk gün bu kadar müşteri, her retail_growth_every_days günde bir kişi artar.
 var retail_customers_start := 0
 var retail_growth_every_days := 1
+## Fabrikanın ilk aşamadan sonraki her aşaması günlük müşteriye bu kadar ekler.
+var retail_customers_per_stage := 0
 var retail_reputation_step := 10
 var retail_shelf_capacity := 0
 var retail_carrier_name := ""
@@ -171,6 +173,8 @@ static func _read_retail(config: GameConfig, retail: Dictionary, reader: DataRea
 		config.retail_customers_start = reader.read_int(retail, "customers_start", 0, 1000)
 	if retail.has("growth_every_days"):
 		config.retail_growth_every_days = reader.read_int(retail, "growth_every_days", 1, 365)
+	if retail.has("customers_per_stage"):
+		config.retail_customers_per_stage = reader.read_int(retail, "customers_per_stage", 0, 1000)
 	config.retail_reputation_step = reader.read_int(retail, "reputation_step", 1, 100)
 	config.retail_shelf_capacity = reader.read_int(retail, "shelf_capacity", 0, 10000)
 	var carrier := reader.read_dict(retail, "carrier")

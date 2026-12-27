@@ -11,9 +11,6 @@ const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6]
 const WEEK_SIM := preload("res://tests/integration/test_week_simulation.gd")
 ## Yatırımdan sonra kasada en az bu kadar (taksit payına ek) kalsın.
 const SAFETY := 4000
-## Bot ilk taksiti (14. gün) ödemeden yatırım yapmaz. Daha erken makine ve işçi alan bot, ek maaş
-## yüzünden 5-7. haftalarda sık batar (12 tohumda 7 ayakta, beklerse 11): açık denge konusu.
-const INVEST_AFTER_DAY := 14
 ## İş günü dakikası; hatalılar için %30 pay.
 const DAY_MINUTES := 600
 const DEFECT_MARGIN := 1.3
@@ -179,8 +176,6 @@ func _next_installment_day(session: GameSession) -> int:
 
 
 func _invest(session: GameSession, log: Dictionary) -> void:
-	if session.time.day <= INVEST_AFTER_DAY:
-		return
 	var next := session.facility.next_stage()
 	if next != null and _spare(session) >= next.price:
 		session.advance_stage()
