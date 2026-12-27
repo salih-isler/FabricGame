@@ -4,8 +4,9 @@ extends Control
 ##   Başvurular: aday listesi; özgeçmiş, referans araması, görüşme ve teklif.
 ##   Personel: işçiler ve yöneticiler; maaş, yan haklar (kaldırılabilir), işten çıkarma.
 
-const FONT_SIZE := 16
-const TITLE_SIZE := 22
+const PHOTO_SIZE := Vector2(92, 108)
+const FIELD_WIDTH := 84.0
+const FACE_SIZE := Vector2(46, 46)
 const TRAIT_NAMES: Dictionary[String, String] = {
 	"harsh": "Sert",
 	"favoritism": "Kayırmacı",
@@ -64,7 +65,7 @@ func select_candidate(candidate_id: StringName) -> void:
 func _refresh() -> void:
 	if not visible:
 		return
-	_clear(_candidate_list)
+	UiKit.clear(_candidate_list)
 	var candidates := open_candidates()
 	if (
 		_selected != &""
@@ -72,14 +73,17 @@ func _refresh() -> void:
 	):
 		_selected = &""
 	if candidates.is_empty():
-		_candidate_list.add_child(_label("Şu an açık başvuru yok.", FONT_SIZE))
+		_candidate_list.add_child(UiKit.paragraph("Şu an açık başvuru yok.", &"NoteLabel"))
 	for candidate in candidates:
 		var button := Button.new()
 		button.name = String(candidate.id).to_pascal_case()
 		button.toggle_mode = true
 		button.button_pressed = candidate.id == _selected
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(250, 56)
+		button.theme_type_variation = &"RowButton"
+		button.custom_minimum_size = Vector2(276, 60)
+		button.clip_text = true
+		button.add_child(RosterPanel.make_face(candidate.worker, FACE_SIZE))
 		button.add_theme_font_size_override("font_size", 15)
 		button.text = (
 			"%s\n%s · son %d. gün"
@@ -92,158 +96,197 @@ func _refresh() -> void:
 
 
 func _refresh_detail() -> void:
-	_clear(_detail)
+	UiKit.clear(_detail)
 	_perk_checks.clear()
 	if _selected == &"":
-		_detail.add_child(_label("Soldan bir aday seç.", FONT_SIZE))
+		if not open_candidates().is_empty():
+			_detail.add_child(UiKit.label("Soldan bir aday seç.", &"NoteLabel"))
 		return
 	var candidate := _session.data.candidates[_selected]
-	var hiring := _session.hiring
-	_detail.add_child(
-		_label("%s, %d" % [candidate.worker.display_name, candidate.worker.age], TITLE_SIZE)
-	)
-	_detail.add_child(
-		_label(
-			(
-				"%s · beklediği maaş %s/gün"
-				% [_role_name(candidate), UiFormat.money(candidate.expected_wage)]
-			),
-			FONT_SIZE
-		)
-	)
+	_detail.add_child(_make_heading(candidate))
+	_add_field("Eğitim", candidate.education)
+	_add_field("Deneyim", "; ".join(candidate.history))
+	_add_field("İddiası", '"%s"' % candidate.claim)
+	_add_checks(candidate)
+	_detail.add_child(HSeparator.new())
+	_add_offer_form(candidate)
+	if _message != "":
+		_detail.add_child(UiKit.paragraph(_message, &"StrongLabel", UiPalette.BAD))
+
+
+## Personel formunun başı: vesikalık, ad, görev ve beklenen maaş.
+func _make_heading(candidate: CandidateDef) -> Control:
+	var row := UiKit.row(16)
+	var photo := Portrait.new()
+	photo.custom_minimum_size = PHOTO_SIZE
+	photo.set_worker(candidate.worker)
+	row.add_child(photo)
+	var texts := UiKit.column(4)
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(texts)
+	var title := "%s, %d" % [candidate.worker.display_name, candidate.worker.age]
+	texts.add_child(UiKit.paragraph(title, &"TitleLabel"))
+	texts.add_child(UiKit.label(_role_name(candidate), &"StrongLabel"))
 	if candidate.is_manager():
-		_detail.add_child(_label(_session.data.manager_classes[candidate.role].description, 14))
-	var cv := (
-		'Eğitim: %s\nDeneyim: %s\nİddiası: "%s"'
-		% [candidate.education, "; ".join(candidate.history), candidate.claim]
-	)
-	_detail.add_child(_label(cv, FONT_SIZE))
+		var description := _session.data.manager_classes[candidate.role].description
+		texts.add_child(UiKit.paragraph(description, &"NoteLabel"))
+	var facts := UiKit.row(18)
+	texts.add_child(facts)
+	var wage := "%s/gün bekliyor" % UiFormat.money(candidate.expected_wage)
+	facts.add_child(UiKit.fact("money", wage, UiPalette.INK))
+	var deadline := "son %d. gün" % candidate.deadline_day()
+	facts.add_child(UiKit.fact("calendar", deadline, UiPalette.INK))
+	return row
+
+
+func _add_field(field: String, value: String, color := Color.TRANSPARENT) -> void:
+	var row := UiKit.row(10)
+	var title := UiKit.label(field, &"NoteLabel")
+	title.custom_minimum_size = Vector2(FIELD_WIDTH, 0)
+	title.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(title)
+	var text := UiKit.paragraph(value, &"", color)
+	text.add_theme_font_size_override("font_size", 16)
+	row.add_child(text)
+	_detail.add_child(row)
+
+
+## Referans ve görüşme: yapılmadıysa düğmesi, yapıldıysa sonucu durur.
+func _add_checks(candidate: CandidateDef) -> void:
+	var hiring := _session.hiring
+	var buttons := UiKit.row(10)
 	if candidate.id in hiring.referenced:
-		_detail.add_child(
-			_label("Referans: %s" % candidate.reference_truth, FONT_SIZE, Color(0.6, 0.85, 1.0))
-		)
+		_add_field("Referans", candidate.reference_truth.trim_prefix("Referans: "), UiPalette.LINK)
 	else:
-		var reference := _button("Referansı ara (%s)" % UiFormat.money(HiringSystem.REFERENCE_COST))
+		var text := "Referansı ara (%s)" % UiFormat.money(HiringSystem.REFERENCE_COST)
+		var reference := UiKit.wide_button(text, "phone")
 		reference.name = "ReferenceButton"
+		reference.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		reference.pressed.connect(_on_reference_pressed)
-		_detail.add_child(reference)
+		buttons.add_child(reference)
 	if hiring.interview_ranges.has(candidate.id):
 		var found := hiring.interview_ranges[candidate.id]
-		_detail.add_child(
-			_label(
-				(
-					'Görüşme: izlenim "%s", hız tahmini %d–%d'
-					% [candidate.worker.first_impression, found.x, found.y]
-				),
-				FONT_SIZE,
-				Color(0.6, 0.85, 1.0)
-			)
+		var result := (
+			'İzlenim "%s", hız tahmini %d–%d'
+			% [candidate.worker.first_impression, found.x, found.y]
 		)
+		_add_field("Görüşme", result, UiPalette.LINK)
 	else:
-		var interview := _button("Görüşmeye çağır")
+		var interview := UiKit.wide_button("Görüşmeye çağır", "chat")
 		interview.name = "InterviewButton"
+		interview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		interview.pressed.connect(func() -> void: _session.hiring.interview(_selected))
-		_detail.add_child(interview)
-	_detail.add_child(HSeparator.new())
-	if candidate.id in hiring.countered:
-		_detail.add_child(
-			_label(
-				"Aday pazarlık istiyor: beklediği maaş ve yan haklar.",
-				FONT_SIZE,
-				Color(1.0, 0.8, 0.45)
-			)
-		)
-	var wages := HBoxContainer.new()
+		buttons.add_child(interview)
+	if buttons.get_child_count() > 0:
+		_detail.add_child(buttons)
+	else:
+		buttons.free()
+
+
+## Teklif: maaş seçimi, yan haklar ve "Teklif ver".
+func _add_offer_form(candidate: CandidateDef) -> void:
+	_detail.add_child(UiKit.label("Teklifin", &"HeadLabel"))
+	if candidate.id in _session.hiring.countered:
+		var note := "Aday pazarlık istiyor: beklediği maaş ve yan haklar."
+		_detail.add_child(UiKit.paragraph(note, &"StrongLabel", UiPalette.BAD))
+	var wages := UiKit.row(6)
 	for option in WAGE_OPTIONS:
-		var wage_button := Button.new()
-		wage_button.toggle_mode = true
-		wage_button.button_pressed = is_equal_approx(_wage_ratio, option[1])
-		wage_button.text = "%s\n%s" % [option[0], UiFormat.money(_wage_for(candidate, option[1]))]
-		wage_button.custom_minimum_size = Vector2(130, 52)
-		wage_button.add_theme_font_size_override("font_size", 14)
-		wage_button.pressed.connect(_on_wage_chosen.bind(option[1]))
-		wages.add_child(wage_button)
+		var wage := UiFormat.money(_wage_for(candidate, option[1]))
+		var button := UiKit.button("%s\n%s" % [option[0], wage], "", &"", Vector2(0, 58))
+		button.toggle_mode = true
+		button.button_pressed = is_equal_approx(_wage_ratio, option[1])
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 15)
+		button.pressed.connect(_on_wage_chosen.bind(option[1]))
+		wages.add_child(button)
 	_detail.add_child(wages)
+	var bottom := UiKit.row(12)
+	_detail.add_child(bottom)
+	var perks := HFlowContainer.new()
+	perks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	perks.add_theme_constant_override("h_separation", 8)
+	bottom.add_child(perks)
 	for perk_id in candidate.perks:
 		var perk: PerkDef = _session.data.perks[perk_id]
 		var check := CheckBox.new()
 		check.button_pressed = true
 		check.text = "%s (%s/gün)" % [perk.display_name, UiFormat.money(perk.daily_cost)]
-		check.add_theme_font_size_override("font_size", 15)
+		check.add_theme_font_size_override("font_size", 16)
 		_perk_checks[perk_id] = check
-		_detail.add_child(check)
-	var offer := _button("Teklif ver")
+		perks.add_child(check)
+	var offer := UiKit.wide_button("Teklif ver", "check", &"ConfirmButton", Vector2(210, 54))
 	offer.name = "OfferButton"
-	offer.theme_type_variation = &"ConfirmButton"
+	offer.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	offer.pressed.connect(_on_offer_pressed)
-	_detail.add_child(offer)
-	if _message != "":
-		_detail.add_child(_label(_message, FONT_SIZE, Color(1.0, 0.85, 0.5)))
+	bottom.add_child(offer)
 
 
 func _refresh_staff() -> void:
-	_clear(_staff_list)
+	UiKit.clear(_staff_list)
 	for worker in _session.workers.worker_list():
-		var info := (
-			"%s · İşçi · %s/gün" % [worker.definition.display_name, UiFormat.money(worker.wage)]
+		var role := "İşçi, ilk ekipten" if worker.original else "İşçi"
+		_staff_list.add_child(
+			_staff_row(worker.definition, role, worker.wage, worker.perks, worker.id(), false)
 		)
-		if worker.original:
-			info += " · ilk ekip"
-		_staff_list.add_child(_staff_row(worker.id(), info, worker.perks, false))
 	for manager in _session.managers.managers:
-		var info := (
-			"%s · %s · %s/gün"
-			% [
-				manager.candidate.worker.display_name,
-				manager.class_def.display_name,
-				UiFormat.money(manager.wage)
-			]
-		)
+		var role := manager.class_def.display_name
 		if manager.traits_revealed() and not manager.candidate.hidden_traits.is_empty():
 			var names: PackedStringArray = []
 			for trait_name in manager.candidate.hidden_traits:
 				names.append(TRAIT_NAMES.get(trait_name, trait_name))
-			info += "\nHuyu: " + ", ".join(names)
-		_staff_list.add_child(_staff_row(manager.id(), info, manager.perks, true))
+			role += ". Huyu: " + ", ".join(names)
+		_staff_list.add_child(
+			_staff_row(
+				manager.candidate.worker, role, manager.wage, manager.perks, manager.id(), true
+			)
+		)
 
 
 func _staff_row(
-	person_id: StringName, info: String, perks: Array[StringName], is_manager: bool
+	person: WorkerDef,
+	role: String,
+	wage: int,
+	perks: Array[StringName],
+	person_id: StringName,
+	is_manager: bool
 ) -> Control:
-	var panel := PanelContainer.new()
+	var panel := UiKit.panel(&"Slip")
 	panel.name = String(person_id).to_pascal_case()
-	var box := VBoxContainer.new()
+	var box := UiKit.column(6)
 	panel.add_child(box)
-	var row := HBoxContainer.new()
+	var row := UiKit.row(14)
 	box.add_child(row)
-	var label := _label(info, FONT_SIZE)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	var fire := Button.new()
+	var face := WorkerFace.new()
+	face.set_worker(person)
+	row.add_child(face)
+	var texts := UiKit.column(0)
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(texts)
+	texts.add_child(UiKit.label(person.display_name, &"HeadLabel"))
+	texts.add_child(UiKit.paragraph(role, &"NoteLabel"))
+	row.add_child(UiKit.label(UiFormat.money(wage) + "/gün", &"FigureLabel"))
+	var fire := UiKit.button("İşten çıkar", "fire", &"DangerButton", Vector2(150, 48))
 	fire.name = "FireButton"
-	fire.theme_type_variation = &"DangerButton"
-	fire.text = "İşten çıkar"
-	fire.custom_minimum_size = Vector2(120, 44)
+	fire.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fire.pressed.connect(_ask_fire.bind(person_id, is_manager))
 	row.add_child(fire)
 	for perk_id in perks:
-		var perk_row := HBoxContainer.new()
-		var perk_name: String = (
-			_session.data.perks[perk_id].display_name
-			if _session.data.perks.has(perk_id)
-			else String(perk_id)
-		)
-		var perk_label := _label("  Yan hak: %s" % perk_name, 14)
-		perk_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		perk_row.add_child(perk_label)
-		var revoke := Button.new()
-		revoke.text = "Kaldır"
-		revoke.theme_type_variation = &"DangerButton"
-		revoke.custom_minimum_size = Vector2(90, 36)
-		revoke.pressed.connect(_session.revoke_perk.bind(person_id, perk_id))
-		perk_row.add_child(revoke)
-		box.add_child(perk_row)
+		box.add_child(_perk_row(person_id, perk_id))
 	return panel
+
+
+func _perk_row(person_id: StringName, perk_id: StringName) -> Control:
+	var perk: PerkDef = _session.data.perks.get(perk_id)
+	var row := UiKit.row(10)
+	row.add_child(UiKit.icon("plus", 14, UiPalette.MUTED))
+	var perk_name := perk.display_name if perk != null else String(perk_id)
+	row.add_child(UiKit.paragraph("Yan hak: %s" % perk_name, &"NoteLabel"))
+	var revoke := UiKit.button("Kaldır", "", &"DangerButton", Vector2(100, 44))
+	revoke.pressed.connect(_session.revoke_perk.bind(person_id, perk_id))
+	row.add_child(revoke)
+	return row
 
 
 ## İşten çıkarma geri alınamaz: önce sorulur.
@@ -303,26 +346,3 @@ func _on_offer_pressed() -> void:
 		_:
 			_message = "Bu aday artık müsait değil."
 	_refresh()
-
-
-func _label(text: String, size: int, color: Color = Color(0.93, 0.95, 0.98)) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", color)
-	return label
-
-
-func _button(text: String) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(0, 46)
-	button.add_theme_font_size_override("font_size", 16)
-	return button
-
-
-func _clear(box: Container) -> void:
-	for child in box.get_children():
-		box.remove_child(child)
-		child.queue_free()

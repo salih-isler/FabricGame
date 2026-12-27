@@ -1,14 +1,15 @@
 class_name StatRangeBar
 extends Control
 ## Değer çubuğu (0–100): kesin bilinen kısım (sıfırdan tahminin alt sınırına) koyu yeşil dolu,
-## henüz belirsiz kısım (alt ile üst sınır arası) açık yeşil. Değer tam bilinince çubuk o değere
+## henüz belirsiz kısım (alt ile üst sınır arası) çizgili. Değer tam bilinince çubuk o değere
 ## kadar tek renk yeşildir (ör. hız 45 → 45'e kadar). Hiç bilinmiyorsa soluk zemin ve "?".
 
-const BACK_COLOR := Color(0.07, 0.09, 0.12, 0.9)
-const FILL_COLOR := Color(0.3, 0.72, 0.32)
-const UNSURE_COLOR := Color(0.3, 0.72, 0.32, 0.35)
-const TICK_COLOR := Color(1, 1, 1, 0.12)
-const UNKNOWN_COLOR := Color(0.6, 0.65, 0.72)
+const BACK_COLOR := Color("d3dee2")
+const FILL_COLOR := UiPalette.GOOD
+const UNSURE_COLOR := Color("a9d3b9")
+const TICK_COLOR := Color(1, 1, 1, 0.55)
+const UNKNOWN_COLOR := UiPalette.MUTED
+const HATCH_GAP := 6.0
 ## Aralık bu kadar dar veya daha darsa değer kesin sayılır.
 const EXACT_WIDTH := 2
 
@@ -58,6 +59,10 @@ func _draw() -> void:
 	if not is_exact():
 		var high_x := size.x * high / 100.0
 		draw_rect(Rect2(Vector2(sure_x, 0), Vector2(high_x - sure_x, size.y)), UNSURE_COLOR)
+		var x := sure_x
+		while x + size.y <= high_x:
+			draw_line(Vector2(x, size.y), Vector2(x + size.y, 0), FILL_COLOR, 1.5)
+			x += HATCH_GAP
 	for quarter: int in [25, 50, 75]:
 		var x := size.x * quarter / 100.0
 		draw_line(Vector2(x, 0), Vector2(x, size.y), TICK_COLOR, 1.0)

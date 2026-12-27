@@ -8,16 +8,15 @@ signal move_requested
 signal close_requested
 
 const SLOT_SIZE := Vector2(104, 112)
-const EMPTY_COLOR := Color(0.72, 0.72, 0.72, 0.22)
-const EMPTY_BORDER := Color(0.8, 0.8, 0.8, 0.4)
-const PLUS_COLOR := Color(0.88, 0.88, 0.88, 0.75)
-const FILLED_COLOR := Color(0.17, 0.22, 0.28, 1.0)
-const FILLED_BORDER := Color(0.36, 0.45, 0.55, 1.0)
-const LABEL_COLOR := Color(0.68, 0.73, 0.8)
+const EMPTY_COLOR := Color(0.35, 0.4, 0.44, 0.16)
+const EMPTY_BORDER := Color(0.35, 0.4, 0.44, 0.35)
+const PLUS_COLOR := Color(0.35, 0.4, 0.44, 0.7)
+const FILLED_COLOR := UiPalette.SLIP
+const FILLED_BORDER := UiPalette.RULE
 const FONT_SIZE := 16
 const STATUS_SECONDS := 0.25
 ## Özellikler bundan uzunsa kendi içinde kayar; atama kutuları hep ekranda kalır.
-const MAX_FEATURES_HEIGHT := 230.0
+const MAX_FEATURES_HEIGHT := 190.0
 
 var station_id: StringName = &""
 var _session: GameSession
@@ -25,6 +24,9 @@ var _status_wait := 0.0
 
 @onready var _title: Label = %Title
 @onready var _status: Label = %Status
+@onready var _progress: ProgressBar = %Progress
+@onready var _queue: Label = %Queue
+@onready var _picture: SpritePicture = %Picture
 @onready var _features: GridContainer = %Features
 @onready var _features_scroll: ScrollContainer = %FeaturesScroll
 @onready var _slots_title: Label = %SlotsTitle
@@ -46,6 +48,7 @@ func bind(session: GameSession) -> void:
 func show_station(p_station_id: StringName) -> void:
 	station_id = p_station_id
 	_title.text = _definition().display_name
+	_picture.show_machine(_definition().visual)
 	_refresh_features()
 	_refresh_slots()
 	_refresh_status()
@@ -70,9 +73,11 @@ func _definition() -> StationDef:
 
 func _refresh_status() -> void:
 	var state := _session.production.stations[station_id]
-	_status.text = (
-		"%s\nSırada %d · Çıkışta %d" % [_state_text(state), state.queue.size(), state.outbox.size()]
-	)
+	_status.text = _state_text(state)
+	var stopped := state.is_broken() or state.blocked
+	_status.add_theme_color_override("font_color", UiPalette.BAD if stopped else UiPalette.INK)
+	_progress.value = state.progress_ratio() * 100.0 if state.is_busy() else 0.0
+	_queue.text = "Sırada %d · Çıkışta %d" % [state.queue.size(), state.outbox.size()]
 
 
 func _state_text(state: StationState) -> String:
@@ -128,7 +133,7 @@ func _add_feature(label_text: String, value_text: String) -> void:
 	var label := Label.new()
 	label.text = label_text
 	label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	label.add_theme_color_override("font_color", LABEL_COLOR)
+	label.add_theme_color_override("font_color", UiPalette.MUTED)
 	label.add_theme_font_size_override("font_size", FONT_SIZE)
 	_features.add_child(label)
 	var value := Label.new()
@@ -193,5 +198,5 @@ static func _slot_style(empty: bool) -> StyleBoxFlat:
 	box.bg_color = EMPTY_COLOR if empty else FILLED_COLOR
 	box.border_color = EMPTY_BORDER if empty else FILLED_BORDER
 	box.set_border_width_all(2)
-	box.set_corner_radius_all(10)
+	box.set_corner_radius_all(4)
 	return box

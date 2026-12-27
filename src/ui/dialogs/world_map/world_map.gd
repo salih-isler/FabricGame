@@ -5,15 +5,15 @@ extends Control
 
 signal market_tapped(market_id: StringName)
 
-const OCEAN := Color(0.09, 0.17, 0.25)
-const LAND := Color(0.29, 0.36, 0.41)
-const BORDER := Color(0.12, 0.19, 0.26)
-const HOME_LAND := Color(0.62, 0.5, 0.24)
-const STAR_COLOR := Color(1.0, 0.82, 0.3)
-const OPEN_COLOR := Color(0.24, 0.74, 0.42)
-const READY_COLOR := Color(0.27, 0.6, 0.92)
-const LOCKED_COLOR := Color(0.55, 0.63, 0.71)
-const LABEL_SIZE := 16
+const OCEAN := Color("bfd9e4")
+const LAND := Color("f5f7f6")
+const BORDER := Color("8fa9b6")
+const HOME_LAND := UiPalette.TAPE
+const STAR_COLOR := UiPalette.BAD
+const OPEN_COLOR := UiPalette.GOOD
+const READY_COLOR := UiPalette.LINK
+const LOCKED_COLOR := Color("7f95a1")
+const LABEL_SIZE := 17
 const MARKER_RADIUS := 8.0
 const TAP_RADIUS := 34.0
 const ROUTE_STEPS := 24
@@ -100,8 +100,8 @@ func _draw() -> void:
 	for market in _session.data.market_list():
 		var spot := spot_of(market)
 		if market.id == selected:
-			draw_circle(spot, MARKER_RADIUS + 5.0, Color.WHITE)
-		draw_circle(spot, MARKER_RADIUS + 2.0, BORDER)
+			draw_circle(spot, MARKER_RADIUS + 6.0, UiPalette.INK)
+		draw_circle(spot, MARKER_RADIUS + 3.0, Color.WHITE)
 		draw_circle(spot, MARKER_RADIUS, _market_color(market))
 		_draw_label(spot + Vector2(18, 5), market.display_name)
 	_draw_star(home, 12.0)
@@ -121,7 +121,7 @@ func _land_color(country: StringName, home_country: StringName) -> Color:
 	if market_id == null:
 		return LAND
 	var color := _market_color(_session.data.markets[market_id])
-	return LAND.lerp(color, 0.75 if market_id == selected else 0.45)
+	return LAND.lerp(color, 0.7 if market_id == selected else 0.35)
 
 
 ## Kuzeye doğru kavisli yol.
@@ -131,13 +131,15 @@ func _draw_route(from: Vector2, to: Vector2) -> void:
 	for step in ROUTE_STEPS + 1:
 		var t := step / float(ROUTE_STEPS)
 		points.append(from.lerp(middle, t).lerp(middle.lerp(to, t), t))
-	draw_polyline(points, OPEN_COLOR.lightened(0.25), 3.0, true)
+	draw_polyline(points, OPEN_COLOR, 3.0, true)
 
 
 func _draw_label(at: Vector2, text: String) -> void:
-	var font := get_theme_default_font()
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, 6, BORDER)
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, Color.WHITE)
+	var font := get_theme_font("font", &"HeadLabel")
+	draw_string_outline(
+		font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, 7, UiPalette.PAPER
+	)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, UiPalette.INK)
 
 
 func _draw_star(center: Vector2, radius: float) -> void:
@@ -148,4 +150,4 @@ func _draw_star(center: Vector2, radius: float) -> void:
 		points.append(center + Vector2(cos(angle), sin(angle)) * r)
 	draw_colored_polygon(points, STAR_COLOR)
 	points.append(points[0])
-	draw_polyline(points, BORDER, 1.5, true)
+	draw_polyline(points, Color.WHITE, 1.5, true)

@@ -1,16 +1,14 @@
 class_name BankDialog
 extends Control
-## Banka: toplam borç, bugünkü taksit, kredi sınırı, açık krediler ve kredi çekme seçenekleri.
+## Hesap cüzdanı: borç, taksit ve kalan sınır; açık krediler; kredi çekme fişleri.
 
-const OPTION_FONT_SIZE := 17
-const LOAN_FONT_SIZE := 15
-const EMERGENCY_COLOR := Color(0.95, 0.55, 0.45)
+const VOUCHER_SIZE := Vector2(0, 148)
+const DISABLED_ALPHA := 0.45
 
 var _session: GameSession
 
-@onready var _summary: Label = %Summary
 @onready var _loans: VBoxContainer = %Loans
-@onready var _options: VBoxContainer = %Options
+@onready var _options: HBoxContainer = %Options
 @onready var _close_button: Button = %CloseButton
 
 
@@ -36,60 +34,69 @@ func _refresh() -> void:
 	var bank := _session.bank
 	var stage := _session.facility.stage
 	var room := maxi(0, bank.limit(stage) - bank.debt())
-	_summary.text = (
-		"Toplam borç: %s · Günlük taksit: %s\nKredi sınırı: %s (kalan %s)"
-		% [
-			UiFormat.money(bank.debt()),
-			UiFormat.money(bank.daily_due()),
-			UiFormat.money(bank.limit(stage)),
-			UiFormat.money(room),
-		]
-	)
-	_clear(_loans)
+	%DebtValue.text = UiFormat.money(bank.debt())
+	%DailyValue.text = UiFormat.money(bank.daily_due())
+	%RoomValue.text = UiFormat.money(room)
+	%LimitBar.max_value = maxi(1, bank.limit(stage))
+	%LimitBar.value = bank.debt()
+	%LimitText.text = ("Kredi sınırı %s, %d. aşamada" % [UiFormat.money(bank.limit(stage)), stage])
+	UiKit.clear(_loans)
 	for loan in bank.loans:
-		var label := Label.new()
-		label.add_theme_font_size_override("font_size", LOAN_FONT_SIZE)
-		label.text = (
-			"%s%s kredi · kalan %s · günde %s"
-			% [
-				"Acil · " if loan.emergency else "",
-				UiFormat.money(loan.principal),
-				UiFormat.money(loan.remaining),
-				UiFormat.money(loan.daily_payment),
-			]
-		)
-		if loan.emergency:
-			label.add_theme_color_override("font_color", EMERGENCY_COLOR)
-		_loans.add_child(label)
-	_clear(_options)
-	var days := _session.data.config.bank_term_days
+		_loans.add_child(_loan_line(loan))
+	UiKit.clear(_options)
 	for amount in _session.data.config.bank_loan_options:
-		var total := bank.repayment(amount)
-		var button := Button.new()
-		button.name = "Loan%d" % amount
-		button.theme_type_variation = &"ConfirmButton"
-		button.custom_minimum_size = Vector2(0, 52)
-		button.add_theme_font_size_override("font_size", OPTION_FONT_SIZE)
-		button.text = (
-			"%s çek · geri ödeme %s (%d gün × %s)"
-			% [
-				UiFormat.money(amount),
-				UiFormat.money(total),
-				days,
-				UiFormat.money(ceili(total / float(days))),
-			]
-		)
-		button.disabled = _session.is_over or not bank.can_borrow(amount, stage)
-		button.pressed.connect(_on_loan_pressed.bind(amount))
-		_options.add_child(button)
+		var voucher := _voucher(amount)
+		voucher.disabled = _session.is_over or not bank.can_borrow(amount, stage)
+		voucher.get_node("Content").modulate.a = DISABLED_ALPHA if voucher.disabled else 1.0
+		_options.add_child(voucher)
+
+
+func _loan_line(loan: BankSystem.Loan) -> Control:
+	var color := UiPalette.BAD if loan.emergency else UiPalette.INK
+	var line := UiKit.row(6)
+	var title := "%s kredi" % UiFormat.money(loan.principal)
+	line.add_child(UiKit.label("Acil: " + title if loan.emergency else title, &"", color))
+	line.add_child(DotLeader.new())
+	line.add_child(UiKit.label("kalan %s" % UiFormat.money(loan.remaining), &"StrongLabel", color))
+	line.add_child(UiKit.label("günde %s" % UiFormat.money(loan.daily_payment), &"NoteLabel"))
+	return line
+
+
+## Kredi fişi: bütünü düğmedir; altındaki yeşil şerit ne yapacağını söyler.
+func _voucher(amount: int) -> Button:
+	var days := _session.data.config.bank_term_days
+	var total := _session.bank.repayment(amount)
+	var button := UiKit.button("", "", &"ChoiceButton", VOUCHER_SIZE)
+	button.name = "Loan%d" % amount
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(_on_loan_pressed.bind(amount))
+	var content := UiKit.column(1)
+	content.name = "Content"
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	button.add_child(content)
+	var figure := UiKit.label(UiFormat.money(amount), &"FigureLabel")
+	figure.add_theme_font_size_override("font_size", 30)
+	var daily := "%d gün, günde %s" % [days, UiFormat.money(ceili(total / float(days)))]
+	var lines: Array[Label] = [
+		figure,
+		UiKit.label(daily, &"NoteLabel"),
+		UiKit.label("geri ödeme %s" % UiFormat.money(total), &"NoteLabel"),
+	]
+	for line in lines:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(line)
+	var strip := UiKit.label("Kredi çek", &"StrongLabel", Color.WHITE)
+	strip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	strip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var green := StyleBoxFlat.new()
+	green.bg_color = UiPalette.GOOD
+	green.set_corner_radius_all(3)
+	strip.add_theme_stylebox_override("normal", green)
+	content.add_child(strip)
+	return button
 
 
 func _on_loan_pressed(amount: int) -> void:
 	if _session.take_loan(amount):
 		Game.notify("Kredi çekildi: %s" % UiFormat.money(amount))
-
-
-static func _clear(container: Container) -> void:
-	for child in container.get_children():
-		container.remove_child(child)
-		child.queue_free()

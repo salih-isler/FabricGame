@@ -15,6 +15,8 @@ var _selected: StringName = &""
 @onready var _summary: Label = %Summary
 @onready var _name: Label = %MarketName
 @onready var _info: Label = %MarketInfo
+@onready var _facts: GridContainer = %Facts
+@onready var _reputation: Label = %Reputation
 @onready var _open_button: Button = %OpenButton
 @onready var _close_button: Button = %CloseButton
 
@@ -89,24 +91,29 @@ func _refresh() -> void:
 	var pending := 0.0
 	for receivable in economy.receivables:
 		pending += receivable.foreign_amount * economy.rates[receivable.market_id]
+	_reputation.text = "İtibar %d" % economy.reputation
 	_summary.text = (
-		"İtibar: %d · Yoldaki ihracat ödemeleri: ≈ %s (%d sevkiyat)"
-		% [economy.reputation, UiFormat.money(roundi(pending)), economy.receivables.size()]
+		"Yolda ödeme yok"
+		if economy.receivables.is_empty()
+		else (
+			"Yolda ≈ %s (%d sevkiyat)"
+			% [UiFormat.money(roundi(pending)), economy.receivables.size()]
+		)
 	)
 
 
 func _refresh_card(market: MarketDef) -> void:
 	_name.text = market.display_name
-	_info.text = (
-		"%s\n1 %s = ₺%.2f\nGümrük %%%d · nakliye %d gün\nGecikme riski %%%d"
-		% [
-			market.wants,
-			market.currency,
-			_session.economy.rates[market.id],
-			roundi(market.customs * 100.0),
-			market.shipping_days,
-			roundi(market.payment_risk * 100.0),
-		]
+	_info.text = market.wants
+	UiKit.clear(_facts)
+	var rate := "1 %s = ₺%.2f" % [market.currency, _session.economy.rates[market.id]]
+	_facts.add_child(UiKit.fact("money", rate, UiPalette.INK))
+	_facts.add_child(
+		UiKit.fact("customs", "gümrük %%%d" % roundi(market.customs * 100.0), UiPalette.INK)
+	)
+	_facts.add_child(UiKit.fact("truck", "%d gün" % market.shipping_days, UiPalette.INK))
+	_facts.add_child(
+		UiKit.fact("clock", "gecikme %%%d" % roundi(market.payment_risk * 100.0), UiPalette.INK)
 	)
 	if _session.economy.is_market_open(market.id):
 		_open_button.text = "Pazar açık"

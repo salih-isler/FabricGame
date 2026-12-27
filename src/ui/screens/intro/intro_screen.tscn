@@ -45,17 +45,18 @@ mouse_filter = 2
 color = Color(0.05, 0.04, 0.03, 0.78)
 
 [node name="Title" type="Label" parent="."]
+theme_type_variation = &"TitleLabel"
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 60.0
-offset_top = -80.0
+offset_top = -150.0
 offset_right = 520.0
-offset_bottom = 40.0
+offset_bottom = 30.0
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.98, 0.82, 0.45, 1)
-theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.961, 0.773, 0.094, 1)
+theme_override_font_sizes/font_size = 58
 text = "Babadan kalan atölye"
 autowrap_mode = 3
 
@@ -65,9 +66,9 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 60.0
-offset_top = 40.0
+offset_top = 34.0
 offset_right = 520.0
-offset_bottom = 90.0
+offset_bottom = 84.0
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.72, 0.77, 0.84, 1)
 theme_override_font_sizes/font_size = 18
@@ -97,6 +98,7 @@ mouse_filter = 2
 theme_override_constants/separation = 14
 
 [node name="Greeting" type="Label" parent="Letter/Content"]
+theme_type_variation = &"TitleLabel"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
@@ -114,6 +116,7 @@ text = "Mektup"
 autowrap_mode = 3
 
 [node name="Signature" type="Label" parent="Letter/Content"]
+theme_type_variation = &"TitleLabel"
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

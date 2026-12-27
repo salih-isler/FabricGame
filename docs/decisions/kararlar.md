@@ -2,6 +2,13 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-27: Arayüz baştan tasarlandı: atölyenin yazıhanesi
+- **Karar (kullanıcı):** Menü ve pencereler daha profesyonel, ikonlu ve sıradan olmayan bir görünüme geçti; tasarım serbest bırakıldı.
+- **Fikir:** Her pencere atölye yazıhanesinden bir kağıttır. Mağaza resimli katalog, sipariş teklifi koparılabilir fiş, gün sonu yazarkasa fişi, banka hesap cüzdanı, kişiler vesikalıklı form, yeni gün takvim yaprağı. Günün ilerleyişi üst çubuğun altındaki sarı çelik metreyle görünür.
+- **Renk:** Mürekkep mavisi yazı ve soğuk beyaz kağıt. Her pencerenin başlığı kendi nüsha rengindedir ve üst çubuktaki ikonuyla aynıdır. Onay yeşil, red ve kayıp kırmızı kalır.
+- **Kaynak:** İkonlar bu oyun için çizildi (`assets/art/ui/icons/`, tek renk SVG, kodda boyanır); ürün ve makine resimleri oyunun kendi görselleridir. Hiçbir şey indirilmedi.
+- **Yapı:** Kutu ve düğme biçimleri `main_theme.tres`, renkler `UiPalette`, kodla kurulan satırlar `UiKit`.
+
 ## 2026-12-27: Gerçek dünya haritası, tam ekran
 - **Karar (kullanıcı):** Dünya penceresi tam ekran; harita gerçek ülke sınırlarıyla çizilir. Türkiye altın; pazar ülkeleri açıksa yeşil, açılabiliyorsa mavi, kilitliyse gri. Pazar, haritadan ya da üstteki düğmelerden seçilir.
 - **Veri:** Natural Earth 1:50m (kamu malı), sadeleştirilmiş hali `data/config/world_map.json` (yaklaşık 160 KB). Kaynak dosya repoda tutulmaz; `tools/map/build_world_map.py` ile yeniden üretilir.

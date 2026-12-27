@@ -1,6 +1,7 @@
 class_name Hud
 extends MarginContainer
-## Üst çubuk: gün, saat, kasa, mağaza, hız düğmeleri ve "Günü başlat". Hesap yapmaz.
+## Üst çubuk: takvim yaprağı, saat, kasa, pencere düğmeleri, hız ve "Günü başlat"; altında günün
+## ilerleyişini gösteren çelik metre. Hesap yapmaz.
 
 signal shop_requested
 signal people_requested
@@ -31,7 +32,15 @@ func _ready() -> void:
 	%BankButton.pressed.connect(bank_requested.emit)
 	%SettingsButton.pressed.connect(settings_requested.emit)
 	for button: Button in [
-		%ShopButton, _start_day_button, %PauseButton, %Speed1Button, %Speed2Button, %Speed4Button
+		%ShopButton,
+		%PeopleButton,
+		%WorldButton,
+		%BankButton,
+		_start_day_button,
+		%PauseButton,
+		%Speed1Button,
+		%Speed2Button,
+		%Speed4Button,
 	]:
 		button.pressed.connect(UiAnim.bounce.bind(button))
 
@@ -41,6 +50,7 @@ func bind(session: GameSession) -> void:
 	_money_target = session.economy.money
 	_money_shown = _money_target
 	var time := session.time
+	(%Tape as DayTape).bind(time)
 	time.minute_passed.connect(_on_time_changed.unbind(1))
 	time.phase_changed.connect(_on_time_changed.unbind(1))
 	time.speed_changed.connect(_on_time_changed.unbind(1))

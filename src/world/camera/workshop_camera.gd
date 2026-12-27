@@ -16,6 +16,8 @@ const FLING_MIN_SPEED := 20.0
 @export var pan_gesture_speed: float = 10.0
 ## Açılışta odaya sığdırırken bırakılan kenar payı oranı.
 @export var fit_margin: float = 0.1
+## Üst çubuğun kapladığı yükseklik (piksel): oda onun altında kalan alana ortalanır.
+@export var top_inset: float = 0.0
 
 var _bounds := Rect2()
 var _has_bounds := false
@@ -38,10 +40,11 @@ func set_bounds(bounds: Rect2) -> void:
 
 ## Dikdörtgeni ekrana sığdırır ve ortalar. Yakınlaştırma sınırları yine uygulanır.
 func fit_to(rect: Rect2) -> void:
-	var target := CameraMath.fit_zoom(rect.size, get_viewport_rect().size, fit_margin)
+	var area := get_viewport_rect().size - Vector2(0, top_inset)
+	var target := CameraMath.fit_zoom(rect.size, area, fit_margin)
 	var new_zoom := CameraMath.clamp_zoom(target, min_zoom, max_zoom)
 	zoom = Vector2(new_zoom, new_zoom)
-	focus_on(rect.get_center())
+	focus_on(rect.get_center() - Vector2(0, top_inset / 2.0 / new_zoom))
 
 
 func focus_on(world_point: Vector2) -> void:

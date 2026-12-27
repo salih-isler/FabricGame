@@ -1,30 +1,34 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/dialogs/settings/settings_dialog.gd" id="1_settings"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
+[ext_resource type="Script" path="res://src/ui/dialogs/settings/settings_dialog.gd" id="1_settings_dialog"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="2_main_theme"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/settings.svg" id="3_settings"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/close.svg" id="4_close"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/sound.svg" id="5_sound"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/music.svg" id="6_music"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/effects.svg" id="7_effects"]
+[ext_resource type="Script" path="res://src/ui/components/icon_button.gd" id="8_icon_button"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/restart.svg" id="9_restart"]
 
 [node name="SettingsDialog" type="Control"]
+script = ExtResource("1_settings_dialog")
+theme = ExtResource("2_main_theme")
 visible = false
-theme = ExtResource("90_theme")
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_settings")
 
 [node name="Dim" type="ColorRect" parent="."]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.5)
+color = Color(0.03922, 0.09412, 0.1412, 0.55)
 
 [node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -32,72 +36,147 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(520, 0)
-layout_mode = 2
+theme_type_variation = &"Sheet"
+custom_minimum_size = Vector2(560, 0)
 
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 16
+[node name="Page" type="VBoxContainer" parent="Center/Panel"]
+theme_override_constants/separation = 0
 
-[node name="Content" type="VBoxContainer" parent="Center/Panel/Margin"]
-layout_mode = 2
+[node name="Band" type="PanelContainer" parent="Center/Panel/Page"]
+theme_type_variation = &"BandSteel"
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/Page/Band"]
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Center/Panel/Margin/Content"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
+[node name="Mark" type="TextureRect" parent="Center/Panel/Page/Band/Header"]
+custom_minimum_size = Vector2(30, 30)
+modulate = Color(0.0902, 0.1882, 0.2902, 1)
+mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("3_settings")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Center/Panel/Page/Band/Header"]
+theme_type_variation = &"TitleLabel"
 text = "Ayarlar"
+size_flags_horizontal = 3
+clip_text = true
 
-[node name="Grid" type="GridContainer" parent="Center/Panel/Margin/Content"]
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 14
-columns = 2
-
-[node name="MasterLabel" type="Label" parent="Center/Panel/Margin/Content/Grid"]
-layout_mode = 2
-text = "Ana ses"
-
-[node name="MasterSlider" type="HSlider" parent="Center/Panel/Margin/Content/Grid"]
+[node name="CloseButton" type="Button" parent="Center/Panel/Page/Band/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 32)
-layout_mode = 2
+custom_minimum_size = Vector2(50, 46)
+text = ""
+icon = ExtResource("4_close")
+icon_alignment = 1
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel/Page"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+size_flags_vertical = 3
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel/Page/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Grid" type="GridContainer" parent="Center/Panel/Page/Margin/Content"]
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 12
+columns = 4
+
+[node name="MasterIcon" type="TextureRect" parent="Center/Panel/Page/Margin/Content/Grid"]
+custom_minimum_size = Vector2(28, 28)
+modulate = Color(0.0902, 0.1882, 0.2902, 1)
+mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("5_sound")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MasterLabel" type="Label" parent="Center/Panel/Page/Margin/Content/Grid"]
+theme_type_variation = &"StrongLabel"
+text = "Ana ses"
+custom_minimum_size = Vector2(90, 0)
+theme_override_font_sizes/font_size = 18
+
+[node name="MasterSlider" type="HSlider" parent="Center/Panel/Page/Margin/Content/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(310, 44)
 size_flags_vertical = 4
 value = 90.0
 
-[node name="MusicLabel" type="Label" parent="Center/Panel/Margin/Content/Grid"]
-layout_mode = 2
-text = "Müzik"
-
-[node name="MusicSlider" type="HSlider" parent="Center/Panel/Margin/Content/Grid"]
+[node name="MasterValue" type="Label" parent="Center/Panel/Page/Margin/Content/Grid"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 32)
-layout_mode = 2
+theme_type_variation = &"FigureLabel"
+text = "0"
+custom_minimum_size = Vector2(48, 0)
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="MusicIcon" type="TextureRect" parent="Center/Panel/Page/Margin/Content/Grid"]
+custom_minimum_size = Vector2(28, 28)
+modulate = Color(0.0902, 0.1882, 0.2902, 1)
+mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("6_music")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MusicLabel" type="Label" parent="Center/Panel/Page/Margin/Content/Grid"]
+theme_type_variation = &"StrongLabel"
+text = "Müzik"
+custom_minimum_size = Vector2(90, 0)
+theme_override_font_sizes/font_size = 18
+
+[node name="MusicSlider" type="HSlider" parent="Center/Panel/Page/Margin/Content/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(310, 44)
 size_flags_vertical = 4
 value = 60.0
 
-[node name="SfxLabel" type="Label" parent="Center/Panel/Margin/Content/Grid"]
-layout_mode = 2
-text = "Efektler"
-
-[node name="SfxSlider" type="HSlider" parent="Center/Panel/Margin/Content/Grid"]
+[node name="MusicValue" type="Label" parent="Center/Panel/Page/Margin/Content/Grid"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 32)
-layout_mode = 2
+theme_type_variation = &"FigureLabel"
+text = "0"
+custom_minimum_size = Vector2(48, 0)
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="SfxIcon" type="TextureRect" parent="Center/Panel/Page/Margin/Content/Grid"]
+custom_minimum_size = Vector2(28, 28)
+modulate = Color(0.0902, 0.1882, 0.2902, 1)
+mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("7_effects")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SfxLabel" type="Label" parent="Center/Panel/Page/Margin/Content/Grid"]
+theme_type_variation = &"StrongLabel"
+text = "Efektler"
+custom_minimum_size = Vector2(90, 0)
+theme_override_font_sizes/font_size = 18
+
+[node name="SfxSlider" type="HSlider" parent="Center/Panel/Page/Margin/Content/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(310, 44)
 size_flags_vertical = 4
 value = 80.0
 
-[node name="TutorialButton" type="Button" parent="Center/Panel/Margin/Content"]
+[node name="SfxValue" type="Label" parent="Center/Panel/Page/Margin/Content/Grid"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-text = "Öğreticiyi yeniden göster"
+theme_type_variation = &"FigureLabel"
+text = "0"
+custom_minimum_size = Vector2(48, 0)
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 20
 
-[node name="CloseButton" type="Button" parent="Center/Panel/Margin/Content"]
+[node name="Separator" type="HSeparator" parent="Center/Panel/Page/Margin/Content"]
+
+[node name="TutorialButton" type="Button" parent="Center/Panel/Page/Margin/Content"]
 unique_name_in_owner = true
+script = ExtResource("8_icon_button")
 custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-text = "Kapat"
+text = "Öğreticiyi yeniden göster"
+glyph = ExtResource("9_restart")

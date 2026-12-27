@@ -6,8 +6,7 @@ extends Control
 const ROW_HEIGHT := 66.0
 const NAME_FONT_SIZE := 18
 const DETAIL_FONT_SIZE := 14
-const DETAIL_COLOR := Color(0.7, 0.75, 0.82)
-const HEADER_COLOR := Color(0.95, 0.75, 0.4)
+const DETAIL_COLOR := UiPalette.MUTED
 const SHOWN_STATS: Array[StringName] = [&"speed", &"attention"]
 
 var station_id: StringName = &""
@@ -76,16 +75,13 @@ func _refresh() -> void:
 
 
 func _make_header(text: String) -> Label:
-	var header := Label.new()
-	header.text = text
-	header.add_theme_font_size_override("font_size", DETAIL_FONT_SIZE)
-	header.add_theme_color_override("font_color", HEADER_COLOR)
-	return header
+	return UiKit.label(text, &"StrongLabel")
 
 
 func _make_row(worker: WorkerState) -> Button:
 	var button := Button.new()
 	button.name = String(worker.id()).to_pascal_case() + "Row"
+	button.theme_type_variation = &"RowButton"
 	button.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 	button.pressed.connect(_on_row_pressed.bind(worker.id()))
 	button.disabled = worker.station_id == station_id
@@ -103,7 +99,7 @@ func _make_row(worker: WorkerState) -> Button:
 	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texts.add_theme_constant_override("separation", 0)
 	line.add_child(texts)
-	texts.add_child(_make_label(worker.definition.display_name, NAME_FONT_SIZE, Color.WHITE))
+	texts.add_child(_make_label(worker.definition.display_name, NAME_FONT_SIZE, UiPalette.INK))
 	texts.add_child(_make_label(_estimates_text(worker), DETAIL_FONT_SIZE, DETAIL_COLOR))
 	var place := "Boşta"
 	if worker.station_id == station_id:

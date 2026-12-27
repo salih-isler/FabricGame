@@ -1,36 +1,70 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/components/day_transition.gd" id="1_day"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
+[ext_resource type="Script" path="res://src/ui/components/day_transition.gd" id="1_day_transition"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="2_main_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+shadow_color = Color(0.03922, 0.08627, 0.1333, 0.45)
+shadow_size = 16
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.7725, 0.2078, 0.1725, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
 
 [node name="DayTransition" type="Control"]
-theme = ExtResource("90_theme")
-layout_mode = 3
+script = ExtResource("1_day_transition")
+theme = ExtResource("2_main_theme")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("1_day")
 
-[node name="Label" type="Label" parent="."]
-layout_mode = 1
+[node name="Leaf" type="PanelContainer" parent="."]
+unique_name_in_owner = true
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -60.0
-offset_right = 300.0
-offset_bottom = 60.0
+offset_left = -115.0
+offset_top = -130.0
+offset_right = 115.0
+offset_bottom = 130.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.65, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.03, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 64
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1")
+
+[node name="Lines" type="VBoxContainer" parent="Leaf"]
+theme_override_constants/separation = 0
+
+[node name="Top" type="PanelContainer" parent="Leaf/Lines"]
+theme_override_styles/panel = SubResource("StyleBoxFlat_2")
+
+[node name="Label" type="Label" parent="Leaf/Lines/Top"]
+unique_name_in_owner = true
+theme_type_variation = &"TitleLabel"
 text = "1. gün"
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 30
+
+[node name="Number" type="Label" parent="Leaf/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"LogoLabel"
+text = "1"
+horizontal_alignment = 1
 vertical_alignment = 1
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 124

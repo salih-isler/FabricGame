@@ -1,31 +1,30 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/dialogs/people/people_dialog.gd" id="1_people"]
-[ext_resource type="PackedScene" path="res://src/ui/dialogs/confirm/confirm_dialog.tscn" id="2_confirm"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
+[ext_resource type="Script" path="res://src/ui/dialogs/people/people_dialog.gd" id="1_people_dialog"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="2_main_theme"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/people.svg" id="3_people"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/close.svg" id="4_close"]
+[ext_resource type="PackedScene" path="res://src/ui/dialogs/confirm/confirm_dialog.tscn" id="5_confirm_dialog"]
 
 [node name="PeopleDialog" type="Control"]
+script = ExtResource("1_people_dialog")
+theme = ExtResource("2_main_theme")
 visible = false
-theme = ExtResource("90_theme")
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_people")
 
 [node name="Dim" type="ColorRect" parent="."]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.5)
+color = Color(0.03922, 0.09412, 0.1412, 0.55)
 
 [node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -33,75 +32,87 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(1000, 620)
-layout_mode = 2
+theme_type_variation = &"Sheet"
+custom_minimum_size = Vector2(1080, 650)
 
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 10
+[node name="Page" type="VBoxContainer" parent="Center/Panel"]
+theme_override_constants/separation = 0
 
-[node name="Content" type="VBoxContainer" parent="Center/Panel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 8
+[node name="Band" type="PanelContainer" parent="Center/Panel/Page"]
+theme_type_variation = &"BandPeople"
 
-[node name="Title" type="Label" parent="Center/Panel/Margin/Content"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
+[node name="Header" type="HBoxContainer" parent="Center/Panel/Page/Band"]
+theme_override_constants/separation = 12
+
+[node name="Mark" type="TextureRect" parent="Center/Panel/Page/Band/Header"]
+custom_minimum_size = Vector2(30, 30)
+modulate = Color(0.0902, 0.1882, 0.2902, 1)
+mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("3_people")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Center/Panel/Page/Band/Header"]
+theme_type_variation = &"TitleLabel"
 text = "İnsan kaynakları"
+size_flags_horizontal = 3
+clip_text = true
 
-[node name="Tabs" type="TabContainer" parent="Center/Panel/Margin/Content"]
+[node name="CloseButton" type="Button" parent="Center/Panel/Page/Band/Header"]
 unique_name_in_owner = true
-layout_mode = 2
+custom_minimum_size = Vector2(50, 46)
+text = ""
+icon = ExtResource("4_close")
+icon_alignment = 1
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel/Page"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+size_flags_vertical = 3
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel/Page/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Tabs" type="TabContainer" parent="Center/Panel/Page/Margin/Content"]
+unique_name_in_owner = true
 size_flags_vertical = 3
 current_tab = 0
 
-[node name="Başvurular" type="HBoxContainer" parent="Center/Panel/Margin/Content/Tabs"]
-layout_mode = 2
-theme_override_constants/separation = 12
+[node name="Başvurular" type="HBoxContainer" parent="Center/Panel/Page/Margin/Content/Tabs"]
+theme_override_constants/separation = 18
 metadata/_tab_index = 0
 
-[node name="ListScroll" type="ScrollContainer" parent="Center/Panel/Margin/Content/Tabs/Başvurular"]
-custom_minimum_size = Vector2(270, 0)
-layout_mode = 2
+[node name="ListScroll" type="ScrollContainer" parent="Center/Panel/Page/Margin/Content/Tabs/Başvurular"]
+custom_minimum_size = Vector2(290, 0)
 horizontal_scroll_mode = 0
 
-[node name="CandidateList" type="VBoxContainer" parent="Center/Panel/Margin/Content/Tabs/Başvurular/ListScroll"]
+[node name="CandidateList" type="VBoxContainer" parent="Center/Panel/Page/Margin/Content/Tabs/Başvurular/ListScroll"]
 unique_name_in_owner = true
-layout_mode = 2
 theme_override_constants/separation = 6
+size_flags_horizontal = 3
 
-[node name="DetailScroll" type="ScrollContainer" parent="Center/Panel/Margin/Content/Tabs/Başvurular"]
-layout_mode = 2
+[node name="DetailScroll" type="ScrollContainer" parent="Center/Panel/Page/Margin/Content/Tabs/Başvurular"]
 size_flags_horizontal = 3
 horizontal_scroll_mode = 0
 
-[node name="Detail" type="VBoxContainer" parent="Center/Panel/Margin/Content/Tabs/Başvurular/DetailScroll"]
+[node name="Detail" type="VBoxContainer" parent="Center/Panel/Page/Margin/Content/Tabs/Başvurular/DetailScroll"]
 unique_name_in_owner = true
-layout_mode = 2
+theme_override_constants/separation = 10
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
 
-[node name="Personel" type="ScrollContainer" parent="Center/Panel/Margin/Content/Tabs"]
-visible = false
-layout_mode = 2
+[node name="Personel" type="ScrollContainer" parent="Center/Panel/Page/Margin/Content/Tabs"]
 horizontal_scroll_mode = 0
+visible = false
 metadata/_tab_index = 1
 
-[node name="StaffList" type="VBoxContainer" parent="Center/Panel/Margin/Content/Tabs/Personel"]
+[node name="StaffList" type="VBoxContainer" parent="Center/Panel/Page/Margin/Content/Tabs/Personel"]
 unique_name_in_owner = true
-layout_mode = 2
+theme_override_constants/separation = 8
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
 
-[node name="CloseButton" type="Button" parent="Center/Panel/Margin/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-text = "Kapat"
-
-[node name="ConfirmDialog" parent="." instance=ExtResource("2_confirm")]
+[node name="ConfirmDialog" parent="." instance=ExtResource("5_confirm_dialog")]
 unique_name_in_owner = true
 layout_mode = 1

@@ -6,6 +6,8 @@ extends Node2D
 const DAY_END_DELAY := 2.2
 ## Tezgah penceresinin çekmece adı; menüde düğmesi yoktur, tezgaha dokununca açılır.
 const STATION_DRAWER := "station"
+## Üst çubuk ve altındaki metrenin yüksekliği.
+const HUD_HEIGHT := 88.0
 
 @onready var _workshop: Workshop = $Workshop
 @onready var _camera: WorkshopCamera = $WorkshopCamera
@@ -59,6 +61,7 @@ func _build(session: GameSession) -> void:
 	session.day_closed.connect(_workshop.ship)
 	_day_light.bind(session.time)
 	_day_transition.bind(session.time)
+	_camera.top_inset = HUD_HEIGHT
 	_camera.set_bounds(_workshop.get_bounds_rect())
 	_camera.fit_to(_workshop.get_world_rect())
 
@@ -158,6 +161,10 @@ func _setup_side_menu() -> void:
 		"roster": "Çalışanlar",
 	}
 	_side_menu.setup(panels, titles)
+	var economy := Game.session.economy
+	var show_count := func() -> void: _side_menu.set_badge("orders", economy.offers.size())
+	economy.offers_changed.connect(show_count)
+	show_count.call()
 
 
 ## Atölyede bir işçi seçilince Çalışanlar çekmecesi açılır (değer tahminleri orada).

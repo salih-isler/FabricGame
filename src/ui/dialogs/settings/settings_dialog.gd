@@ -28,10 +28,18 @@ func open() -> void:
 	_master.set_value_no_signal(_settings.master_volume * 100.0)
 	_music.set_value_no_signal(_settings.music_volume * 100.0)
 	_sfx.set_value_no_signal(_settings.sfx_volume * 100.0)
+	_show_values()
 	UiAnim.open(self)
 
 
+func _show_values() -> void:
+	%MasterValue.text = str(roundi(_master.value))
+	%MusicValue.text = str(roundi(_music.value))
+	%SfxValue.text = str(roundi(_sfx.value))
+
+
 func _on_slider_changed() -> void:
+	_show_values()
 	_settings.set_volumes(_master.value / 100.0, _music.value / 100.0, _sfx.value / 100.0)
 
 

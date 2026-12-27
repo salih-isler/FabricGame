@@ -53,7 +53,7 @@ func _show_current() -> void:
 		UiAnim.close(self)
 		return
 	_chosen = -1
-	_portrait.set_speaker(event.speaker, event.portrait_color)
+	_show_portrait(event)
 	_speaker.text = event.speaker
 	_title.text = event.title
 	_body.text = event.text
@@ -65,6 +65,9 @@ func _show_current() -> void:
 		var button := Button.new()
 		button.name = "Choice%d" % index
 		button.text = choice.text
+		button.theme_type_variation = &"ChoiceButton"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.custom_minimum_size = Vector2(0, 54)
 		button.add_theme_font_size_override("font_size", CHOICE_FONT_SIZE)
 		button.disabled = not _session.is_choice_available(choice)
@@ -73,6 +76,15 @@ func _show_current() -> void:
 	_choices.show()
 	_result_box.hide()
 	UiAnim.open(self)
+
+
+## Konuşan atölyeden biriyse kendi yüzüyle görünür.
+func _show_portrait(event: EventDef) -> void:
+	for worker in _session.data.workers.values():
+		if worker.display_name == event.speaker:
+			_portrait.set_worker(worker)
+			return
+	_portrait.set_speaker(event.speaker, event.portrait_color)
 
 
 func _on_choice_pressed(index: int) -> void:

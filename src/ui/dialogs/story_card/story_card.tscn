@@ -1,31 +1,39 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/dialogs/story_card/story_card.gd" id="1_card"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
-[ext_resource type="Script" path="res://src/ui/components/portrait.gd" id="2_portrait"]
+[ext_resource type="Script" path="res://src/ui/dialogs/story_card/story_card.gd" id="1_story_card"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="2_main_theme"]
+[ext_resource type="Script" path="res://src/ui/components/portrait.gd" id="3_portrait"]
+[ext_resource type="Script" path="res://src/ui/components/icon_button.gd" id="4_icon_button"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/arrow.svg" id="5_arrow"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+content_margin_left = 22.0
+content_margin_top = 24.0
+content_margin_right = 22.0
+content_margin_bottom = 22.0
+bg_color = Color(0.8627, 0.902, 0.9176, 1)
+corner_radius_top_left = 5
+corner_radius_bottom_left = 5
 
 [node name="StoryCard" type="Control"]
+script = ExtResource("1_story_card")
+theme = ExtResource("2_main_theme")
 visible = false
-theme = ExtResource("90_theme")
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_card")
 
 [node name="Dim" type="ColorRect" parent="."]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.02, 0.03, 0.6)
+color = Color(0.03922, 0.09412, 0.1412, 0.62)
 
 [node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -33,80 +41,80 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Card" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(640, 0)
-layout_mode = 2
+theme_type_variation = &"Sheet"
+custom_minimum_size = Vector2(780, 0)
 
-[node name="Margin" type="MarginContainer" parent="Center/Card"]
-layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 18
+[node name="Page" type="HBoxContainer" parent="Center/Card"]
+theme_override_constants/separation = 0
 
-[node name="Content" type="VBoxContainer" parent="Center/Card/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 12
+[node name="Side" type="PanelContainer" parent="Center/Card/Page"]
+theme_override_styles/panel = SubResource("StyleBoxFlat_1")
 
-[node name="Header" type="HBoxContainer" parent="Center/Card/Margin/Content"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Portrait" type="Control" parent="Center/Card/Margin/Content/Header"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 72)
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("2_portrait")
-
-[node name="Names" type="VBoxContainer" parent="Center/Card/Margin/Content/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-alignment = 1
-
-[node name="Speaker" type="Label" parent="Center/Card/Margin/Content/Header/Names"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.75, 0.4, 1)
-theme_override_font_sizes/font_size = 17
-text = "Konuşan"
-
-[node name="Title" type="Label" parent="Center/Card/Margin/Content/Header/Names"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Başlık"
-
-[node name="Body" type="Label" parent="Center/Card/Margin/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(596, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Metin"
-autowrap_mode = 3
-
-[node name="Choices" type="VBoxContainer" parent="Center/Card/Margin/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="ResultBox" type="VBoxContainer" parent="Center/Card/Margin/Content"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
+[node name="Lines" type="VBoxContainer" parent="Center/Card/Page/Side"]
 theme_override_constants/separation = 10
 
-[node name="Result" type="Label" parent="Center/Card/Margin/Content/ResultBox"]
+[node name="Portrait" type="Control" parent="Center/Card/Page/Side/Lines"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(596, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.84, 0.9, 1)
-theme_override_font_sizes/font_size = 18
-text = "Sonuç"
-autowrap_mode = 3
+script = ExtResource("3_portrait")
+custom_minimum_size = Vector2(150, 176)
+mouse_filter = 2
 
-[node name="ContinueButton" type="Button" parent="Center/Card/Margin/Content/ResultBox"]
-theme_type_variation = &"ConfirmButton"
+[node name="Speaker" type="Label" parent="Center/Card/Page/Side/Lines"]
 unique_name_in_owner = true
+theme_type_variation = &"HeadLabel"
+text = "Konuşan"
+horizontal_alignment = 1
+autowrap_mode = 3
+custom_minimum_size = Vector2(150, 0)
+theme_override_font_sizes/font_size = 19
+
+[node name="Margin" type="MarginContainer" parent="Center/Card/Page"]
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 24
+
+[node name="Content" type="VBoxContainer" parent="Center/Card/Page/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Card/Page/Margin/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"TitleLabel"
+text = "Başlık"
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 30
+
+[node name="Body" type="Label" parent="Center/Card/Page/Margin/Content"]
+unique_name_in_owner = true
+text = "Metin"
+custom_minimum_size = Vector2(520, 0)
+autowrap_mode = 3
+theme_override_constants/line_spacing = 5
+theme_override_font_sizes/font_size = 19
+
+[node name="Rule" type="HSeparator" parent="Center/Card/Page/Margin/Content"]
+
+[node name="Choices" type="VBoxContainer" parent="Center/Card/Page/Margin/Content"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="ResultBox" type="VBoxContainer" parent="Center/Card/Page/Margin/Content"]
+unique_name_in_owner = true
+theme_override_constants/separation = 14
+visible = false
+
+[node name="Result" type="Label" parent="Center/Card/Page/Margin/Content/ResultBox"]
+unique_name_in_owner = true
+text = "Sonuç"
+custom_minimum_size = Vector2(520, 0)
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.3098, 0.4078, 0.4667, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="ContinueButton" type="Button" parent="Center/Card/Page/Margin/Content/ResultBox"]
+unique_name_in_owner = true
+script = ExtResource("4_icon_button")
+theme_type_variation = &"ConfirmButton"
 custom_minimum_size = Vector2(0, 54)
-layout_mode = 2
 text = "Devam"
+glyph = ExtResource("5_arrow")

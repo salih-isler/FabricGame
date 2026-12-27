@@ -7,7 +7,7 @@ const FADE_SECONDS := 0.25
 
 var _tween: Tween
 
-@onready var _label: Label = $Label
+@onready var _label: Label = %Label
 
 
 func _ready() -> void:

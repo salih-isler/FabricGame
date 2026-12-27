@@ -1,58 +1,114 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/hud/orders_panel.gd" id="1_orders"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
+[ext_resource type="Script" path="res://src/ui/hud/orders_panel.gd" id="1_orders_panel"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="2_main_theme"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/orders.svg" id="3_orders"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/star.svg" id="4_star"]
+[ext_resource type="Script" path="res://src/ui/components/icon_button.gd" id="5_icon_button"]
 
 [node name="OrdersPanel" type="MarginContainer"]
-theme = ExtResource("90_theme")
-offset_top = 84.0
-offset_right = 300.0
-offset_bottom = 400.0
+script = ExtResource("1_orders_panel")
+theme = ExtResource("2_main_theme")
+visible = true
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = 100.0
+offset_right = -100.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 12
-script = ExtResource("1_orders")
 
 [node name="Panel" type="PanelContainer" parent="."]
-layout_mode = 2
+theme_type_variation = &"Drawer"
 size_flags_vertical = 0
-mouse_filter = 2
 
-[node name="Content" type="VBoxContainer" parent="Panel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
+[node name="Page" type="VBoxContainer" parent="Panel"]
+theme_override_constants/separation = 0
 
-[node name="Title" type="Label" parent="Panel/Content"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
+[node name="Band" type="PanelContainer" parent="Panel/Page"]
+theme_type_variation = &"BandOrders"
+
+[node name="Header" type="HBoxContainer" parent="Panel/Page/Band"]
+theme_override_constants/separation = 12
+
+[node name="Mark" type="TextureRect" parent="Panel/Page/Band/Header"]
+custom_minimum_size = Vector2(30, 30)
+modulate = Color(0.0902, 0.1882, 0.2902, 1)
+mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("3_orders")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Panel/Page/Band/Header"]
+theme_type_variation = &"TitleLabel"
 text = "Siparişler"
+size_flags_horizontal = 3
+clip_text = true
 
-[node name="EmptyLabel" type="Label" parent="Panel/Content"]
+[node name="Margin" type="MarginContainer" parent="Panel/Page"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="Content" type="VBoxContainer" parent="Panel/Page/Margin"]
+theme_override_constants/separation = 10
+
+[node name="EmptyLabel" type="Label" parent="Panel/Page/Margin/Content"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.73, 0.8, 1)
-theme_override_font_sizes/font_size = 15
+theme_type_variation = &"NoteLabel"
 text = "Kabul edilmiş sipariş yok"
-
-[node name="Lines" type="VBoxContainer" parent="Panel/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="OffersButton" type="Button" parent="Panel/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Teklifler (0)"
-
-[node name="EffectsLabel" type="Label" parent="Panel/Content"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(270, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 15
-text = "Etkiler"
 autowrap_mode = 3
+custom_minimum_size = Vector2(300, 0)
+theme_override_font_sizes/font_size = 16
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Page/Margin/Content"]
+unique_name_in_owner = true
+horizontal_scroll_mode = 0
+
+[node name="Lines" type="VBoxContainer" parent="Panel/Page/Margin/Content/Scroll"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+size_flags_horizontal = 3
+
+[node name="EffectsLabel" type="Label" parent="Panel/Page/Margin/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"NoteLabel"
+text = "Etkiler"
+visible = false
+custom_minimum_size = Vector2(300, 0)
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+
+[node name="Reputation" type="HBoxContainer" parent="Panel/Page/Margin/Content"]
+theme_override_constants/separation = 8
+
+[node name="Star" type="TextureRect" parent="Panel/Page/Margin/Content/Reputation"]
+custom_minimum_size = Vector2(24, 24)
+modulate = Color(0.8784, 0.6588, 0, 1)
+mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("4_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ReputationTitle" type="Label" parent="Panel/Page/Margin/Content/Reputation"]
+text = "İtibar"
+size_flags_horizontal = 3
+
+[node name="ReputationValue" type="Label" parent="Panel/Page/Margin/Content/Reputation"]
+unique_name_in_owner = true
+theme_type_variation = &"FigureLabel"
+text = "50"
+
+[node name="OffersButton" type="Button" parent="Panel/Page/Margin/Content"]
+unique_name_in_owner = true
+script = ExtResource("5_icon_button")
+custom_minimum_size = Vector2(0, 50)
+text = "Teklifler"
+glyph = ExtResource("3_orders")

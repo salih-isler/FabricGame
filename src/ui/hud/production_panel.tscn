@@ -1,95 +1,171 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/hud/production_panel.gd" id="1_panel"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
+[ext_resource type="Script" path="res://src/ui/hud/production_panel.gd" id="1_production_panel"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="2_main_theme"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/production.svg" id="3_production"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/clock.svg" id="4_clock"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/stock.svg" id="5_stock"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/defect.svg" id="6_defect"]
 
 [node name="ProductionPanel" type="MarginContainer"]
-theme = ExtResource("90_theme")
-anchors_preset = 2
-anchor_top = 1.0
+script = ExtResource("1_production_panel")
+theme = ExtResource("2_main_theme")
+visible = true
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -118.0
-offset_right = 600.0
-grow_vertical = 0
+offset_left = -460.0
+offset_top = 100.0
+offset_right = -100.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_bottom = 12
-script = ExtResource("1_panel")
 
 [node name="Panel" type="PanelContainer" parent="."]
-layout_mode = 2
-mouse_filter = 2
+theme_type_variation = &"Drawer"
+size_flags_vertical = 0
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
+[node name="Page" type="VBoxContainer" parent="Panel"]
+theme_override_constants/separation = 0
 
-[node name="Row" type="VBoxContainer" parent="Panel/Margin"]
-layout_mode = 2
-mouse_filter = 2
+[node name="Band" type="PanelContainer" parent="Panel/Page"]
+theme_type_variation = &"BandProduction"
+
+[node name="Header" type="HBoxContainer" parent="Panel/Page/Band"]
 theme_override_constants/separation = 12
 
-[node name="ProductButtons" type="HFlowContainer" parent="Panel/Margin/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-size_flags_horizontal = 3
+[node name="Mark" type="TextureRect" parent="Panel/Page/Band/Header"]
+custom_minimum_size = Vector2(30, 30)
+modulate = Color(0.0902, 0.1882, 0.2902, 1)
 mouse_filter = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+size_flags_vertical = 4
+texture = ExtResource("3_production")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Counts" type="VBoxContainer" parent="Panel/Margin/Row"]
-layout_mode = 2
-mouse_filter = 2
+[node name="Title" type="Label" parent="Panel/Page/Band/Header"]
+theme_type_variation = &"TitleLabel"
+text = "Üretim"
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="Margin" type="MarginContainer" parent="Panel/Page"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="Content" type="VBoxContainer" parent="Panel/Page/Margin"]
+theme_override_constants/separation = 10
+
+[node name="Counts" type="HBoxContainer" parent="Panel/Page/Margin/Content"]
+theme_override_constants/separation = 8
+
+[node name="InProgress" type="PanelContainer" parent="Panel/Page/Margin/Content/Counts"]
+theme_type_variation = &"Inset"
+size_flags_horizontal = 3
+
+[node name="Lines" type="VBoxContainer" parent="Panel/Page/Margin/Content/Counts/InProgress"]
+theme_override_constants/separation = 0
+
+[node name="Top" type="HBoxContainer" parent="Panel/Page/Margin/Content/Counts/InProgress/Lines"]
+theme_override_constants/separation = 6
 alignment = 1
 
-[node name="InProgressRow" type="HBoxContainer" parent="Panel/Margin/Row/Counts"]
-layout_mode = 2
+[node name="Mark" type="TextureRect" parent="Panel/Page/Margin/Content/Counts/InProgress/Lines/Top"]
+custom_minimum_size = Vector2(20, 20)
+modulate = Color(0.1216, 0.3725, 0.6, 1)
 mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("4_clock")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="InProgressTitle" type="Label" parent="Panel/Margin/Row/Counts/InProgressRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Üretimde:"
-
-[node name="InProgressValue" type="Label" parent="Panel/Margin/Row/Counts/InProgressRow"]
+[node name="InProgressValue" type="Label" parent="Panel/Page/Margin/Content/Counts/InProgress/Lines/Top"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"FigureLabel"
 text = "0"
+theme_override_font_sizes/font_size = 24
 
-[node name="FinishedRow" type="HBoxContainer" parent="Panel/Margin/Row/Counts"]
-layout_mode = 2
+[node name="Name" type="Label" parent="Panel/Page/Margin/Content/Counts/InProgress/Lines"]
+theme_type_variation = &"NoteLabel"
+text = "üretimde"
+horizontal_alignment = 1
+
+[node name="Finished" type="PanelContainer" parent="Panel/Page/Margin/Content/Counts"]
+theme_type_variation = &"Inset"
+size_flags_horizontal = 3
+
+[node name="Lines" type="VBoxContainer" parent="Panel/Page/Margin/Content/Counts/Finished"]
+theme_override_constants/separation = 0
+
+[node name="Top" type="HBoxContainer" parent="Panel/Page/Margin/Content/Counts/Finished/Lines"]
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Mark" type="TextureRect" parent="Panel/Page/Margin/Content/Counts/Finished/Lines/Top"]
+custom_minimum_size = Vector2(20, 20)
+modulate = Color(0.1216, 0.498, 0.2863, 1)
 mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("5_stock")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="FinishedTitle" type="Label" parent="Panel/Margin/Row/Counts/FinishedRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Stok:"
-
-[node name="FinishedValue" type="Label" parent="Panel/Margin/Row/Counts/FinishedRow"]
+[node name="FinishedValue" type="Label" parent="Panel/Page/Margin/Content/Counts/Finished/Lines/Top"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"FigureLabel"
 text = "0"
+theme_override_font_sizes/font_size = 24
 
-[node name="RejectedRow" type="HBoxContainer" parent="Panel/Margin/Row/Counts"]
-layout_mode = 2
+[node name="Name" type="Label" parent="Panel/Page/Margin/Content/Counts/Finished/Lines"]
+theme_type_variation = &"NoteLabel"
+text = "stokta"
+horizontal_alignment = 1
+
+[node name="Rejected" type="PanelContainer" parent="Panel/Page/Margin/Content/Counts"]
+theme_type_variation = &"Inset"
+size_flags_horizontal = 3
+
+[node name="Lines" type="VBoxContainer" parent="Panel/Page/Margin/Content/Counts/Rejected"]
+theme_override_constants/separation = 0
+
+[node name="Top" type="HBoxContainer" parent="Panel/Page/Margin/Content/Counts/Rejected/Lines"]
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Mark" type="TextureRect" parent="Panel/Page/Margin/Content/Counts/Rejected/Lines/Top"]
+custom_minimum_size = Vector2(20, 20)
+modulate = Color(0.7725, 0.2078, 0.1725, 1)
 mouse_filter = 2
+size_flags_vertical = 4
+texture = ExtResource("6_defect")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="RejectedTitle" type="Label" parent="Panel/Margin/Row/Counts/RejectedRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.55, 0.45, 1)
-theme_override_font_sizes/font_size = 18
-text = "Hatalı:"
-
-[node name="RejectedValue" type="Label" parent="Panel/Margin/Row/Counts/RejectedRow"]
+[node name="RejectedValue" type="Label" parent="Panel/Page/Margin/Content/Counts/Rejected/Lines/Top"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.55, 0.45, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"FigureLabel"
 text = "0"
+theme_override_font_sizes/font_size = 24
+
+[node name="Name" type="Label" parent="Panel/Page/Margin/Content/Counts/Rejected/Lines"]
+theme_type_variation = &"NoteLabel"
+text = "hatalı"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Panel/Page/Margin/Content"]
+theme_type_variation = &"NoteLabel"
+text = "Dokun: malzemesi alınır, üretime girer"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Page/Margin/Content"]
+unique_name_in_owner = true
+horizontal_scroll_mode = 0
+
+[node name="ProductButtons" type="HFlowContainer" parent="Panel/Page/Margin/Content/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8

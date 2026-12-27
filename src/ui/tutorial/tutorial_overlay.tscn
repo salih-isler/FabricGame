@@ -1,62 +1,76 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/tutorial/tutorial_overlay.gd" id="1_tutorial"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
+[ext_resource type="Script" path="res://src/ui/tutorial/tutorial_overlay.gd" id="1_tutorial_overlay"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="2_main_theme"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/check.svg" id="3_check"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.9608, 0.7725, 0.09412, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
 
 [node name="TutorialOverlay" type="Control"]
+script = ExtResource("1_tutorial_overlay")
+theme = ExtResource("2_main_theme")
 visible = false
-theme = ExtResource("90_theme")
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("1_tutorial")
 
 [node name="Panel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
-layout_mode = 1
+theme_type_variation = &"Ink"
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -130.0
-offset_right = 620.0
+offset_top = -110.0
+offset_right = 640.0
 offset_bottom = -16.0
 grow_vertical = 0
 
 [node name="Row" type="HBoxContainer" parent="Panel"]
-layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
-[node name="Progress" type="Label" parent="Panel/Row"]
+[node name="Step" type="PanelContainer" parent="Panel/Row"]
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_1")
+
+[node name="Progress" type="Label" parent="Panel/Row/Step"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"HeadLabel"
 text = "1/9"
+theme_override_font_sizes/font_size = 19
 
 [node name="Text" type="Label" parent="Panel/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
 text = "Öğretici"
+custom_minimum_size = Vector2(380, 0)
+size_flags_horizontal = 3
 autowrap_mode = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
 
 [node name="SkipButton" type="Button" parent="Panel/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 44)
-layout_mode = 2
+custom_minimum_size = Vector2(80, 46)
 text = "Atla"
+size_flags_vertical = 4
 
 [node name="OkButton" type="Button" parent="Panel/Row"]
-theme_type_variation = &"ConfirmButton"
 unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(90, 44)
-layout_mode = 2
+theme_type_variation = &"ConfirmButton"
+custom_minimum_size = Vector2(110, 46)
 text = "Tamam"
+visible = false
+size_flags_vertical = 4
+icon = ExtResource("3_check")

@@ -6,12 +6,18 @@ extends Control
 
 signal tab_changed(key: String)
 
-const TAB_WIDTH := 118.0
+const TAB_WIDTH := 100.0
+const TAB_HEIGHT := 84.0
 const DRAWER_WIDTH := 360.0
-const TOP_MARGIN := 84.0
+const TOP_MARGIN := 100.0
 const EDGE_MARGIN := 12.0
 const SLIDE_DISTANCE := 40.0
 const SLIDE_SECONDS := 0.18
+const ICONS: Dictionary[String, String] = {
+	"orders": "orders",
+	"production": "production",
+	"roster": "roster",
+}
 
 var current := ""
 var _panels: Dictionary[String, Control] = {}
@@ -31,9 +37,13 @@ func setup(panels: Dictionary[String, Control], titles: Dictionary[String, Strin
 		var button := Button.new()
 		button.name = key.to_pascal_case() + "Tab"
 		button.text = titles[key]
+		button.theme_type_variation = &"SideTab"
+		button.icon = UiKit.icon_texture(ICONS.get(key, "orders"))
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		button.toggle_mode = true
-		button.custom_minimum_size = Vector2(TAB_WIDTH - EDGE_MARGIN, 64)
-		button.add_theme_font_size_override("font_size", 17)
+		button.custom_minimum_size = Vector2(TAB_WIDTH, TAB_HEIGHT)
+		button.add_theme_font_size_override("font_size", 16)
 		button.pressed.connect(toggle.bind(key))
 		_tabs.add_child(button)
 		_buttons[key] = button
@@ -89,6 +99,26 @@ func is_open(key: String) -> bool:
 
 func tab_button(key: String) -> Button:
 	return _buttons.get(key)
+
+
+## Sekmenin köşesinde bekleyen iş sayısı; sıfırsa görünmez.
+func set_badge(key: String, count: int) -> void:
+	var button := tab_button(key)
+	var badge := button.get_node_or_null("Badge") as Label
+	if badge == null:
+		badge = UiKit.label("", &"StrongLabel", Color.WHITE)
+		badge.name = "Badge"
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var box := StyleBoxFlat.new()
+		box.bg_color = UiPalette.BAD
+		box.set_corner_radius_all(3)
+		box.content_margin_left = 7.0
+		box.content_margin_right = 7.0
+		badge.add_theme_stylebox_override("normal", box)
+		badge.position = Vector2(6, 6)
+		button.add_child(badge)
+	badge.text = str(count)
+	badge.visible = count > 0
 
 
 ## Panel çekmece alanını doldurur: sekme çubuğunun solunda, üst çubuğun altında.

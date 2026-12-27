@@ -1,89 +1,122 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/ui/hud/station_panel.gd" id="1_station"]
-[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
+[ext_resource type="Script" path="res://src/ui/hud/station_panel.gd" id="1_station_panel"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="2_main_theme"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/close.svg" id="3_close"]
+[ext_resource type="Script" path="res://src/ui/components/sprite_picture.gd" id="4_sprite_picture"]
+[ext_resource type="Script" path="res://src/ui/components/icon_button.gd" id="5_icon_button"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icons/move.svg" id="6_move"]
 
 [node name="StationPanel" type="MarginContainer"]
+script = ExtResource("1_station_panel")
+theme = ExtResource("2_main_theme")
 visible = false
-theme = ExtResource("90_theme")
 anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -478.0
-offset_top = 84.0
-offset_right = -118.0
+offset_left = -460.0
+offset_top = 100.0
+offset_right = -100.0
 offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_right = 12
-script = ExtResource("1_station")
 
 [node name="Panel" type="PanelContainer" parent="."]
-layout_mode = 2
+theme_type_variation = &"Drawer"
 size_flags_vertical = 0
 
-[node name="Content" type="VBoxContainer" parent="Panel"]
-layout_mode = 2
-theme_override_constants/separation = 10
+[node name="Page" type="VBoxContainer" parent="Panel"]
+theme_override_constants/separation = 0
 
-[node name="Header" type="HBoxContainer" parent="Panel/Content"]
-layout_mode = 2
+[node name="Band" type="PanelContainer" parent="Panel/Page"]
+theme_type_variation = &"BandSteel"
 
-[node name="Title" type="Label" parent="Panel/Content/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-text = "Tezgah"
-
-[node name="CloseButton" type="Button" parent="Panel/Content/Header"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-text = "×"
-
-[node name="Status" type="Label" parent="Panel/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.75, 0.4, 1)
-theme_override_font_sizes/font_size = 16
-text = "Durum"
-clip_text = true
-
-[node name="Separator" type="HSeparator" parent="Panel/Content"]
-layout_mode = 2
-
-[node name="FeaturesScroll" type="ScrollContainer" parent="Panel/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_scroll_mode = 0
-
-[node name="Features" type="GridContainer" parent="Panel/Content/FeaturesScroll"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 8
-columns = 2
-
-[node name="Separator2" type="HSeparator" parent="Panel/Content"]
-layout_mode = 2
-
-[node name="SlotsTitle" type="Label" parent="Panel/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Çalışanlar"
-
-[node name="Slots" type="HBoxContainer" parent="Panel/Content"]
-unique_name_in_owner = true
-layout_mode = 2
+[node name="Header" type="HBoxContainer" parent="Panel/Page/Band"]
 theme_override_constants/separation = 12
 
-[node name="MoveButton" type="Button" parent="Panel/Content"]
+[node name="Title" type="Label" parent="Panel/Page/Band/Header"]
 unique_name_in_owner = true
+theme_type_variation = &"TitleLabel"
+text = "Tezgah"
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="CloseButton" type="Button" parent="Panel/Page/Band/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 46)
+text = ""
+icon = ExtResource("3_close")
+icon_alignment = 1
+
+[node name="Margin" type="MarginContainer" parent="Panel/Page"]
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="Content" type="VBoxContainer" parent="Panel/Page/Margin"]
+theme_override_constants/separation = 10
+
+[node name="State" type="HBoxContainer" parent="Panel/Page/Margin/Content"]
+theme_override_constants/separation = 10
+
+[node name="Picture" type="Control" parent="Panel/Page/Margin/Content/State"]
+unique_name_in_owner = true
+script = ExtResource("4_sprite_picture")
+custom_minimum_size = Vector2(124, 86)
+
+[node name="Lines" type="VBoxContainer" parent="Panel/Page/Margin/Content/State"]
+theme_override_constants/separation = 5
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Status" type="Label" parent="Panel/Page/Margin/Content/State/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"StrongLabel"
+text = "Durum"
+clip_text = true
+size_flags_horizontal = 3
+
+[node name="Progress" type="ProgressBar" parent="Panel/Page/Margin/Content/State/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+show_percentage = false
+
+[node name="Queue" type="Label" parent="Panel/Page/Margin/Content/State/Lines"]
+unique_name_in_owner = true
+theme_type_variation = &"NoteLabel"
+text = "Sırada 0"
+clip_text = true
+
+[node name="Separator" type="HSeparator" parent="Panel/Page/Margin/Content"]
+
+[node name="FeaturesScroll" type="ScrollContainer" parent="Panel/Page/Margin/Content"]
+unique_name_in_owner = true
+horizontal_scroll_mode = 0
+
+[node name="Features" type="GridContainer" parent="Panel/Page/Margin/Content/FeaturesScroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="Separator2" type="HSeparator" parent="Panel/Page/Margin/Content"]
+
+[node name="SlotsTitle" type="Label" parent="Panel/Page/Margin/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"StrongLabel"
+text = "Çalışanlar"
+
+[node name="Slots" type="HBoxContainer" parent="Panel/Page/Margin/Content"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+
+[node name="MoveButton" type="Button" parent="Panel/Page/Margin/Content"]
+unique_name_in_owner = true
+script = ExtResource("5_icon_button")
 custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
 text = "Tezgahı taşı"
+glyph = ExtResource("6_move")

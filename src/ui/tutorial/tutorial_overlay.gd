@@ -6,7 +6,7 @@ extends Control
 
 signal finished
 
-const FRAME_COLOR := Color(1.0, 0.82, 0.3)
+const FRAME_COLOR := UiPalette.TAPE
 const FRAME_PADDING := 6.0
 
 var step := 0
@@ -105,7 +105,8 @@ func _draw() -> void:
 	var rect := target.get_global_rect().grow(FRAME_PADDING)
 	rect.position -= get_global_rect().position
 	var pulse := 0.6 + 0.4 * sin(_time * 5.0)
-	draw_rect(rect, Color(FRAME_COLOR, pulse), false, 4.0)
+	draw_rect(rect, Color(UiPalette.INK, pulse), false, 9.0)
+	draw_rect(rect, Color(FRAME_COLOR, pulse), false, 5.0)
 
 
 func _current_target() -> Control:

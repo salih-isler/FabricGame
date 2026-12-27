@@ -7,9 +7,10 @@ extends MarginContainer
 
 signal worker_selected(worker_id: StringName)
 
-const CARD_MIN_SIZE := Vector2(230, 58)
-const CARD_FONT_SIZE := 16
+const CARD_MIN_SIZE := Vector2(230, 60)
+const CARD_FONT_SIZE := 15
 const DETAIL_FONT_SIZE := 15
+const FACE_SIZE := Vector2(48, 48)
 const STAT_NAMES: Dictionary[StringName, String] = {
 	&"speed": "Hız",
 	&"attention": "Dikkat",
@@ -44,6 +45,8 @@ func _ready() -> void:
 		value.custom_minimum_size = Vector2(52, 0)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.add_theme_font_size_override("font_size", DETAIL_FONT_SIZE)
+		# Değer ikonları değer adlarıyla aynı adı taşır.
+		_stats_grid.add_child(UiKit.icon(String(stat), 18, UiPalette.MUTED))
 		_stats_grid.add_child(name_label)
 		_stats_grid.add_child(bar)
 		_stats_grid.add_child(value)
@@ -77,12 +80,24 @@ func _rebuild_cards() -> void:
 		card.name = String(worker.id()).to_pascal_case() + "Card"
 		card.toggle_mode = true
 		card.custom_minimum_size = CARD_MIN_SIZE
+		card.theme_type_variation = &"RowButton"
 		card.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		card.add_child(RosterPanel.make_face(worker.definition, FACE_SIZE))
 		card.add_theme_font_size_override("font_size", CARD_FONT_SIZE)
 		card.pressed.connect(_on_card_pressed.bind(worker.id()))
 		_cards_box.add_child(card)
 		_cards[worker.id()] = card
 	_refresh()
+
+
+## Satır düğmesinin soluna konan yüz.
+static func make_face(definition: WorkerDef, side: Vector2) -> WorkerFace:
+	var face := WorkerFace.new()
+	face.set_worker(definition)
+	face.custom_minimum_size = side
+	face.size = side
+	face.position = Vector2(9, 5)
+	return face
 
 
 func set_selected(worker_id: StringName) -> void:

@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://src/ui/hud/machine_slots.gd" id="27_slots"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/station_panel.tscn" id="28_station"]
 [ext_resource type="PackedScene" path="res://src/ui/dialogs/worker_picker/worker_picker_dialog.tscn" id="29_picker"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -73,13 +74,14 @@ script = ExtResource("23_popups")
 [node name="SideMenu" parent="UI" instance=ExtResource("24_side_menu")]
 
 [node name="MachineSlots" type="VBoxContainer" parent="UI"]
+theme = ExtResource("90_theme")
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -118.0
-offset_top = 310.0
-offset_right = -12.0
-offset_bottom = 600.0
+offset_left = -106.0
+offset_top = 374.0
+offset_right = 0.0
+offset_bottom = 712.0
 grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("27_slots")

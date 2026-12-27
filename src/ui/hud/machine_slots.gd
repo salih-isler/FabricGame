@@ -11,8 +11,8 @@ signal slot_tapped(type_id: StringName)
 
 ## Parmak bu kadar pikselden fazla kayarsa sürükleme başlar.
 const DRAG_THRESHOLD := 12.0
-const SLOT_SIZE := Vector2(106, 60)
-const TITLE_COLOR := Color(0.95, 0.75, 0.4)
+const SLOT_SIZE := Vector2(106, 84)
+const PICTURE_SIZE := Vector2(84, 50)
 
 var _session: GameSession
 var _press_type: StringName = &""
@@ -22,7 +22,7 @@ var _dragging := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", 6)
+	add_theme_constant_override("separation", 3)
 	hide()
 
 
@@ -50,17 +50,34 @@ func _rebuild() -> void:
 	visible = not counts.is_empty()
 	if counts.is_empty():
 		return
-	var title := Label.new()
-	title.text = "Makine deposu"
-	title.add_theme_font_size_override("font_size", 14)
-	title.add_theme_color_override("font_color", TITLE_COLOR)
+	var title := UiKit.label("Depo", &"StrongLabel", Color.WHITE)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = UiPalette.INK
+	plate.corner_radius_top_left = 6
+	title.add_theme_stylebox_override("normal", plate)
 	add_child(title)
 	for type_id in IdSort.sorted(counts.keys()):
 		var button := Button.new()
 		button.name = String(type_id).to_pascal_case() + "Slot"
 		button.custom_minimum_size = SLOT_SIZE
-		button.add_theme_font_size_override("font_size", 15)
-		button.text = "%s\n×%d" % [_session.data.stations[type_id].display_name, counts[type_id]]
+		button.theme_type_variation = &"ChoiceButton"
+		var station := _session.data.stations[type_id]
+		var content := UiKit.column(0)
+		content.set_anchors_and_offsets_preset(
+			Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6
+		)
+		content.add_child(SpritePicture.of_machine(station.visual, PICTURE_SIZE))
+		var caption := UiKit.label(station.display_name, &"NoteLabel")
+		caption.add_theme_font_size_override("font_size", 12)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		content.add_child(caption)
+		if counts[type_id] > 1:
+			var count := UiKit.label("×%d" % counts[type_id], &"HeadLabel")
+			count.position = Vector2(8, 2)
+			button.add_child(count)
+		button.add_child(content)
 		button.tooltip_text = "Sürükleyip atölyeye bırak"
 		button.gui_input.connect(_on_slot_input.bind(type_id))
 		add_child(button)
