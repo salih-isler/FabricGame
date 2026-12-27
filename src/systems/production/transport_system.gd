@@ -6,7 +6,8 @@ extends RefCounted
 ## Kim taşır (sırayla):
 ##   1. Tezgahı olmayan (boştaki) en yakın işçi.
 ##   2. Boştaki işçilerin hepsi yoldaysa tezgahın çıkışı dolana kadar beklenir; boşta kimse
-##      yoksa ya da çıkış dolduysa ürünü tezgahın kendi işçisi götürür (o sırada tezgah durur).
+##      yoksa ya da çıkış dolduysa ürünü tezgahın kendi işçisi götürür (tek kişiyse o sırada
+##      tezgah durur).
 ##   3. Tezgahın işçisi yoksa ya da moladaysa işi olmayan başka bir tezgahın işçisi.
 
 ## İşçi yeni bir ayağa başladı (görüntü yürütür).
@@ -154,9 +155,10 @@ func _find_carrier(station: StationState, production: ProductionSystem) -> Worke
 		return helper
 	if _has_busy_helper() and not station.blocked:
 		return null
-	var own := _workers.worker_at(station.id)
-	if own != null and _is_available(own):
-		return own
+	# İki kişilik tezgahta ikinci kişi taşır, ilki çalışmayı sürdürür.
+	var own := _workers.present_crew(station.id)
+	if not own.is_empty():
+		return own[-1]
 	return _nearest(
 		here,
 		func(w: WorkerState) -> bool:

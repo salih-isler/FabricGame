@@ -34,10 +34,11 @@ func test_name_only_visible_when_tapped() -> void:
 	_workshop.station_tapped.emit(&"cutting")
 	assert_true(_name_visible(&"cutting"))
 	assert_false(_name_visible(&"sanding"))
-	assert_true(_main.get_node("UI/PlacementBanner").visible)
+	assert_true(_main.get_node("UI/StationPanel").visible)
+	assert_false(_main.get_node("UI/PlacementBanner").visible, "Şerit yalnız taşırken")
 	_workshop.floor_tapped.emit(Vector2i(0, 0))
 	assert_false(_name_visible(&"cutting"))
-	assert_false(_main.get_node("UI/PlacementBanner").visible)
+	assert_false(_main.get_node("UI/StationPanel").visible)
 
 
 func test_worker_name_only_visible_when_tapped() -> void:
@@ -65,7 +66,9 @@ func test_carrier_name_shows_briefly_when_tapped() -> void:
 func test_move_button_moves_station() -> void:
 	var target := _session.facility.free_cells()[0]
 	_workshop.station_tapped.emit(&"cutting")
-	_main.get_node("UI/PlacementBanner").get_node("%MoveButton").pressed.emit()
+	_main.get_node("UI/StationPanel").get_node("%MoveButton").pressed.emit()
+	assert_true(_main.get_node("UI/PlacementBanner").visible)
+	assert_false(_main.get_node("UI/StationPanel").visible)
 	_workshop.floor_tapped.emit(target)
 	assert_eq(_session.facility.placement(&"cutting").cell, target)
 	assert_eq(_workshop.stations[&"cutting"].position, _workshop.grid.cell_to_world(target))

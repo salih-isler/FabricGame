@@ -473,7 +473,7 @@ func _on_worker_removed(worker_id: StringName) -> void:
 
 func _on_machine_placed(placement: MachinePlacement) -> void:
 	production.add_station(placement.instance_id, placement.type_id)
-	workers.add_station(placement.instance_id)
+	workers.add_station(placement.instance_id, placement.type_id)
 
 
 func _on_day_ended(day: int) -> void:

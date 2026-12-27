@@ -5,5 +5,7 @@
   "color": "#2e86c1",
   "price": 4000,
   "stage": 1,
+  "speed": 1.0,
+  "worker_slots": 1,
   "defects": ["Sallanan ayak"]
 }

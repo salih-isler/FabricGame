@@ -26,6 +26,7 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `bank` | nesne | Banka: `loan_options` (çekilebilecek tutarlar), `interest` (toplam faiz oranı), `term_days` (vade; her gün eşit taksit), `emergency_interest` (otomatik acil kredi), `limit_by_stage` (aşamaya göre en fazla toplam borç) |
 | `starting_money`, `credit_limit` | sayı | Başlangıç kasası; malzeme alırken inilebilecek en düşük kasa (-credit_limit; 0 = kasa eksiye inmez) |
 | `debt_installments` | liste | `{ "day": 7, "amount": 30000 }`: o günün sonunda ödenir; para yetmezse acil kredi, o da olmazsa iflas |
+| `extra_worker_share` | ondalık (0–1, isteğe bağlı) | Aynı tezgahta en hızlı çalışandan sonrakinin hıza katkı oranı |
 | `defect_fix_chance` | ondalık (0–1) | "fixes_others_defects" özellikli işçinin gelen hatayı düzeltme olasılığı |
 | `stages` | liste | Büyüme aşamaları: `stage`, `name`, `size` (ızgara), `price`, `description` |
 | `storage_base`, `delivery_base` | sayı | Eklentisiz depo ve günlük teslimat kapasitesi |
@@ -59,6 +60,8 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `id`, `name` | metin | |
 | `color` | `"#rrggbb"` | Geçici çizimin vurgu rengi |
 | `visual` | metin (isteğe bağlı) | Geçici çizim: `bench`, `saw`, `sander`, `assembly`, `paint_booth` |
+| `speed` | ondalık (isteğe bağlı) | Tezgahın kendi hızı; 1.0 = reçete süresi |
+| `worker_slots` | 1–2 (isteğe bağlı) | Aynı anda kaç kişi çalışabilir; verilmezse 1 |
 | `defects` | metin listesi (boş olamaz) | Bu istasyonda çıkabilecek hata türleri |
 
 ## products/*.json

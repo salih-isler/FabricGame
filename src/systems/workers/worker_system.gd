@@ -1,6 +1,6 @@
 class_name WorkerSystem
 extends RefCounted
-## İşçiler ve istasyon atamaları. Her istasyonda en fazla bir işçi çalışır.
+## İşçiler ve istasyon atamaları. Her istasyonda kapasitesi (worker_slots) kadar işçi çalışır.
 ## Gerçek (gizli) değerlerden üretim hızı, hata olasılığı, yorgunluk ve mola burada hesaplanır.
 
 signal assignment_changed(worker_id: StringName, station_id: StringName, previous: StringName)
@@ -41,16 +41,21 @@ var watched_worker: StringName = &""
 ## Verilirse güçlendirme/zayıflatma çarpanları uygulanır.
 var effects: EffectSystem
 var _config: GameConfig
+var _data: GameData
+## Tezgah → türü (kapasite ve hız türden gelir).
+var _station_types: Dictionary[StringName, StringName] = {}
 var _valid_stations: Array[StringName] = []
 var _order: Array[StringName] = []
 
 
 func _init(data: GameData, station_ids: Array[StringName]) -> void:
+	_data = data
 	_config = data.config
 	for definition in data.worker_list():
 		workers[definition.id] = WorkerState.new(definition)
 		_order.append(definition.id)
-	_valid_stations = station_ids.duplicate()
+	for station_id in station_ids:
+		add_station(station_id)
 
 
 ## Sıralı işçi listesi (arayüz ve bekleme hücreleri için sabit sıra).
@@ -61,18 +66,69 @@ func worker_list() -> Array[WorkerState]:
 	return result
 
 
-## İşçiyi istasyona atar. İstasyonda başka biri varsa o boşa çıkar.
-func assign(worker_id: StringName, station_id: StringName) -> bool:
+## İşçiyi istasyona atar. slot verilmezse ilk boş yere, boş yer yoksa ilk yere geçer.
+## O yerde başka biri varsa boşa çıkar.
+func assign(worker_id: StringName, station_id: StringName, slot: int = -1) -> bool:
 	if not workers.has(worker_id) or station_id not in _valid_stations:
+		return false
+	if slot >= slot_count(station_id):
 		return false
 	var worker := workers[worker_id]
 	if worker.station_id == station_id:
 		return true
-	var occupant := worker_at(station_id)
+	if slot < 0:
+		slot = maxi(0, _free_slot(station_id))
+	var occupant := worker_in_slot(station_id, slot)
 	if occupant != null:
 		_set_station(occupant, &"")
+	worker.slot = slot
 	_set_station(worker, station_id)
 	return true
+
+
+## İstasyonda aynı anda çalışabilecek kişi sayısı.
+func slot_count(station_id: StringName) -> int:
+	var definition := _station_def(station_id)
+	return definition.worker_slots if definition != null else 1
+
+
+func worker_in_slot(station_id: StringName, slot: int) -> WorkerState:
+	for worker in crew(station_id):
+		if worker.slot == slot:
+			return worker
+	return null
+
+
+## İstasyona atanmış işçiler, yerlerine göre sıralı.
+func crew(station_id: StringName) -> Array[WorkerState]:
+	var result: Array[WorkerState] = []
+	if station_id == &"":
+		return result
+	for worker_id in _order:
+		if workers[worker_id].station_id == station_id:
+			result.append(workers[worker_id])
+	result.sort_custom(func(a: WorkerState, b: WorkerState) -> bool: return a.slot < b.slot)
+	return result
+
+
+## Şu an başında olanlar: molada olan ya da ürün taşıyan sayılmaz.
+func present_crew(station_id: StringName) -> Array[WorkerState]:
+	return crew(station_id).filter(
+		func(worker: WorkerState) -> bool: return not worker.is_on_break() and not worker.hauling
+	)
+
+
+## Kayıttan dönen işçilere tezgahlarında sırayla yer verir (kayıtta yer numarası tutulmaz).
+func restore_slots() -> void:
+	var used: Dictionary[StringName, int] = {}
+	for worker in worker_list():
+		if not worker.is_assigned():
+			continue
+		worker.slot = used.get(worker.station_id, 0)
+		used[worker.station_id] = worker.slot + 1
+		if worker.slot >= slot_count(worker.station_id):
+			worker.station_id = &""
+			worker.slot = 0
 
 
 ## İşe alınan yeni işçiyi ekler.
@@ -127,9 +183,10 @@ func average_morale() -> float:
 
 
 ## Yeni kurulan makineye işçi atanabilsin.
-func add_station(station_id: StringName) -> void:
+func add_station(station_id: StringName, type_id: StringName = &"") -> void:
 	if station_id not in _valid_stations:
 		_valid_stations.append(station_id)
+		_station_types[station_id] = type_id if type_id != &"" else station_id
 
 
 func unassign(worker_id: StringName) -> void:
@@ -137,19 +194,29 @@ func unassign(worker_id: StringName) -> void:
 		_set_station(workers[worker_id], &"")
 
 
+## İstasyonun ilk işçisi; kimse yoksa null.
 func worker_at(station_id: StringName) -> WorkerState:
-	for worker in workers.values():
-		if worker.station_id == station_id:
-			return worker
-	return null
+	var team := crew(station_id)
+	return team[0] if not team.is_empty() else null
 
 
-## İstasyondaki işçinin dakikada çıkardığı iş (reçete süresine göre).
-## İşçi yoksa, moladaysa ya da ürün taşıyorsa 0.
+## İstasyondakilerin dakikada çıkardığı iş (reçete süresine göre): en hızlısı tam, diğerleri
+## extra_worker_share kadar katkı verir. Başında kimse yoksa 0.
 func station_rate(station_id: StringName) -> float:
-	var worker := worker_at(station_id)
-	if worker == null or worker.is_on_break() or worker.hauling:
+	var rates: Array[float] = []
+	for worker in present_crew(station_id):
+		rates.append(_worker_rate(worker))
+	if rates.is_empty():
 		return 0.0
+	rates.sort()
+	var total: float = rates.pop_back()
+	for rate in rates:
+		total += rate * _config.extra_worker_share
+	var definition := _station_def(station_id)
+	return total * (definition.speed if definition != null else 1.0)
+
+
+func _worker_rate(worker: WorkerState) -> float:
 	var fatigue_factor := 1.0 - _config.fatigue_slowdown * worker.fatigue
 	return (
 		speed_multiplier(worker)
@@ -174,11 +241,38 @@ func morale_defect_factor(worker: WorkerState) -> float:
 	return 1.0 - _config.morale_defect_effect * (worker.morale - NEUTRAL_MORALE) / NEUTRAL_MORALE
 
 
-## İstasyondaki işçinin bir adımda hata yapma olasılığı. İşçi yoksa 0.
+## İstasyonda bir adımda hata yapılma olasılığı: başındakilerin ortalaması. İşçi yoksa 0.
 func defect_chance(station_id: StringName) -> float:
-	var worker := worker_at(station_id)
-	if worker == null:
+	var team := _responsible_crew(station_id)
+	if team.is_empty():
 		return 0.0
+	var total := 0.0
+	for worker in team:
+		total += _worker_defect_chance(worker)
+	return total / team.size()
+
+
+## Hatayı yapan kişi: birden çok kişi varsa dikkatsiz olanın çıkma payı daha yüksektir.
+func defect_maker(station_id: StringName, rng: RandomNumberGenerator) -> StringName:
+	var team := _responsible_crew(station_id)
+	if team.is_empty():
+		return &""
+	if team.size() == 1:
+		return team[0].id()
+	var roll := rng.randf() * defect_chance(station_id) * team.size()
+	for worker in team:
+		roll -= _worker_defect_chance(worker)
+		if roll < 0.0:
+			return worker.id()
+	return team[-1].id()
+
+
+func _responsible_crew(station_id: StringName) -> Array[WorkerState]:
+	var present := present_crew(station_id)
+	return present if not present.is_empty() else crew(station_id)
+
+
+func _worker_defect_chance(worker: WorkerState) -> float:
 	var attention := worker.definition.stat(&"attention") / 100.0
 	var chance := _config.defect_base_chance * (1.0 - attention) * morale_defect_factor(worker)
 	if effects != null:
@@ -187,12 +281,12 @@ func defect_chance(station_id: StringName) -> float:
 	return clampf(chance, 0.0, 1.0)
 
 
-## İstasyondaki işçinin, önceki istasyonlardan gelen bir hatayı düzeltme olasılığı.
+## İstasyondakilerden birinin, önceki istasyonlardan gelen bir hatayı düzeltme olasılığı.
 func fix_chance(station_id: StringName) -> float:
-	var worker := worker_at(station_id)
-	if worker == null or TRAIT_FIXES_OTHERS not in worker.definition.traits:
-		return 0.0
-	return _config.defect_fix_chance
+	for worker in crew(station_id):
+		if TRAIT_FIXES_OTHERS in worker.definition.traits:
+			return _config.defect_fix_chance
+	return 0.0
 
 
 ## Bir iş dakikası: çalışanlar yorulur, yorgunluk eşiğini geçen molaya çıkar,
@@ -294,8 +388,22 @@ func _effect_speed(worker: WorkerState) -> float:
 	return effects.speed_factor(worker.id()) if effects != null else 1.0
 
 
+## İlk boş yer; yoksa -1.
+func _free_slot(station_id: StringName) -> int:
+	for slot in slot_count(station_id):
+		if worker_in_slot(station_id, slot) == null:
+			return slot
+	return -1
+
+
+func _station_def(station_id: StringName) -> StationDef:
+	return _data.stations.get(_station_types.get(station_id, station_id))
+
+
 func _set_station(worker: WorkerState, station_id: StringName) -> void:
 	var previous := worker.station_id
+	if station_id == &"":
+		worker.slot = 0
 	worker.station_id = station_id
 	assignment_changed.emit(worker.id(), station_id, previous)
 

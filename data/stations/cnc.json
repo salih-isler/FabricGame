@@ -5,5 +5,7 @@
   "color": "#2471a3",
   "price": 55000,
   "stage": 4,
+  "speed": 1.0,
+  "worker_slots": 2,
   "defects": ["Yanlış delik", "Renk farkı"]
 }

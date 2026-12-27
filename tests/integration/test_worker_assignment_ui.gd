@@ -40,18 +40,17 @@ func test_roster_has_card_per_worker() -> void:
 	assert_eq(_roster.get_node("%Cards").get_child_count(), 4)
 
 
-func test_tap_worker_then_station_assigns() -> void:
+func test_tapping_worker_does_not_assign() -> void:
 	var emre: Worker = _workshop.workers[&"emre"]
 	_workshop.handle_tap(emre.global_position + Vector2(0, -20))
 	assert_eq(_selection.selected, &"emre")
 	assert_true(emre.selected)
-	assert_true(_workshop.stations[&"cutting"].highlighted)
 
 	var cutting: Station = _workshop.stations[&"cutting"]
 	_workshop.handle_tap(cutting.global_position)
-	assert_eq(_session.workers.workers[&"emre"].station_id, &"cutting")
+	assert_false(_session.workers.workers[&"emre"].is_assigned(), "Dokunmak atama yapmaz")
 	assert_eq(_selection.selected, &"")
-	assert_false(cutting.highlighted)
+	assert_eq(_selection.selected_station, &"cutting", "Tezgah penceresi için seçilir")
 
 
 func test_roster_card_selects_worker() -> void:

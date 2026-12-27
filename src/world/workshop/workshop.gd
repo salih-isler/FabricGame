@@ -50,6 +50,8 @@ var _time: TimeSystem
 var _idle_cells: Array[Vector2i] = []
 var _data: GameData
 var _touch_start := {}
+## Yerleştirme ya da taşıma: dokunma hücreye göre değerlendirilir, makine gövdesine göre değil.
+var _picking_cell := false
 var _transport: TransportSystem
 
 @onready var _floor: TileMapLayer = $Floor
@@ -137,6 +139,7 @@ func bind_facility(facility: FacilitySystem) -> void:
 
 ## Yerleştirme modu: boş hücreler vurgulanır. Boş liste modu kapatır.
 func set_placement_cells(cells: Array[Vector2i]) -> void:
+	_picking_cell = not cells.is_empty()
 	_placement_overlay.show_cells(grid, cells)
 
 
@@ -376,12 +379,10 @@ func get_center() -> Vector2:
 	return grid.world_rect().get_center()
 
 
-## Seçili işçiyi vurgular ve istasyonları atanabilir olarak işaretler.
+## Seçili işçiyi vurgular.
 func set_selected_worker(worker_id: StringName) -> void:
 	for id in workers:
 		workers[id].selected = id == worker_id
-	for station in stations.values():
-		station.highlighted = worker_id != &""
 
 
 ## Dokunulan tezgahın adı görünür ve çevresi çizilir; boş kimlik hepsini gizler.
@@ -397,13 +398,25 @@ func handle_tap(world_point: Vector2) -> void:
 			worker_tapped.emit(id)
 			return
 	var cell := grid.world_to_cell(world_point)
-	for station in stations.values():
-		if station.cell == cell:
-			station_tapped.emit(station.station_id)
-			return
+	var station := _station_at(world_point, cell)
+	if station != null:
+		station_tapped.emit(station.station_id)
+		return
 	_show_tapped_name(world_point)
 	if grid.has_cell(cell):
 		floor_tapped.emit(cell)
+
+
+## Dokunulan tezgah: hücresine ya da (hücre seçilmiyorken) gövdesine; üst üsteyse öndeki.
+func _station_at(world_point: Vector2, cell: Vector2i) -> Station:
+	var best: Station = null
+	for station: Station in stations.values():
+		if station.cell == cell:
+			return station
+		if not _picking_cell and station.hit_test(world_point):
+			if best == null or station.position.y > best.position.y:
+				best = station
+	return best
 
 
 ## Seçilemeyen kişiler (yöneticiler, taşıyıcı, satış görevlisi): dokununca yalnız adı görünür.
@@ -457,7 +470,7 @@ func _clear_objects() -> void:
 ## İşçinin durması gereken yer: atandıysa tezgahının önü, değilse sıradaki bekleme hücresi.
 func _home_point(worker_state: WorkerState) -> Vector2:
 	if worker_state.is_assigned() and stations.has(worker_state.station_id):
-		return stations[worker_state.station_id].worker_point()
+		return stations[worker_state.station_id].worker_point(worker_state.slot)
 	var index := _worker_system.worker_list().find(worker_state)
 	if _idle_cells.is_empty():
 		return finished_pile.position
@@ -475,13 +488,15 @@ func _refresh_station(station_id: StringName) -> void:
 	stations[station_id].set_queue_count(state.queue.size())
 	stations[station_id].set_items(state.queue, state.outbox)
 	if _worker_system != null:
-		var occupant := _worker_system.worker_at(station_id)
-		if occupant != null and workers.has(occupant.id()):
-			var at_work := state.is_busy() and clock_running and not occupant.hauling
-			workers[occupant.id()].set_working(at_work, stations[station_id])
-		running = (
-			running and occupant != null and not occupant.hauling and not occupant.is_on_break()
-		)
+		var present := _worker_system.present_crew(station_id)
+		for member in _worker_system.crew(station_id):
+			if not workers.has(member.id()):
+				continue
+			var at_work := state.is_busy() and clock_running and not member.hauling
+			# Makinenin başında iki kişi varsa herkes kendi ucunda, kendi işini yapar.
+			var role := member.slot if present.size() > 1 else -1
+			workers[member.id()].set_working(at_work, stations[station_id], member.slot, role)
+		running = running and not present.is_empty()
 	stations[station_id].running = running
 
 
@@ -533,10 +548,10 @@ func _on_machine_moved(placement: MachinePlacement) -> void:
 	_move_station(placement)
 	if _worker_system == null:
 		return
-	var occupant := _worker_system.worker_at(placement.instance_id)
-	if occupant != null and not occupant.hauling:
-		var station := stations[placement.instance_id]
-		workers[occupant.id()].walk_to(station.worker_point(), station.global_position)
+	var station := stations[placement.instance_id]
+	for member in _worker_system.crew(placement.instance_id):
+		if not member.hauling:
+			workers[member.id()].walk_to(station.worker_point(member.slot), station.global_position)
 
 
 func _move_station(placement: MachinePlacement) -> void:
@@ -636,9 +651,9 @@ func _on_defect_made(_job: ProductionJob, defect: ProductDefect) -> void:
 func _on_defect_fixed(_job: ProductionJob, _defect: ProductDefect, station_id: StringName) -> void:
 	if _worker_system == null:
 		return
-	var fixer := _worker_system.worker_at(station_id)
-	if fixer != null and workers.has(fixer.id()):
-		workers[fixer.id()].show_bubble(Worker.Bubble.FIXED)
+	for fixer in _worker_system.crew(station_id):
+		if WorkerSystem.TRAIT_FIXES_OTHERS in fixer.definition.traits and workers.has(fixer.id()):
+			workers[fixer.id()].show_bubble(Worker.Bubble.FIXED)
 
 
 func _on_station_broken_changed(station_id: StringName, is_broken: bool) -> void:

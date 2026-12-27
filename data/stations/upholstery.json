@@ -5,5 +5,7 @@
   "color": "#922b21",
   "price": 18000,
   "stage": 3,
+  "speed": 1.0,
+  "worker_slots": 2,
   "defects": ["Buruşuk kumaş", "Yamuk dikiş"]
 }

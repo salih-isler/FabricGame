@@ -1,7 +1,7 @@
 class_name RosterPanel
 extends MarginContainer
 ## Sağdaki işçi listesi: her işçi için bir kart (ad, ilk izlenim, çalıştığı yer).
-## Karta dokunmak işçiyi seçer; seçimden sonra bir tezgaha dokunmak onu oraya atar.
+## Karta dokunmak işçiyi seçer ve bilgisini gösterir; atama tezgah penceresinden yapılır.
 ## Seçili işçinin tahmini değerleri (görev 2.1) kartların altında gösterilir: gerçek sayılar
 ## asla gösterilmez.
 
@@ -107,7 +107,9 @@ func _refresh() -> void:
 			% [worker.definition.display_name, worker.definition.first_impression, place]
 		)
 		card.set_pressed_no_signal(worker.id() == _selected)
-	_hint_label.text = "Şimdi bir tezgaha dokun" if _selected != &"" else "İşçi seç"
+	_hint_label.text = (
+		"Atamak için tezgaha dokun" if _selected != &"" else "Bilgi için çalışana dokun"
+	)
 	_refresh_details()
 
 

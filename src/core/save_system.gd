@@ -592,6 +592,7 @@ static func _load_workers(session: GameSession, raw: Dictionary) -> void:
 		worker.perks.assign(
 			saved.get("perks", []).map(func(perk: String) -> StringName: return StringName(perk))
 		)
+	session.workers.restore_slots()
 
 
 static func _load_knowledge(session: GameSession, raw: Dictionary) -> void:

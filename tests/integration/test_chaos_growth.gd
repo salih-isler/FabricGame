@@ -158,16 +158,19 @@ func _random_worker(session: GameSession, dice: RandomNumberGenerator) -> String
 
 
 func _check(session: GameSession) -> void:
-	var assigned: Array[StringName] = []
+	var assigned: Array[String] = []
 	for worker in session.workers.worker_list():
 		if worker.morale < 0.0 or worker.morale > 100.0:
 			fail_test("Moral aralık dışında: %s %f" % [worker.id(), worker.morale])
 		if worker.is_assigned():
 			if not session.production.stations.has(worker.station_id):
 				fail_test("Olmayan istasyona atanmış: %s" % worker.station_id)
-			if worker.station_id in assigned:
-				fail_test("İki işçi aynı istasyonda: %s" % worker.station_id)
-			assigned.append(worker.station_id)
+			var place := "%s/%d" % [worker.station_id, worker.slot]
+			if place in assigned:
+				fail_test("İki işçi aynı yerde: %s" % place)
+			if worker.slot >= session.workers.slot_count(worker.station_id):
+				fail_test("Kapasite aşıldı: %s" % place)
+			assigned.append(place)
 		for stat in WorkerDef.STAT_KEYS:
 			var estimate := session.knowledge.estimate(worker.id(), stat)
 			if estimate.known and not estimate.contains(worker.definition.stat(stat)):

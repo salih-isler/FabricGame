@@ -5,5 +5,7 @@
   "color": "#b9770e",
   "price": 14000,
   "stage": 2,
+  "speed": 1.0,
+  "worker_slots": 1,
   "defects": ["Ölçü hatası", "Pürüzlü kenar"]
 }

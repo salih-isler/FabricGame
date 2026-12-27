@@ -41,6 +41,8 @@ var knowledge_afternoon_start: int
 var knowledge_reveal_minutes: Dictionary[StringName, int] = {}
 ## Ürün taşıyan çalışan dakikada kaç hücre yürür (0 = ürünler kendiliğinden geçer).
 var transport_cells_per_minute := 0.0
+## Aynı tezgahta en hızlı çalışandan sonrakilerin hıza katkı oranı.
+var extra_worker_share := 0.7
 ## Makinenin çıkışında bekleyebilecek ürün; dolunca makine durur.
 var transport_output_limit := 1
 ## Depoda tutulabilecek sağlam ürün (eklentiler artırır).
@@ -129,6 +131,8 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 	config.orders_base = reader.read_int(generation, "base_offers", 0, 20)
 	config.orders_per_stage = reader.read_int(generation, "per_stage", 0, 20)
 	config.orders_reputation_step = reader.read_int(generation, "reputation_step", 1, 100)
+	if data.has("extra_worker_share"):
+		config.extra_worker_share = reader.read_float(data, "extra_worker_share", 0.0, 1.0)
 	if data.has("transport"):
 		var transport := reader.read_dict(data, "transport")
 		config.transport_cells_per_minute = reader.read_float(

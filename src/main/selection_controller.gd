@@ -1,10 +1,10 @@
 class_name SelectionController
 extends Node
 ## Atölyedeki dokunma etkileşimleri:
-##   - İşçi seçme ve atama: işçiye (haritada ya da listede) dokun → seçilir, tezgaha dokun →
-##     oraya atanır. Boş zemine dokunmak seçimi kaldırır.
-##   - Tezgaha dokunma (işçi seçili değilken): adı ve durumu görünür, "Taşı" ile yeri değiştirilir;
-##     boş hücreye dokunmak taşır, başka tezgaha dokunmak ikisinin yerini değiştirir.
+##   - İşçi seçme: işçiye (haritada ya da listede) dokun → adı ve bilgisi görünür. Atama yapmaz.
+##     Boş zemine dokunmak seçimi kaldırır.
+##   - Tezgaha dokunma: tezgah penceresi açılır; işçi oradaki kutulardan atanır. "Taşı" ile yeri
+##     değiştirilir: boş hücreye dokunmak taşır, başka tezgaha dokunmak ikisini yer değiştirir.
 ##   - Makine yerleştirme: depodaki (sağ slottaki) makine sürüklenip boş hücreye bırakılır; ya da
 ##     slota kısa dokunulunca boş hücreler yanar, birine dokunmak makineyi oraya kurar.
 ## Görüntü ile sistem arasındaki yapıştırıcıdır; hesap yapmaz.
@@ -144,11 +144,9 @@ func _on_station_tapped(station_id: StringName) -> void:
 	if moving:
 		_move_selected_to(_session.facility.placement(station_id).cell)
 		return
-	if selected == &"":
-		select_station(&"" if station_id == selected_station else station_id)
-		return
-	_session.workers.assign(selected, station_id)
-	select(&"")
+	if selected != &"":
+		select(&"")
+	select_station(&"" if station_id == selected_station else station_id)
 
 
 func _on_floor_tapped(cell: Vector2i) -> void:

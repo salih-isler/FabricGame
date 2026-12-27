@@ -42,7 +42,7 @@ const STANDS: Dictionary[StringName, Vector2] = {
 	&"panel_saw": Vector2(-0.2, -0.1),
 	&"edge_bander": Vector2(-0.25, 0.3),
 	&"upholstery": Vector2(0.1, -0.25),
-	&"cnc": Vector2(-0.2, 0.05),
+	&"cnc": Vector2(-0.2, 0.2),
 }
 const ASSEMBLY_STAGES := 5
 const TURN_FRAMES := 12
@@ -96,15 +96,17 @@ func action() -> int:
 	return int(time / ACTION_SECONDS) % 2
 
 
-## Çalışan karesinin sütunu.
-func frame() -> int:
-	return action() * FRAMES_PER_ACTION + int(_motion() * FRAMES_PER_ACTION)
+## Çalışan karesinin sütunu. role: iki kişi çalışırken herkesin sabit hareketi (0 ya da 1);
+## tek kişi (-1) iki hareketi sırayla yapar.
+func frame(role: int = -1) -> int:
+	var motion := action() if role < 0 else role
+	return motion * FRAMES_PER_ACTION + int(_motion() * FRAMES_PER_ACTION)
 
 
 ## Çalışanın o harekette makine boyunca durduğu yer (hücre).
-func stand_x() -> float:
+func stand_x(role: int = -1) -> float:
 	var stand: Vector2 = STANDS.get(visual, Vector2.ZERO)
-	return stand.y if action() == 1 else stand.x
+	return stand.y if (action() if role < 0 else role) == 1 else stand.x
 
 
 ## Arka görselin üstüne, ön katmanın altına.

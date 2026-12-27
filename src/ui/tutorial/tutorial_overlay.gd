@@ -10,6 +10,8 @@ const FRAME_COLOR := Color(1.0, 0.82, 0.3)
 const FRAME_PADDING := 6.0
 
 var step := 0
+## Bu pencere açıkken hedef çerçevesi çizilmez (hedef onun altında kalır).
+var covering_dialog: Control
 var _session: GameSession
 var _selection: SelectionController
 var _settings: GameSettings
@@ -46,15 +48,15 @@ func start(
 	_steps = [
 		["Önce kartı oku ve bir seçim yap.", "", _card_done],
 		["Teklifler penceresinden bir siparişi kabul et.", "orders", _order_accepted],
+		["Atölyede bir tezgaha dokun: penceresi sağda açılır.", "", _station_selected],
 		[
-			"Atölyede bir işçiye dokun (ya da sağdaki Çalışanlar menüsünden seç).",
-			"roster",
-			_worker_selected
+			"Tezgah penceresinde + kutusuna dokun ve listeden bir çalışan seç: tezgaha yürür.",
+			"slots",
+			_one_assigned
 		],
-		["Şimdi bir tezgaha dokun: işçi oraya yürür.", "", _one_assigned],
 		[
 			"Dört tezgahın hepsine birer işçi koy. Kim nerede iyi? İzleyerek öğreneceksin.",
-			"roster",
+			"slots",
 			_all_assigned
 		],
 		["Günü başlat.", "start", _day_started],
@@ -66,7 +68,7 @@ func start(
 		["Zamanı hızlandırmak için 2× ya da 4×'e dokun.", "speed", _sped_up],
 		[
 			(
-				"Bir işçiyi seçince sağda değerlerinin tahmini görünür; izledikçe daralır. "
+				"Bir çalışana dokununca sağda değerlerinin tahmini görünür; izledikçe daralır. "
 				+ "Gün sonunda biten ürünler siparişlere teslim edilir. Bol şans!"
 			),
 			"",
@@ -98,6 +100,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var target := _current_target()
 	if target == null or not target.is_visible_in_tree():
+		return
+	if covering_dialog != null and covering_dialog.visible:
 		return
 	var rect := target.get_global_rect().grow(FRAME_PADDING)
 	rect.position -= get_global_rect().position
@@ -149,8 +153,8 @@ func _order_accepted() -> bool:
 	return not _session.economy.accepted.is_empty()
 
 
-func _worker_selected() -> bool:
-	return _selection.selected != &"" or _assigned_count() > 0
+func _station_selected() -> bool:
+	return _selection.selected_station != &"" or _assigned_count() > 0
 
 
 func _one_assigned() -> bool:

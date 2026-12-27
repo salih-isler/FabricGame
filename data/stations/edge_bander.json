@@ -5,5 +5,7 @@
   "color": "#1e8449",
   "price": 22000,
   "stage": 3,
+  "speed": 1.0,
+  "worker_slots": 2,
   "defects": ["Kabaran kaplama", "Eğri bant"]
 }

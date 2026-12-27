@@ -344,7 +344,7 @@ func _roll_quality(job: ProductionJob, station: StationState) -> void:
 	if rng.randf() < workers.defect_chance(station.id):
 		var definition := _data.stations[station.type_id]
 		var description := definition.defects[rng.randi() % definition.defects.size()]
-		var worker_id := workers.worker_at(station.id).id()
+		var worker_id := workers.defect_maker(station.id, rng)
 		var defect := ProductDefect.new(station.type_id, description, worker_id)
 		job.defects.append(defect)
 		defect_made.emit(job, defect)

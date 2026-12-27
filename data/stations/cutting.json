@@ -5,5 +5,7 @@
   "color": "#c0392b",
   "price": 9000,
   "stage": 1,
+  "speed": 1.0,
+  "worker_slots": 1,
   "defects": ["Eğri kesim", "Ölçü hatası"]
 }

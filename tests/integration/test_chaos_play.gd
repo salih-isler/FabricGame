@@ -86,16 +86,19 @@ func _shuffle_assignments(session: GameSession, dice: RandomNumberGenerator) -> 
 func _check(session: GameSession) -> void:
 	# Kasa maaşlar yüzünden kredi sınırının altına inebilir (meşru); malzeme alımının sınırı
 	# ekonomi birim testlerinde denetlenir.
-	var assigned: Array[StringName] = []
+	var assigned: Array[String] = []
 	for worker in session.workers.worker_list():
 		if worker.fatigue < 0.0 or worker.fatigue > 1.0:
 			fail_test("Yorgunluk aralık dışında: %s %f" % [worker.id(), worker.fatigue])
 		if worker.morale < 0.0 or worker.morale > 100.0:
 			fail_test("Moral aralık dışında: %s %f" % [worker.id(), worker.morale])
 		if worker.is_assigned():
-			if worker.station_id in assigned:
-				fail_test("İki işçi aynı istasyonda: %s" % worker.station_id)
-			assigned.append(worker.station_id)
+			var place := "%s/%d" % [worker.station_id, worker.slot]
+			if place in assigned:
+				fail_test("İki işçi aynı yerde: %s" % place)
+			if worker.slot >= session.workers.slot_count(worker.station_id):
+				fail_test("Kapasite aşıldı: %s" % place)
+			assigned.append(place)
 	for station in session.production.stations.values():
 		if station.current == null and station.progress != 0.0:
 			fail_test("Boş istasyonda ilerleme: %s" % station.id)

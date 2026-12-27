@@ -8,6 +8,8 @@ const MORALE_MAX := 100.0
 var definition: WorkerDef
 ## Atandığı istasyon; boştaysa &"".
 var station_id: StringName = &""
+## Tezgahtaki yeri (0: ilk kutu).
+var slot := 0
 ## 0 (dinç) ile 1 (bitkin) arası. Her sabah sıfırlanır.
 var fatigue: float = 0.0
 ## Anlık moral, 0–100. Olaylar ve etkilerle değişir, geceleri olağan değerine yaklaşır.

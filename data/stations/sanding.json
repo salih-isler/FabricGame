@@ -5,5 +5,7 @@
   "color": "#d4ac0d",
   "price": 5000,
   "stage": 1,
+  "speed": 1.0,
+  "worker_slots": 1,
   "defects": ["Pürüzlü yüzey"]
 }

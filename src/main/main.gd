@@ -4,6 +4,8 @@ extends Node2D
 
 ## Gün sonu raporu, kamyonun yüklenip gidişi görünsün diye bu kadar saniye sonra açılır.
 const DAY_END_DELAY := 2.2
+## Tezgah penceresinin çekmece adı; menüde düğmesi yoktur, tezgaha dokununca açılır.
+const STATION_DRAWER := "station"
 
 @onready var _workshop: Workshop = $Workshop
 @onready var _camera: WorkshopCamera = $WorkshopCamera
@@ -11,6 +13,8 @@ const DAY_END_DELAY := 2.2
 @onready var _orders_panel: OrdersPanel = $UI/OrdersPanel
 @onready var _production_panel: ProductionPanel = $UI/ProductionPanel
 @onready var _roster_panel: RosterPanel = $UI/RosterPanel
+@onready var _station_panel: StationPanel = $UI/StationPanel
+@onready var _worker_picker: WorkerPickerDialog = $UI/WorkerPickerDialog
 @onready var _side_menu: SideMenu = $UI/SideMenu
 @onready var _intro: IntroScreen = $UI/IntroScreen
 @onready var _bank_dialog: BankDialog = $UI/BankDialog
@@ -62,6 +66,8 @@ func _build(session: GameSession) -> void:
 	_orders_panel.bind(session)
 	_production_panel.bind(session)
 	_roster_panel.bind(session)
+	_station_panel.bind(session)
+	_worker_picker.bind(session)
 	_popups.clear()
 	_offers_dialog.popups = _popups
 	_day_end_screen.popups = _popups
@@ -114,7 +120,10 @@ func _build(session: GameSession) -> void:
 	_selection.placement_changed.connect(_on_placement_changed)
 	_selection.placement_failed.connect(_toast.show_message)
 	_placement_banner.get_node("%CancelButton").pressed.connect(_on_banner_cancelled)
-	_placement_banner.get_node("%MoveButton").pressed.connect(_selection.begin_move)
+	_station_panel.move_requested.connect(_selection.begin_move)
+	_station_panel.close_requested.connect(_selection.select_station.bind(&""))
+	_station_panel.slot_pressed.connect(_worker_picker.open)
+	_side_menu.tab_changed.connect(_on_drawer_changed)
 	_selection.station_changed.connect(_on_station_changed)
 	session.stage_advanced.connect(_on_stage_advanced)
 
@@ -127,11 +136,12 @@ func _play_intro(session: GameSession) -> void:
 func _start_tutorial(session: GameSession) -> void:
 	var targets: Dictionary[String, Control] = {
 		"orders": _side_menu.tab_button("orders"),
-		"roster": _side_menu.tab_button("roster"),
+		"slots": _station_panel.get_node("%Slots"),
 		"start": _hud.get_node("%StartDayButton"),
 		"production": _side_menu.tab_button("production"),
 		"speed": _hud.get_node("%Speed4Button"),
 	}
+	_tutorial.covering_dialog = _worker_picker
 	_tutorial.start(session, _selection, Game.settings, targets)
 
 
@@ -141,6 +151,7 @@ func _setup_side_menu() -> void:
 		"orders": _orders_panel,
 		"production": _production_panel,
 		"roster": _roster_panel,
+		STATION_DRAWER: _station_panel,
 	}
 	var titles: Dictionary[String, String] = {
 		"orders": "Siparişler",
@@ -166,31 +177,29 @@ func _on_banner_cancelled() -> void:
 	_selection.select_station(&"")
 
 
-## Seçili tezgahın adı, başındaki işçi ve "Taşı" düğmesi üstteki şeritte görünür.
+## Seçili tezgahın penceresi sağda açılır; taşıma kipinde yerine üstteki şerit görünür.
 func _on_station_changed(station_id: StringName, moving: bool) -> void:
-	_placement_banner.visible = station_id != &""
-	if station_id == &"":
-		return
-	_placement_banner.get_node("%MoveButton").visible = not moving
-	var cancel: Button = _placement_banner.get_node("%CancelButton")
-	cancel.text = "İptal" if moving else "Kapat"
-	var session := Game.session
-	var type_id := session.facility.type_of(station_id)
-	var text := session.data.stations[type_id].display_name
+	_placement_banner.visible = moving
 	if moving:
-		text += ": yeşil hücreye ya da yer değiştirmek için başka tezgaha dokun"
-	else:
-		var worker := session.workers.worker_at(station_id)
-		text += " · %s" % (worker.definition.display_name if worker != null else "işçi yok")
-		var state := session.production.stations[station_id]
-		text += " · sırada %d · çıkışta %d" % [state.queue.size(), state.outbox.size()]
-	_placement_banner.get_node("%Label").text = text
+		_placement_banner.get_node("%Label").text = (
+			"%s: yeşil hücreye ya da yer değiştirmek için başka tezgaha dokun"
+			% Game.session.data.stations[Game.session.facility.type_of(station_id)].display_name
+		)
+	if station_id != &"" and not moving:
+		_station_panel.show_station(station_id)
+		_side_menu.open(STATION_DRAWER)
+	elif _side_menu.is_open(STATION_DRAWER):
+		_side_menu.close()
+
+
+## Başka çekmece açılınca tezgah seçimi kalkar.
+func _on_drawer_changed(key: String) -> void:
+	if key != STATION_DRAWER and not _selection.moving:
+		_selection.select_station(&"")
 
 
 func _on_placement_changed(type_id: StringName) -> void:
 	_placement_banner.visible = type_id != &""
-	_placement_banner.get_node("%MoveButton").hide()
-	_placement_banner.get_node("%CancelButton").text = "İptal"
 	if type_id != &"":
 		var station := Game.session.data.stations[type_id]
 		_placement_banner.get_node("%Label").text = (

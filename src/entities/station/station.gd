@@ -31,6 +31,8 @@ const MAX_SHOWN_ITEMS := 3
 const SELECT_COLOR := Color(1.0, 0.85, 0.3, 0.9)
 ## Çalışanın makineye göre yeri (hücre): ön kenarın hemen dışında, giriş tarafında.
 const WORKER_STAND := Vector2(-0.15, 0.53)
+## Makinenin dokunulabilen gövdesi (tabanına göre).
+const TAP_AREA := Rect2(-42, -58, 84, 78)
 
 @export var visual: StringName = &"bench":
 	set(value):
@@ -119,9 +121,9 @@ func set_job(job: ProductionJob) -> void:
 	work.set_job(job, job.current_step().minutes * minute_seconds if job != null else 0.0)
 
 
-## Çalışanın o harekette makine boyunca kayması (worker_point'e göre, piksel).
-func worker_shift() -> Vector2:
-	var along := work.stand_x() - WORKER_STAND.x
+## Çalışanın o harekette makine boyunca kayması (kendi worker_point'ine göre, piksel).
+func worker_shift(role: int = -1, slot: int = 0) -> Vector2:
+	var along := work.stand_x(role) - _stand_x(slot)
 	return Vector2(along, along) * tile_size * 0.5
 
 
@@ -154,9 +156,22 @@ func top_point() -> Vector2:
 
 
 ## İşçinin çalışırken durduğu nokta: tezgahın ön kenarı.
-func worker_point() -> Vector2:
-	var across := Vector2(WORKER_STAND.x - WORKER_STAND.y, WORKER_STAND.x + WORKER_STAND.y)
+func worker_point(slot: int = 0) -> Vector2:
+	var along := _stand_x(slot)
+	var across := Vector2(along - WORKER_STAND.y, along + WORKER_STAND.y)
 	return global_position + across * tile_size * 0.5
+
+
+## Dünya noktası makinenin gövdesine denk geliyor mu (dokunma için)?
+func hit_test(world_point: Vector2) -> bool:
+	return TAP_AREA.has_point((world_point - global_position) / global_scale)
+
+
+## İkinci çalışan makinenin diğer ucunda durur.
+func _stand_x(slot: int) -> float:
+	if slot == 0:
+		return WORKER_STAND.x
+	return (StationWork.STANDS.get(visual, Vector2.ZERO) as Vector2).y
 
 
 func _process(delta: float) -> void:

@@ -27,6 +27,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/screens/intro/intro_screen.tscn" id="25_intro"]
 [ext_resource type="PackedScene" path="res://src/ui/dialogs/bank/bank_dialog.tscn" id="26_bank"]
 [ext_resource type="Script" path="res://src/ui/hud/machine_slots.gd" id="27_slots"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/station_panel.tscn" id="28_station"]
+[ext_resource type="PackedScene" path="res://src/ui/dialogs/worker_picker/worker_picker_dialog.tscn" id="29_picker"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -66,6 +68,8 @@ script = ExtResource("23_popups")
 
 [node name="RosterPanel" parent="UI" instance=ExtResource("7_roster")]
 
+[node name="StationPanel" parent="UI" instance=ExtResource("28_station")]
+
 [node name="SideMenu" parent="UI" instance=ExtResource("24_side_menu")]
 
 [node name="MachineSlots" type="VBoxContainer" parent="UI"]
@@ -83,6 +87,8 @@ script = ExtResource("27_slots")
 [node name="DayTransition" parent="UI" instance=ExtResource("18_day")]
 
 [node name="PlacementBanner" parent="UI" instance=ExtResource("15_banner")]
+
+[node name="WorkerPickerDialog" parent="UI" instance=ExtResource("29_picker")]
 
 [node name="OffersDialog" parent="UI" instance=ExtResource("10_offers")]
 

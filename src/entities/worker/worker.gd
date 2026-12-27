@@ -109,6 +109,9 @@ var _timed_left := 0.0
 var _moving := false
 ## Başında çalıştığı tezgah; hareketi ve makine boyunca yeri ondan gelir.
 var _station: Station
+## Tezgahtaki yeri ve iki kişi çalışırkenki hareketi (-1: tek başına).
+var _slot := 0
+var _role := -1
 var _shift := Vector2.ZERO
 var _shifting := false
 
@@ -249,10 +252,12 @@ func walk_path(points: Array[Vector2], look_at_point: Vector2 = Vector2.INF) -> 
 
 
 ## Tezgah verilirse o makinenin çalışma hareketleri oynar.
-func set_working(value: bool, station: Station = null) -> void:
+func set_working(value: bool, station: Station = null, slot: int = 0, role: int = -1) -> void:
 	working = value
 	if value:
 		_station = station
+		_slot = slot
+		_role = role
 
 
 func set_condition(p_fatigue: float, p_morale: float, p_on_break: bool) -> void:
@@ -337,7 +342,7 @@ func _update_shift(delta: float) -> void:
 		return
 	var target := Vector2.ZERO
 	if state == State.WORKING and is_instance_valid(_station):
-		target = _station.worker_shift()
+		target = _station.worker_shift(_role, _slot)
 	var before := _shift
 	_shift = _shift.move_toward(target, SHIFT_SPEED * maxf(time_scale, 1.0) * delta)
 	_shifting = state == State.WORKING and not _shift.is_equal_approx(before)
@@ -403,7 +408,7 @@ func _update_body() -> void:
 	var at_station := state == State.WORKING and is_instance_valid(_station) and not _shifting
 	_use_sheet(at_station)
 	if at_station:
-		_body.frame_coords = Vector2i(_station.work.frame(), WORK_ROWS.find(_station.visual))
+		_body.frame_coords = Vector2i(_station.work.frame(_role), WORK_ROWS.find(_station.visual))
 		_body.flip_h = true
 		return
 	var frame := FRAME_CARRY_STAND if carrying else FRAME_IDLE

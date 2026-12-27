@@ -5,5 +5,7 @@
   "color": "#8e44ad",
   "price": 8000,
   "stage": 1,
+  "speed": 1.0,
+  "worker_slots": 1,
   "defects": ["Akıntılı boya"]
 }

@@ -5,6 +5,7 @@
   "workshop_size": [12, 10],
   "defect_base_chance": 0.3,
   "defect_fix_chance": 0.5,
+  "extra_worker_share": 0.7,
   "fatigue": {
     "per_minute": 0.0016,
     "slowdown": 0.35,

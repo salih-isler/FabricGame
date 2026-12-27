@@ -2,6 +2,11 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-27: Atama tezgah penceresinden, bazı tezgahlar iki kişilik
+- **Karar:** Karaktere dokunmak atama yapmaz. Tezgaha dokununca sağda penceresi açılır; işçi oradaki kutulardan, boştakilerin üstte olduğu listeden seçilir. Kenar bantlama, döşeme ve CNC iki kişilik, diğerleri tek kişiliktir. En hızlı çalışan tam, ikinci kişi %70 katkı verir; hata olasılığı ortalamadır.
+- **Neden:** Kullanıcı isteği; kapasite ve hız `data/stations`, katkı oranı `data/config/game.json` içinde.
+- **Alternatif:** Önce işçiye, sonra tezgaha dokunarak atama (eski yöntem).
+
 ## 2026-12-25: Görseller 3B modellerden üretiliyor
 - **Karar (kullanıcı):** Görseller daha gerçekçi olsun, fabrika gerçek bir fabrikaya benzesin.
 - **Uygulama:** `tools/art/` kodla kurulan 3B modelleri Godot'nun kendi motoruyla ışık ve gölgeli olarak PNG'ye çeker (`assets/art/sprites/`, zemin dokuları `assets/art/tiles/`). İndirme ve yeni teknoloji yok; oyun 2B kalır. Çalışan kareleri maske ile kişinin gömlek, saç ve ten rengine boyanır. Arka duvarların dibine bir hücrelik raf şeridi eklendi (makine konmaz).
