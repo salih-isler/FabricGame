@@ -54,6 +54,7 @@ layout_mode = 2
 text = "Atla"
 
 [node name="OkButton" type="Button" parent="Panel/Row"]
+theme_type_variation = &"ConfirmButton"
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(90, 44)

@@ -76,7 +76,7 @@ theme_override_constants/separation = 8
 
 [node name="Note" type="Label" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.67, 0.62, 1)
+theme_override_colors/font_color = Color(0.68, 0.73, 0.8, 1)
 theme_override_font_sizes/font_size = 14
 text = "Gün sonunda maaşa ve taksitlere para yetmezse banka yüksek faizli acil kredi verir. Kredi sınırı da dolarsa fabrika iflas eder."
 autowrap_mode = 3

@@ -11,9 +11,9 @@ const SLOT_SIZE := Vector2(104, 112)
 const EMPTY_COLOR := Color(0.72, 0.72, 0.72, 0.22)
 const EMPTY_BORDER := Color(0.8, 0.8, 0.8, 0.4)
 const PLUS_COLOR := Color(0.88, 0.88, 0.88, 0.75)
-const FILLED_COLOR := Color(0.27, 0.21, 0.15, 1.0)
-const FILLED_BORDER := Color(0.55, 0.42, 0.26, 1.0)
-const LABEL_COLOR := Color(0.72, 0.68, 0.62)
+const FILLED_COLOR := Color(0.17, 0.22, 0.28, 1.0)
+const FILLED_BORDER := Color(0.36, 0.45, 0.55, 1.0)
+const LABEL_COLOR := Color(0.68, 0.73, 0.8)
 const FONT_SIZE := 16
 const STATUS_SECONDS := 0.25
 ## Özellikler bundan uzunsa kendi içinde kayar; atama kutuları hep ekranda kalır.

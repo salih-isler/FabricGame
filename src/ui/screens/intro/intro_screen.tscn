@@ -69,7 +69,7 @@ offset_top = 40.0
 offset_right = 520.0
 offset_bottom = 90.0
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.8, 0.76, 0.7, 1)
+theme_override_colors/font_color = Color(0.72, 0.77, 0.84, 1)
 theme_override_font_sizes/font_size = 18
 text = "Kayseri, bir sonbahar sabahı"
 
@@ -135,6 +135,7 @@ theme_override_font_sizes/font_size = 16
 text = "1 / 3"
 
 [node name="NextButton" type="Button" parent="Letter/Content/Footer"]
+theme_type_variation = &"ConfirmButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 50)
 layout_mode = 2

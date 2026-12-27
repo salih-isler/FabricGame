@@ -86,6 +86,7 @@ func _make_card(offer: OrderDef) -> Control:
 	row.add_child(text)
 	var accept := Button.new()
 	accept.name = "AcceptButton"
+	accept.theme_type_variation = &"ConfirmButton"
 	accept.text = "Kabul et"
 	accept.custom_minimum_size = Vector2(130, 52)
 	accept.pressed.connect(_on_accept_pressed.bind(offer.id))

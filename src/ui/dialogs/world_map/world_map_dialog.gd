@@ -62,6 +62,7 @@ func _refresh() -> void:
 		row.add_child(label)
 		var button := Button.new()
 		button.name = "OpenButton"
+		button.theme_type_variation = &"ConfirmButton"
 		button.custom_minimum_size = Vector2(150, 50)
 		if economy.is_market_open(market.id):
 			button.text = "Açık"

@@ -136,6 +136,7 @@ theme_override_font_sizes/font_size = 22
 text = "⚙"
 
 [node name="StartDayButton" type="Button" parent="Bar/Row"]
+theme_type_variation = &"ConfirmButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 48)
 layout_mode = 2

@@ -4,11 +4,11 @@ extends Control
 ## henüz belirsiz kısım (alt ile üst sınır arası) açık yeşil. Değer tam bilinince çubuk o değere
 ## kadar tek renk yeşildir (ör. hız 45 → 45'e kadar). Hiç bilinmiyorsa soluk zemin ve "?".
 
-const BACK_COLOR := Color(0.1, 0.09, 0.08, 0.9)
+const BACK_COLOR := Color(0.07, 0.09, 0.12, 0.9)
 const FILL_COLOR := Color(0.3, 0.72, 0.32)
 const UNSURE_COLOR := Color(0.3, 0.72, 0.32, 0.35)
 const TICK_COLOR := Color(1, 1, 1, 0.12)
-const UNKNOWN_COLOR := Color(0.6, 0.57, 0.52)
+const UNKNOWN_COLOR := Color(0.6, 0.65, 0.72)
 ## Aralık bu kadar dar veya daha darsa değer kesin sayılır.
 const EXACT_WIDTH := 2
 

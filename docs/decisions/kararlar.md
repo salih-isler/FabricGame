@@ -2,6 +2,11 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-27: Düğme renkleri anlam taşır
+- **Karar:** Yeşil (`ConfirmButton`) onay ve ilerleme, kırmızı (`DangerButton`) çıkarma ve iptal, mavi seçili olan, gri-mavi sıradan işlem, soluk gri basılamayan düğmedir. Pencereler koyu lacivert-gri. "Kapat" bir şey silmediği için nötrdür.
+- **Neden:** Kullanıcı isteği: sade ve anlaşılır menüler. Renkler `src/ui/theme/main_theme.tres` içinde; düğme yalnız `theme_type_variation` seçer.
+- **Alternatif:** Bütün düğmelerin aynı kahverengi olduğu eski tema.
+
 ## 2026-12-27: Atama tezgah penceresinden, bazı tezgahlar iki kişilik
 - **Karar:** Karaktere dokunmak atama yapmaz. Tezgaha dokununca sağda penceresi açılır; işçi oradaki kutulardan, boştakilerin üstte olduğu listeden seçilir. Kenar bantlama, döşeme ve CNC iki kişilik, diğerleri tek kişiliktir. En hızlı çalışan tam, ikinci kişi %70 katkı verir; hata olasılığı ortalamadır.
 - **Neden:** Kullanıcı isteği; kapasite ve hız `data/stations`, katkı oranı `data/config/game.json` içinde.

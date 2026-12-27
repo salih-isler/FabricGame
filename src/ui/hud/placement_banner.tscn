@@ -29,6 +29,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="CancelButton" type="Button" parent="Row"]
+theme_type_variation = &"DangerButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 48)
 layout_mode = 2

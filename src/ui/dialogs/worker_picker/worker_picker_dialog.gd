@@ -6,7 +6,7 @@ extends Control
 const ROW_HEIGHT := 66.0
 const NAME_FONT_SIZE := 18
 const DETAIL_FONT_SIZE := 14
-const DETAIL_COLOR := Color(0.75, 0.71, 0.65)
+const DETAIL_COLOR := Color(0.7, 0.75, 0.82)
 const HEADER_COLOR := Color(0.95, 0.75, 0.4)
 const SHOWN_STATS: Array[StringName] = [&"speed", &"attention"]
 

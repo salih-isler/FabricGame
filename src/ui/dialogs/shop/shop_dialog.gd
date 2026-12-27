@@ -70,6 +70,7 @@ func _card(id: String, text: String) -> Array:
 	row.add_child(label)
 	var button := Button.new()
 	button.name = "BuyButton"
+	button.theme_type_variation = &"ConfirmButton"
 	button.custom_minimum_size = BUTTON_SIZE
 	row.add_child(button)
 	return [panel, button]

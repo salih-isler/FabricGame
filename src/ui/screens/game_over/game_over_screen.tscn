@@ -66,12 +66,13 @@ autowrap_mode = 3
 unique_name_in_owner = true
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.72, 0.66, 1)
+theme_override_colors/font_color = Color(0.68, 0.73, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = ""
 autowrap_mode = 3
 
 [node name="RestartButton" type="Button" parent="Center/Panel/Margin/Content"]
+theme_type_variation = &"ConfirmButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2

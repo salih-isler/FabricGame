@@ -173,6 +173,7 @@ func _refresh_detail() -> void:
 		_detail.add_child(check)
 	var offer := _button("Teklif ver")
 	offer.name = "OfferButton"
+	offer.theme_type_variation = &"ConfirmButton"
 	offer.pressed.connect(_on_offer_pressed)
 	_detail.add_child(offer)
 	if _message != "":
@@ -219,6 +220,7 @@ func _staff_row(
 	row.add_child(label)
 	var fire := Button.new()
 	fire.name = "FireButton"
+	fire.theme_type_variation = &"DangerButton"
 	fire.text = "İşten çıkar"
 	fire.custom_minimum_size = Vector2(120, 44)
 	if is_manager:
@@ -238,6 +240,7 @@ func _staff_row(
 		perk_row.add_child(perk_label)
 		var revoke := Button.new()
 		revoke.text = "Kaldır"
+		revoke.theme_type_variation = &"DangerButton"
 		revoke.custom_minimum_size = Vector2(90, 36)
 		revoke.pressed.connect(_session.revoke_perk.bind(person_id, perk_id))
 		perk_row.add_child(revoke)
@@ -289,7 +292,7 @@ func _on_offer_pressed() -> void:
 	_refresh()
 
 
-func _label(text: String, size: int, color: Color = Color(0.96, 0.93, 0.87)) -> Label:
+func _label(text: String, size: int, color: Color = Color(0.93, 0.95, 0.98)) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

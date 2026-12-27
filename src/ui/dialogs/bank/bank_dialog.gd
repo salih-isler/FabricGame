@@ -67,6 +67,7 @@ func _refresh() -> void:
 		var total := bank.repayment(amount)
 		var button := Button.new()
 		button.name = "Loan%d" % amount
+		button.theme_type_variation = &"ConfirmButton"
 		button.custom_minimum_size = Vector2(0, 52)
 		button.add_theme_font_size_override("font_size", OPTION_FONT_SIZE)
 		button.text = (
