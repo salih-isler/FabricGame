@@ -2,6 +2,17 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-27: Gerçek dünya haritası, tam ekran
+- **Karar (kullanıcı):** Dünya penceresi tam ekran; harita gerçek ülke sınırlarıyla çizilir. Türkiye altın; pazar ülkeleri açıksa yeşil, açılabiliyorsa mavi, kilitliyse gri. Pazar, haritadan ya da üstteki düğmelerden seçilir.
+- **Veri:** Natural Earth 1:50m (kamu malı), sadeleştirilmiş hali `data/config/world_map.json` (yaklaşık 160 KB). Kaynak dosya repoda tutulmaz; `tools/map/build_world_map.py` ile yeniden üretilir.
+- **Alternatif:** Hazır harita resmi (yakında bulanık, ülkeler tek tek boyanamaz).
+
+## 2026-12-27: İhracat fiyatları pazarın zorluğuna göre arttı
+- **Karar:** `price_factor`: Irak 1,40–1,65; Almanya 1,50–1,70; İtalya 1,55–1,75; Rusya 1,70–1,95; ABD 1,55–1,75 (öneri). Gümrük, giriş ücreti, adet ve süreler değişmedi.
+- **Neden:** Yurt içi fiyatlar artınca ihracat, gümrük düştükten sonra aynı mobilyayı alan yurt içi müşterilerden iyi ödemiyordu.
+- **Ölçüm (kurulu büyük fabrika, 4 tohum, günlük kâr):** ihracatsız ₺97.000; Almanya ₺122.000, İtalya ₺141.000, Rusya ₺112.000. Irak başa baş (₺37.000, ihracatsız ₺38.000).
+- **Açık konu:** ABD yüksek adette ucuz ürün (sandalye, masa, raf) ister; 5. aşamada bu işler yatak odası takımının yerini aldığı için fiyatla düzelmiyor. Ürün listesi ayrıca kararlaştırılacak.
+
 ## 2026-12-27: Yurt içi siparişler %25 daha iyi öder, büyüyen fabrikaya daha çok müşteri gelir
 - **Karar (kullanıcı onayladı):** Yurt içi müşterilerin `price_factor` değerleri ve elle yazılmış siparişlerin fiyatları ×1,25. Her büyüme aşaması mağazaya günde 4 müşteri ekler (`customers_per_stage`). Makine, büyütme, maaş, taksit ve ihracat fiyatları değişmedi. "İlk siparişler toptan fiyatlı (~%80)" kuralının yerini alır.
 - **Neden:** Siparişler ürünü mağazadan ucuza alıp üretimi yutuyordu; büyüyen oyuncu yeni işçinin maaşını çıkaramıyordu.

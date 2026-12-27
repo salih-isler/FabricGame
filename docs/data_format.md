@@ -42,6 +42,12 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `reject_cell` | `[x, y]` | Hatalı ürün kutusu |
 | `idle_cells` | `[[x, y], ...]` | Boştaki işçilerin bekleme yerleri; en az işçi sayısı kadar |
 
+## config/world_map.json
+
+Dünya haritası: `aspect` (en/boy), `scale` (koordinat böleni), `home` (Kayseri, 0–1), `countries`
+(`id` ve `rings`: x, y sırasıyla sınır noktaları). Elle düzenlenmez; `tools/map/build_world_map.py`
+Natural Earth 1:50m verisinden (kamu malı) üretir ve pazarların `map_position` değerlerini yazdırır.
+
 ## workers/*.json
 
 | Alan | Tür | Açıklama |
@@ -163,7 +169,7 @@ Yönetici sınıfları: `id`, `name`, `description`, `effects`: `speed`, `defect
 
 İhracat pazarları: `id`, `name`, `unlock_stage`, `entry_cost` (fuar), `currency`, `rate` (başlangıç
 kuru), `volatility` (günlük kur oynaklığı), `customs`, `shipping_days`, `payment_risk`,
-`delay_days`, `map_position` (0–1), `wants`.
+`delay_days`, `map_position` (0–1, dünya haritasındaki yeri; pazar ülkesi bu noktadan bulunur), `wants`.
 
 ## customers/*.json
 
