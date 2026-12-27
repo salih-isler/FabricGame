@@ -6,6 +6,6 @@
   "products": ["wardrobe", "bedroom_set", "sofa"],
   "quantity": [25, 60],
   "due_days": [10, 14],
-  "price_factor": [1.05, 1.25],
+  "price_factor": [1.7, 1.95],
   "descriptions": ["Dayanıklı, büyük sipariş; kur riskine dikkat."]
 }

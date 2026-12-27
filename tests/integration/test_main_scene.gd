@@ -109,6 +109,7 @@ func test_popups_open_one_after_another() -> void:
 	await wait_physics_frames(3)
 	var card: StoryCard = _main.get_node("UI/StoryCard")
 	var offers: OffersDialog = _main.get_node("UI/OffersDialog")
+	await wait_until(func() -> bool: return UiAnim.is_shown(card), 2.0)
 	assert_true(UiAnim.is_shown(card), "Önce kart")
 	assert_false(offers.visible, "Kart açıkken teklifler beklemede")
 	card.get_node("%Choices/Choice0").pressed.emit()

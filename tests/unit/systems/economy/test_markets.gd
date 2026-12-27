@@ -172,3 +172,25 @@ func test_generated_orders_survive_save() -> void:
 	assert_has(accepted_ids, offer.id)
 	assert_eq(loaded.economy.reputation, _session.economy.reputation)
 	assert_eq(loaded.economy.rates[&"germany"], _session.economy.rates[&"germany"])
+
+
+## Pazara giriş ücreti ve bekleme karşılığını bulsun: gümrük düştükten sonra ihracat, aynı
+## ürünleri alan yurt içi müşterilerin ortalamasından iyi öder.
+func test_export_pays_more_than_domestic_after_customs() -> void:
+	var customers := _data.customer_list()
+	for buyer in customers:
+		if not buyer.is_export():
+			continue
+		var customs := _data.markets[buyer.market_id].customs
+		var net := (buyer.price_factor.x + buyer.price_factor.y) / 2.0 * (1.0 - customs)
+		var total := 0.0
+		var count := 0
+		for other in customers:
+			if other.is_export():
+				continue
+			for product_id in other.products:
+				if product_id in buyer.products:
+					total += (other.price_factor.x + other.price_factor.y) / 2.0
+					count += 1
+		assert_gt(count, 0)
+		assert_gt(net, total / count * 1.1, "%s: net %.2f" % [buyer.id, net])
