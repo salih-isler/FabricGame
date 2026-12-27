@@ -120,6 +120,16 @@ func accept(order_id: StringName) -> bool:
 	return false
 
 
+## Teklifi bugünün listesinden kaldırır. Cezası yoktur; cevapsız teklif de gün sonunda düşer.
+func reject(order_id: StringName) -> bool:
+	for offer in offers:
+		if offer.id == order_id:
+			offers.erase(offer)
+			offers_changed.emit()
+			return true
+	return false
+
+
 ## Malzemesi alınabilir mi (kasa kredi sınırının altına inmeden)?
 func can_afford(cost: int) -> bool:
 	return money - cost >= -_data.config.credit_limit

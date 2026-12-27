@@ -1,6 +1,7 @@
 class_name OffersDialog
 extends Control
-## Günün sipariş teklifleri: her teklif için müşteri, açıklama, tutar, son gün ve "Kabul et".
+## Günün sipariş teklifleri: her teklif için müşteri, açıklama, tutar, son gün, "Reddet" ve
+## "Kabul et".
 ## Sabah teklif varsa kendiliğinden açılır.
 
 const CARD_FONT_SIZE := 17
@@ -84,6 +85,13 @@ func _make_card(offer: OrderDef) -> Control:
 			]
 		)
 	row.add_child(text)
+	var reject := Button.new()
+	reject.name = "RejectButton"
+	reject.theme_type_variation = &"DangerButton"
+	reject.text = "Reddet"
+	reject.custom_minimum_size = Vector2(110, 52)
+	reject.pressed.connect(_on_reject_pressed.bind(offer.id))
+	row.add_child(reject)
 	var accept := Button.new()
 	accept.name = "AcceptButton"
 	accept.theme_type_variation = &"ConfirmButton"
@@ -96,6 +104,10 @@ func _make_card(offer: OrderDef) -> Control:
 
 func _on_accept_pressed(order_id: StringName) -> void:
 	_session.economy.accept(order_id)
+
+
+func _on_reject_pressed(order_id: StringName) -> void:
+	_session.economy.reject(order_id)
 
 
 func _on_phase_changed(phase: TimeSystem.Phase) -> void:

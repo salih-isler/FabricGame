@@ -47,7 +47,7 @@ func start(
 	_targets = targets
 	_steps = [
 		["Önce kartı oku ve bir seçim yap.", "", _card_done],
-		["Teklifler penceresinden bir siparişi kabul et.", "orders", _order_accepted],
+		["Teklifler penceresinden bir siparişi kabul et.", "orders", _offers_answered],
 		["Atölyede bir tezgaha dokun: penceresi sağda açılır.", "", _station_selected],
 		[
 			"Tezgah penceresinde + kutusuna dokun ve listeden bir çalışan seç: tezgaha yürür.",
@@ -149,8 +149,9 @@ func _card_done() -> bool:
 	return not _session.story.has_pending()
 
 
-func _order_accepted() -> bool:
-	return not _session.economy.accepted.is_empty()
+## Bütün teklifler reddedildiyse de geçilir; yoksa öğretici burada takılırdı.
+func _offers_answered() -> bool:
+	return not _session.economy.accepted.is_empty() or _session.economy.offers.is_empty()
 
 
 func _station_selected() -> bool:

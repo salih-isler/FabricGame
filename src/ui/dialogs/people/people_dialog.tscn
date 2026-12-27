@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/dialogs/people/people_dialog.gd" id="1_people"]
+[ext_resource type="PackedScene" path="res://src/ui/dialogs/confirm/confirm_dialog.tscn" id="2_confirm"]
 [ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="90_theme"]
 
 [node name="PeopleDialog" type="Control"]
@@ -100,3 +101,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Kapat"
+
+[node name="ConfirmDialog" parent="." instance=ExtResource("2_confirm")]
+unique_name_in_owner = true
+layout_mode = 1

@@ -27,6 +27,7 @@ var _message := ""
 @onready var _detail: VBoxContainer = %Detail
 @onready var _staff_list: VBoxContainer = %StaffList
 @onready var _close_button: Button = %CloseButton
+@onready var _confirm: ConfirmDialog = %ConfirmDialog
 
 
 func _ready() -> void:
@@ -223,10 +224,7 @@ func _staff_row(
 	fire.theme_type_variation = &"DangerButton"
 	fire.text = "İşten çıkar"
 	fire.custom_minimum_size = Vector2(120, 44)
-	if is_manager:
-		fire.pressed.connect(_session.fire_manager.bind(person_id))
-	else:
-		fire.pressed.connect(_session.fire_worker.bind(person_id))
+	fire.pressed.connect(_ask_fire.bind(person_id, is_manager))
 	row.add_child(fire)
 	for perk_id in perks:
 		var perk_row := HBoxContainer.new()
@@ -246,6 +244,21 @@ func _staff_row(
 		perk_row.add_child(revoke)
 		box.add_child(perk_row)
 	return panel
+
+
+## İşten çıkarma geri alınamaz: önce sorulur.
+func _ask_fire(person_id: StringName, is_manager: bool) -> void:
+	var person_name := ""
+	var detail := "Bu işlem geri alınamaz."
+	var action: Callable
+	if is_manager:
+		person_name = _session.managers.get_manager(person_id).candidate.worker.display_name
+		action = _session.fire_manager.bind(person_id)
+	else:
+		person_name = _session.workers.workers[person_id].definition.display_name
+		detail += " Diğer çalışanların morali düşer."
+		action = _session.fire_worker.bind(person_id)
+	_confirm.ask("%s işten çıkarılsın mı?" % person_name, detail, "İşten çıkar", action)
 
 
 func _role_name(candidate: CandidateDef) -> String:

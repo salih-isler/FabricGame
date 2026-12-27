@@ -120,3 +120,16 @@ func test_no_ticks_after_game_over() -> void:
 	var minute := _session.time.minute_of_day
 	_session.tick_minute()
 	assert_eq(_session.time.minute_of_day, minute)
+
+
+func test_reject_only_removes_the_offer() -> void:
+	var economy := _session.economy
+	var money := economy.money
+	var reputation := economy.reputation
+	assert_true(economy.reject(&"day1_ahmet_bey"))
+	assert_eq(economy.offers.size(), 1)
+	assert_eq(economy.offers[0].id, &"day1_kose_kafe")
+	assert_true(economy.accepted.is_empty())
+	assert_eq(economy.money, money)
+	assert_eq(economy.reputation, reputation)
+	assert_false(economy.reject(&"day1_ahmet_bey"), "Aynı teklif ikinci kez reddedilemez")
