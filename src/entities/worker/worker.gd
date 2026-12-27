@@ -40,6 +40,27 @@ const FRAME_BREAK := 21
 const FRAME_CARRY_STAND := 22
 const WALK_FPS := 12.0
 const WORK_FPS := 6.0
+const SHEET := preload("res://assets/art/sprites/worker.png")
+const SHEET_MASK := preload("res://assets/art/sprites/worker_mask.png")
+const SHEET_FRAMES := Vector2i(23, 2)
+## Tezgah başındaki hareketler: her satır bir makine (tools/art/station_models.gd sırası).
+const WORK_SHEET := preload("res://assets/art/sprites/worker_work.png")
+const WORK_SHEET_MASK := preload("res://assets/art/sprites/worker_work_mask.png")
+const WORK_ROWS: Array[StringName] = [
+	&"saw",
+	&"sander",
+	&"assembly",
+	&"paint_booth",
+	&"panel_saw",
+	&"edge_bander",
+	&"upholstery",
+	&"cnc",
+]
+const WORK_COLUMNS := 16
+const BODY_OFFSET := Vector2(-24, -68)
+const WORK_BODY_OFFSET := Vector2(-36, -74)
+## Çalışırken makine boyunca yer değiştirme hızı (piksel/sn).
+const SHIFT_SPEED := 45.0
 
 var worker_id: StringName
 var state: State = State.IDLE
@@ -50,6 +71,8 @@ var selected := false:
 		_name_label.visible = value
 		queue_redraw()
 var working := false
+## Gün içinde duraklatıldı: tezgah başındaki hareket olduğu karede donar.
+var frozen := false
 var on_break := false
 ## 0–1; 0.6 üstünde ter damlası görünür.
 var fatigue := 0.0
@@ -84,6 +107,10 @@ var _speed := 0.0
 ## Zamanlı yürüyüşte varışa kalan saniye (1× hızda); 0 ise normal yürüyüş.
 var _timed_left := 0.0
 var _moving := false
+## Başında çalıştığı tezgah; hareketi ve makine boyunca yeri ondan gelir.
+var _station: Station
+var _shift := Vector2.ZERO
+var _shifting := false
 
 @onready var _name_label: Label = $NameLabel
 @onready var _body: Sprite2D = $Body
@@ -221,8 +248,11 @@ func walk_path(points: Array[Vector2], look_at_point: Vector2 = Vector2.INF) -> 
 	_face_towards(_waypoints[0])
 
 
-func set_working(value: bool) -> void:
+## Tezgah verilirse o makinenin çalışma hareketleri oynar.
+func set_working(value: bool, station: Station = null) -> void:
 	working = value
+	if value:
+		_station = station
 
 
 func set_condition(p_fatigue: float, p_morale: float, p_on_break: bool) -> void:
@@ -262,7 +292,7 @@ func is_moving() -> bool:
 
 ## Dünya noktası karaktere dokunuyor mu?
 func hit_test(world_point: Vector2) -> bool:
-	var center := global_position + Vector2(0, -BODY_HEIGHT / 2.0) * global_scale.y
+	var center := global_position + _shift + Vector2(0, -BODY_HEIGHT / 2.0) * global_scale.y
 	return world_point.distance_to(center) <= TAP_RADIUS * global_scale.y
 
 
@@ -295,13 +325,34 @@ func _process(delta: float) -> void:
 		state = State.WORKING
 	else:
 		state = State.IDLE
+	_update_shift(delta)
 	_update_body()
 	queue_redraw()
 	_overlay.queue_redraw()
 
 
+## Tezgah başında makine boyunca adım atar; işi bitince asıl yerine döner.
+func _update_shift(delta: float) -> void:
+	if frozen and not _moving:
+		return
+	var target := Vector2.ZERO
+	if state == State.WORKING and is_instance_valid(_station):
+		target = _station.worker_shift()
+	var before := _shift
+	_shift = _shift.move_toward(target, SHIFT_SPEED * maxf(time_scale, 1.0) * delta)
+	_shifting = state == State.WORKING and not _shift.is_equal_approx(before)
+	if _shifting:
+		facing = 1.0 if _shift.x > before.x else -1.0
+		away = _shift.y < before.y
+	elif state == State.WORKING and is_instance_valid(_station):
+		facing = 1.0
+		away = true
+	_overlay.position = _shift / scale
+
+
 ## Yerdeki gölge, seçim halkası ve (arkası dönükken) elindeki ürün gövdenin altında kalır.
 func _draw() -> void:
+	draw_set_transform(_shift / scale)
 	if selected:
 		var ring := IsoDraw.ellipse_points(Vector2.ZERO, 20.0)
 		ring.append(ring[0])
@@ -347,17 +398,41 @@ func _draw_gloom(at: Vector2) -> void:
 ## Duruma göre çalışan karesi. Kare sırası: duruş, 8 yürüyüş, 4 çalışma, 8 taşıma, mola, taşıyarak
 ## duruş (tools/art/worker_model.gd).
 func _update_body() -> void:
+	if frozen and not _moving and not on_break:
+		return
+	var at_station := state == State.WORKING and is_instance_valid(_station) and not _shifting
+	_use_sheet(at_station)
+	if at_station:
+		_body.frame_coords = Vector2i(_station.work.frame(), WORK_ROWS.find(_station.visual))
+		_body.flip_h = true
+		return
 	var frame := FRAME_CARRY_STAND if carrying else FRAME_IDLE
 	match state:
 		State.WALKING:
 			var first := FRAME_CARRY if carrying else FRAME_WALK
 			frame = first + int(_time * WALK_FPS * maxf(time_scale, 1.0)) % 8
+		State.WORKING when _shifting:
+			frame = FRAME_WALK + int(_time * WALK_FPS) % 8
 		State.WORKING:
 			frame = FRAME_WORK + int(_time * WORK_FPS) % 4
 		State.BREAK:
 			frame = FRAME_BREAK
 	_body.frame_coords = Vector2i(frame, 1 if away else 0)
 	_body.flip_h = facing > 0.0
+
+
+func _use_sheet(at_station: bool) -> void:
+	_body.position = (WORK_BODY_OFFSET if at_station else BODY_OFFSET) + _shift / scale
+	var sheet: Texture2D = WORK_SHEET if at_station else SHEET
+	if _body.texture == sheet:
+		return
+	# Kare sayısı değişirken eski kare numarası sınır dışında kalmasın.
+	_body.frame = 0
+	_body.texture = sheet
+	_body.hframes = WORK_COLUMNS if at_station else SHEET_FRAMES.x
+	_body.vframes = WORK_ROWS.size() if at_station else SHEET_FRAMES.y
+	var tint: ShaderMaterial = _body.material
+	tint.set_shader_parameter("mask", WORK_SHEET_MASK if at_station else SHEET_MASK)
 
 
 func _draw_cup(hand: Vector2) -> void:

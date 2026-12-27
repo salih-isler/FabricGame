@@ -438,6 +438,7 @@ func _add_station(definition: StationDef, cell: Vector2i, instance_id: StringNam
 	var station: Station = STATION_SCENE.instantiate()
 	_objects.add_child(station)
 	station.tile_size = Vector2(grid.tile_size)
+	station.minute_seconds = _data.config.seconds_per_game_minute
 	station.setup(definition, cell, grid.cell_to_world(cell), instance_id)
 	stations[instance_id] = station
 	_update_paths()
@@ -467,23 +468,32 @@ func _refresh_station(station_id: StringName) -> void:
 	if not stations.has(station_id) or _production == null:
 		return
 	var state := _production.stations[station_id]
+	var clock_running := _time == null or _time.is_running()
+	var running := state.is_busy() and clock_running and not state.is_broken()
+	stations[station_id].set_job(state.current)
 	stations[station_id].set_progress(state.progress_ratio(), state.is_busy())
 	stations[station_id].set_queue_count(state.queue.size())
 	stations[station_id].set_items(state.queue, state.outbox)
 	if _worker_system != null:
 		var occupant := _worker_system.worker_at(station_id)
 		if occupant != null and workers.has(occupant.id()):
-			var clock_running := _time == null or _time.is_running()
 			var at_work := state.is_busy() and clock_running and not occupant.hauling
-			workers[occupant.id()].set_working(at_work)
+			workers[occupant.id()].set_working(at_work, stations[station_id])
+		running = (
+			running and occupant != null and not occupant.hauling and not occupant.is_on_break()
+		)
+	stations[station_id].running = running
 
 
 func _refresh_all_stations() -> void:
 	var clock_running := _time == null or _time.is_running()
 	var scale_now := float(_time.speed) if _time != null else 1.0
+	var paused := _time != null and _time.phase == TimeSystem.Phase.WORKDAY and not clock_running
 	for worker in workers.values():
 		worker.time_scale = scale_now if clock_running else 0.0
+		worker.frozen = paused
 	for station_id in stations:
+		stations[station_id].time_scale = scale_now if clock_running else 0.0
 		_refresh_station(station_id)
 
 
@@ -615,6 +625,7 @@ func _on_worker_condition_changed(worker_id: StringName) -> void:
 		return
 	var state := _worker_system.workers[worker_id]
 	workers[worker_id].set_condition(state.fatigue, state.morale, state.is_on_break())
+	_refresh_station(state.station_id)
 
 
 func _on_defect_made(_job: ProductionJob, defect: ProductDefect) -> void:

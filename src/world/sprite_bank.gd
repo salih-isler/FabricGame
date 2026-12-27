@@ -28,6 +28,19 @@ static func draw(
 	canvas.draw_texture_rect(image, rect, false, tint)
 
 
+## Görselin yalnız bir bölümü (part: 0–1 oranında dikdörtgen); yeri bütün görseldeki gibidir.
+static func draw_part(
+	canvas: CanvasItem, sprite: String, at: Vector2, part: Rect2, tint := Color.WHITE
+) -> void:
+	if not part.has_area():
+		return
+	var image := texture(sprite)
+	var source := Rect2(part.position * image.get_size(), part.size * image.get_size())
+	var offset := SpriteManifest.OFFSETS[sprite] + source.position * PIXEL_SCALE
+	var target := Rect2(at + offset, source.size * PIXEL_SCALE)
+	canvas.draw_texture_rect_region(image, target, source, tint)
+
+
 static func _load(path: String) -> Texture2D:
 	if not _cache.has(path):
 		_cache[path] = load(path)

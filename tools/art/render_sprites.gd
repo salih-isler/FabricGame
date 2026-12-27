@@ -2,7 +2,7 @@ extends SceneTree
 ## Geliştirici aracı: oyunun görsellerini kodla kurulan 3B modellerden üretir (indirme yok).
 ## İzometrik kamera oyunun 2:1 ızgarasıyla birebir aynıdır; ışık, gölge ve yüzey dokusu gerçektir.
 ## Kullanım (pencereli, Vulkan ile):
-##   godot --path . --rendering-method forward_plus -s tools/art/render_sprites.gd -- [ad süzgeci]
+##   godot --path . --rendering-method forward_plus -s tools/art/render_sprites.gd -- [ad süzgeci,...]
 ## Çıktı: assets/art/sprites/<ad>.png ve konum tablosu src/world/sprite_manifest.gd
 
 const Kit := preload("res://tools/art/model_kit.gd")
@@ -15,6 +15,13 @@ const TILES_OUT := "res://assets/art/tiles/"
 const MANIFEST := "res://src/world/sprite_manifest.gd"
 const WORKER_FRAME := Vector2i(96, 160)
 const WORKER_ANCHOR := Vector2(48, 136)
+## Tezgah başındaki kareler daha geniştir: kollar ve aletler sığsın.
+const WORK_FRAME := Vector2i(144, 176)
+const WORK_ANCHOR := Vector2(72, 148)
+## Boya sehpasında dönen ürünün kareleri: her biri bir öncekinden 360/TURN_FRAMES derece dönük.
+const TURN_FRAMES := 12
+const TURN_FRAME := Vector2i(140, 150)
+const TURN_ANCHOR := Vector2(70, 104)
 ## Oyundaki 128 piksellik karo için iki kat çözünürlük.
 const PIXEL_SCALE := 2.0
 const PIXELS_PER_UNIT := 128.0 / sqrt(2.0) * PIXEL_SCALE
@@ -41,9 +48,10 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	_offsets = (load(MANIFEST) as GDScript).OFFSETS.duplicate() if ResourceLoader.exists(MANIFEST) else {}
 	for name in STATIONS.names():
-		await _render("station_" + name, STATIONS.build.bind(name), Vector2i(560, 460))
+		await _render_station(name)
 	for name in PROPS.PRODUCTS:
 		await _render("product_" + name, PROPS.product.bind(name), Vector2i(200, 200))
+		await _render_turn(name)
 	for name in PROPS.PROPS:
 		await _render("prop_" + name, PROPS.prop.bind(name), Vector2i(560, 600))
 	for name in PROPS.SIDE_PROPS:
@@ -60,6 +68,7 @@ func _run() -> void:
 			await _render(name, PROPS.house.bind(cells, variant), Vector2i(1000, 1000))
 	await _render("store", PROPS.store, Vector2i(1700, 1500))
 	await _render_worker()
+	await _render_work()
 	for name in TEXTURES.names():
 		if _wanted("tile_" + name):
 			TEXTURES.make(name).save_png(TILES_OUT + name + ".png")
@@ -68,10 +77,18 @@ func _run() -> void:
 
 
 func _wanted(name: String) -> bool:
-	return _filter == "" or name.contains(_filter)
+	if _filter == "":
+		return true
+	for part in _filter.split(","):
+		if name.contains(part):
+			return true
+	return false
 
 
 func _write_manifest() -> void:
+	# Konumu değişmeyen çizimler tabloya dokunmaz; ayrı parçalar aynı anda üretilebilir.
+	if ResourceLoader.exists(MANIFEST) and (load(MANIFEST) as GDScript).OFFSETS == _offsets:
+		return
 	var lines: Array[String] = [
 		"class_name SpriteManifest",
 		"extends RefCounted",
@@ -91,7 +108,7 @@ func _write_manifest() -> void:
 
 ## Çalışan karesi iki satırdır: önden (sol-aşağı bakar) ve arkadan (sol-yukarı bakar).
 func _render_worker() -> void:
-	if not _wanted("worker"):
+	if not _wanted("worker_walk"):
 		return
 	var sheet_size := Vector2i(WORKER_FRAME.x * WORKER.FRAMES, WORKER_FRAME.y * 2)
 	var sheet := Image.create(sheet_size.x, sheet_size.y, false, Image.FORMAT_RGBA8)
@@ -105,14 +122,85 @@ func _render_worker() -> void:
 			sheet.blit_rect(await _shoot_with_shadow(false), Rect2i(Vector2i.ZERO, WORKER_FRAME), at)
 			_clear_stage()
 			WORKER.build(_stage, frame, row == 1, true)
-			_environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-			_environment.ssao_enabled = false
-			masks.blit_rect(await _shoot(), Rect2i(Vector2i.ZERO, WORKER_FRAME), at)
-			_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-			_environment.ssao_enabled = true
+			masks.blit_rect(await _shoot_mask(), Rect2i(Vector2i.ZERO, WORKER_FRAME), at)
 	sheet.save_png(OUT + "worker.png")
 	masks.save_png(OUT + "worker_mask.png")
 	_offsets["worker"] = -WORKER_ANCHOR / PIXEL_SCALE
+
+
+## Tezgah başında çalışma kareleri: her satır bir makine (STATIONS.names sırası), arkadan görünüm.
+func _render_work() -> void:
+	if not _wanted("worker_work"):
+		return
+	var names := STATIONS.names()
+	var size := Vector2i(WORK_FRAME.x * WORKER.WORK_FRAMES, WORK_FRAME.y * names.size())
+	var sheet := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var masks := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	_aim(WORK_FRAME, WORK_ANCHOR)
+	for row in names.size():
+		for frame in WORKER.WORK_FRAMES:
+			var at := Vector2i(frame * WORK_FRAME.x, row * WORK_FRAME.y)
+			_clear_stage()
+			WORKER.build_work(_stage, names[row], frame, false)
+			sheet.blit_rect(await _shoot_with_shadow(false), Rect2i(Vector2i.ZERO, WORK_FRAME), at)
+			_clear_stage()
+			WORKER.build_work(_stage, names[row], frame, true)
+			masks.blit_rect(await _shoot_mask(), Rect2i(Vector2i.ZERO, WORK_FRAME), at)
+	sheet.save_png(OUT + "worker_work.png")
+	masks.save_png(OUT + "worker_work_mask.png")
+
+
+## Maske renkleri ışık ve ton eşlemesinden etkilenmeden çekilir.
+func _shoot_mask() -> Image:
+	_environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	_environment.ssao_enabled = false
+	var image := await _shoot()
+	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_environment.ssao_enabled = true
+	return image
+
+
+## Makine: ana görsel (öndeki katmanların yalnız gölgesi düşer) ve parçanın önüne çizilecek
+## katmanlar. Hareketli katmanların sabit gölgesi olmaz.
+func _render_station(name: String) -> void:
+	var sprite := "station_" + name
+	if not _wanted(sprite):
+		return
+	var size := Vector2i(560, 460)
+	var anchor := Vector2(size.x / 2.0, size.y * 0.68)
+	_clear_stage()
+	STATIONS.build(_stage, name)
+	_aim(size, anchor)
+	for layer in STATIONS.LAYERS:
+		if _stage.has_node(layer):
+			var node: Node3D = _stage.get_node(layer)
+			node.visible = layer == "front"
+			_set_shadows_only(true, node)
+	_crop_and_save(sprite, await _shoot_with_shadow(true), anchor)
+	_set_shadows_only(false)
+	for layer in STATIONS.LAYERS:
+		if not _stage.has_node(layer):
+			continue
+		for child: Node3D in _stage.get_children():
+			child.visible = child.name == layer
+		_crop_and_save("%s_%s" % [sprite, layer], await _shoot_with_shadow(false), anchor)
+
+
+func _render_turn(name: String) -> void:
+	if name == "planks" or not _wanted("turn_" + name):
+		return
+	var sheet := Image.create(TURN_FRAME.x * TURN_FRAMES, TURN_FRAME.y, false, Image.FORMAT_RGBA8)
+	_aim(TURN_FRAME, TURN_ANCHOR)
+	for frame in TURN_FRAMES:
+		_clear_stage()
+		var holder := Node3D.new()
+		holder.rotation_degrees.y = 360.0 * frame / TURN_FRAMES
+		_stage.add_child(holder)
+		PROPS.product(holder, name)
+		var image := await _shoot_with_shadow(false)
+		sheet.blit_rect(image, Rect2i(Vector2i.ZERO, TURN_FRAME), Vector2i(frame * TURN_FRAME.x, 0))
+	sheet.save_png(OUT + "turn_" + name + ".png")
+	_offsets["turn_" + name] = -TURN_ANCHOR / PIXEL_SCALE
 
 
 func _setup() -> void:
@@ -173,7 +261,11 @@ func _render(name: String, builder: Callable, size: Vector2i, with_shadow := tru
 	builder.call(_stage)
 	var anchor := Vector2(size.x / 2.0, size.y * 0.68)
 	_aim(size, anchor)
-	var image := await _shoot_with_shadow(with_shadow)
+	_crop_and_save(name, await _shoot_with_shadow(with_shadow), anchor)
+
+
+func _crop_and_save(name: String, image: Image, anchor: Vector2) -> void:
+	var size := image.get_size()
 	var used := image.get_used_rect()
 	if used.position.x <= 0 or used.position.y <= 0 or used.end.x >= size.x or used.end.y >= size.y:
 		push_warning("%s tuvale sığmadı: %s / %s" % [name, used, size])
@@ -216,13 +308,13 @@ func _shoot() -> Image:
 	return _view.get_texture().get_image()
 
 
-func _set_shadows_only(value: bool) -> void:
+func _set_shadows_only(value: bool, under: Node3D = _stage) -> void:
 	var mode := (
 		GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		if value
 		else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	)
-	for node in _stage.find_children("*", "GeometryInstance3D", true, false):
+	for node in under.find_children("*", "GeometryInstance3D", true, false):
 		node.cast_shadow = mode
 
 

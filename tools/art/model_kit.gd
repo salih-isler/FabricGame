@@ -15,10 +15,25 @@ static var _grit: Texture2D
 static var _materials := {}
 
 var root: Node3D
+var _base: Node3D
 
 
 func _init(p_root: Node3D) -> void:
 	root = p_root
+	_base = p_root
+
+
+## Bundan sonraki parçalar ayrı bir katmana girer: oyunda işlenen parçanın önüne çizilir.
+## Boş ad ana katmana döner.
+func layer(name: String) -> void:
+	root = _base
+	if name == "":
+		return
+	if not _base.has_node(name):
+		var node := Node3D.new()
+		node.name = name
+		_base.add_child(node)
+	root = _base.get_node(name)
 
 
 static func paint(color: Color, roughness := 0.45, metallic := 0.0) -> StandardMaterial3D:

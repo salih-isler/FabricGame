@@ -8,7 +8,6 @@ extends Node2D
 const PROGRESS_BAR_SIZE := Vector2(64, 7)
 const PROGRESS_BACK_COLOR := Color(0, 0, 0, 0.55)
 const PROGRESS_FILL_COLOR := Color(0.35, 0.85, 0.4)
-const DUST_COLOR := Color(0.93, 0.82, 0.62, 0.55)
 ## Üst üste duran tahta demetlerinin yüksekliği.
 const PLANK_STACK := 6.5
 ## Veri dosyasındaki çizim türü → makine görseli.
@@ -30,6 +29,8 @@ const WORK_HEIGHT := 34.0
 ## Yanında gösterilen en fazla bekleyen ürün; fazlası sayıyla yazılır.
 const MAX_SHOWN_ITEMS := 3
 const SELECT_COLOR := Color(1.0, 0.85, 0.3, 0.9)
+## Çalışanın makineye göre yeri (hücre): ön kenarın hemen dışında, giriş tarafında.
+const WORKER_STAND := Vector2(-0.15, 0.53)
 
 @export var visual: StringName = &"bench":
 	set(value):
@@ -54,6 +55,13 @@ var broken := false:
 	set(value):
 		broken = value
 		queue_redraw()
+## Başında çalışan var ve saat işliyor: bıçak döner, talaş uçar.
+var running := false
+## Oyun hızı (0 duraklatılmış) ve bir oyun dakikasının gerçek süresi (1× hızda).
+var time_scale := 1.0
+var minute_seconds := 1.0
+## İşlenen parça ve çalışanın hareketi.
+var work := StationWork.new()
 ## Depo dolu: son adımı biten ürün makinede bekliyor.
 var blocked := false:
 	set(value):
@@ -72,8 +80,9 @@ var selected := false:
 var _incoming: Array[ProductionJob] = []
 var _outgoing: Array[ProductionJob] = []
 var _time := 0.0
-## Çizilen ilerleme; gerçek değere yumuşakça yetişir (dakika sıçramaları görünmez).
+## Çizilen ilerleme; son dakikanın payını o dakika boyunca eşit hızla ekler (sıçrama görünmez).
 var _shown_progress := 0.0
+var _progress_step := 0.0
 
 @onready var _name_label: Label = $NameLabel
 @onready var _queue_label: Label = $QueueLabel
@@ -93,9 +102,27 @@ func setup(
 
 
 func set_progress(ratio: float, is_busy: bool) -> void:
-	progress = clampf(ratio, 0.0, 1.0)
+	var target := clampf(ratio, 0.0, 1.0)
+	if target < progress or not is_busy:
+		_shown_progress = 0.0
+		_progress_step = 0.0
+	elif target > progress:
+		_progress_step = target - _shown_progress
+	progress = target
 	busy = is_busy
 	queue_redraw()
+
+
+## Tezgahtaki iş; null ise tezgah boştur.
+func set_job(job: ProductionJob) -> void:
+	work.visual = visual
+	work.set_job(job, job.current_step().minutes * minute_seconds if job != null else 0.0)
+
+
+## Çalışanın o harekette makine boyunca kayması (worker_point'e göre, piksel).
+func worker_shift() -> Vector2:
+	var along := work.stand_x() - WORKER_STAND.x
+	return Vector2(along, along) * tile_size * 0.5
 
 
 func set_queue_count(count: int) -> void:
@@ -126,19 +153,22 @@ func top_point() -> Vector2:
 	return global_position + Vector2(0, -WORK_HEIGHT) * global_scale.y
 
 
-## İşçinin çalışırken durduğu nokta: tezgahın sol önü.
+## İşçinin çalışırken durduğu nokta: tezgahın ön kenarı.
 func worker_point() -> Vector2:
-	return global_position + Vector2(-tile_size.x * 0.3, tile_size.y * 0.32)
+	var across := Vector2(WORKER_STAND.x - WORKER_STAND.y, WORKER_STAND.x + WORKER_STAND.y)
+	return global_position + across * tile_size * 0.5
 
 
 func _process(delta: float) -> void:
 	# Çalışan makinelerin hareketli parçaları için.
 	if (busy or broken) and not Engine.is_editor_hint():
-		_time += delta
-		if progress < _shown_progress:
-			_shown_progress = progress
-		else:
-			_shown_progress = lerpf(_shown_progress, progress, 1.0 - exp(-8.0 * delta))
+		var elapsed := delta * time_scale
+		_time += elapsed
+		if running:
+			work.time += elapsed
+		_shown_progress = move_toward(
+			_shown_progress, progress, _progress_step * elapsed / minute_seconds
+		)
 		queue_redraw()
 
 
@@ -148,9 +178,15 @@ func _draw() -> void:
 		ring.append(ring[0])
 		draw_polyline(ring, SELECT_COLOR, 3.0)
 	_draw_items(_incoming, input_point() - global_position, false)
-	SpriteBank.draw(self, "station_" + String(SPRITES.get(visual, "assembly")), Vector2.ZERO)
-	if busy:
-		_draw_work_dust()
+	var sprite := "station_" + String(SPRITES.get(visual, "assembly"))
+	SpriteBank.draw(self, sprite, Vector2.ZERO)
+	work.visual = visual
+	work.progress = _shown_progress
+	work.draw(self)
+	if SpriteManifest.OFFSETS.has(sprite + "_front"):
+		SpriteBank.draw(self, sprite + "_front", Vector2.ZERO)
+	if busy and running:
+		work.draw_effects(self)
 	_draw_items(_outgoing, output_point() - global_position, true)
 	if busy:
 		_draw_progress_bar(Vector2(0, -BAR_HEIGHT))
@@ -171,17 +207,6 @@ func _draw_items(jobs: Array[ProductionJob], at: Vector2, finished_step: bool) -
 		var step := Vector2(0, -PLANK_STACK) if planks else Vector2(10, 5)
 		var tint: Color = ProductItem.DEFECT_COLOR if job.is_defective() else look[1]
 		ProductShapes.draw(self, at + step * i, job.product.id, look[0], tint)
-
-
-## Çalışırken uçuşan talaş; boya kabininde boya sisi.
-func _draw_work_dust() -> void:
-	var paint := visual == &"paint_booth"
-	var dust := Color(color.lightened(0.4), 0.3) if paint else DUST_COLOR
-	for i in 7:
-		var life := fmod(_time * 0.9 + i * 0.143, 1.0)
-		var drift := Vector2(sin(i * 2.4) * 22.0 * life, -life * 24.0 - 26.0)
-		var radius := 2.0 + life * (5.0 if paint else 2.5)
-		draw_circle(drift, radius, Color(dust, dust.a * (1.0 - life)))
 
 
 func _draw_progress_bar(anchor: Vector2) -> void:

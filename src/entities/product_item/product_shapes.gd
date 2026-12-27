@@ -50,8 +50,12 @@ static func _look(job: ProductionJob, done_steps: int) -> Array:
 	return [Form.SHAPE if assembled else Form.PLANKS, color]
 
 
+static func sprite_name(product_id: StringName) -> String:
+	return "product_" + String(SPRITES.get(product_id, "table"))
+
+
 static func draw(
 	canvas: CanvasItem, base: Vector2, product_id: StringName, form: Form, color: Color
 ) -> void:
-	var sprite := "planks" if form == Form.PLANKS else String(SPRITES.get(product_id, "table"))
-	SpriteBank.draw(canvas, "product_" + sprite, base, color)
+	var sprite := "product_planks" if form == Form.PLANKS else sprite_name(product_id)
+	SpriteBank.draw(canvas, sprite, base, color)

@@ -6,7 +6,7 @@ const SIZE := 512
 
 
 static func names() -> Array[String]:
-	return ["concrete", "grass", "asphalt", "paving"]
+	return ["concrete", "grass", "asphalt", "paving", "wood"]
 
 
 static func make(name: String) -> Image:
@@ -17,7 +17,24 @@ static func make(name: String) -> Image:
 			return _grass()
 		"asphalt":
 			return _asphalt()
+		"wood":
+			return _wood()
 	return _paving()
+
+
+## Suntanın üst yüzü: açık gri damar (rengi oyunda verilir), u boyunca uzar.
+static func _wood() -> Image:
+	var noise := FastNoiseLite.new()
+	noise.seed = 4
+	noise.frequency = 0.02
+	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	for y in 128:
+		for x in 128:
+			var grain := noise.get_noise_2d(x * 0.5, y * 9.0) * 0.26
+			var broad := noise.get_noise_2d(x * 0.3 + 900.0, y * 2.0) * 0.18
+			var v := clampf(0.92 + grain + broad, 0.0, 1.0)
+			image.set_pixel(x, y, Color(v, v * 0.985, v * 0.96))
+	return image
 
 
 static func _noise(seed_value: int, frequency: float, octaves := 4) -> PackedByteArray:
