@@ -21,11 +21,12 @@ Her dosya oyun açılırken ve CI'da doğrulanır. Hatalı bir alan varsa hangi 
 | `morale` | nesne | `speed_effect`, `defect_effect` (moral 50'den sapmanın etkisi), `daily_drift` (gece olağan morale yaklaşma), `overwork_penalty` |
 | `knowledge` | nesne | Tahmini değerler: `initial_width`, `min_width`, `observe_minutes` (bu kadar izlemede bir daralır), `shrink`, `afternoon_start` (dayanıklılık bu saatten sonra gözlenir), `reveal_minutes` (değer başına: 0 = baştan bilinir, -1 = izlemeyle açılmaz) |
 | `transport` | nesne (isteğe bağlı) | Ürünleri çalışanların taşıması: `cells_per_minute` (yürüme hızı; 0 = ürünler kendiliğinden geçer), `output_limit` (tezgahın çıkışında bekleyebilecek ürün; dolunca tezgah durur) |
-| `story_enabled` | true/false (isteğe bağlı, varsayılan true) | Hikaye kartları açık mı; kapalıyken hiç kart gelmez ve oyun yalnız iflasla biter |
+| `story_enabled` | true/false (isteğe bağlı, varsayılan true) | Hikaye kartları açık mı; kapalıyken hiç kart gelmez |
+| `story_finals_enabled` | true/false (isteğe bağlı, varsayılan true) | 28. günün son kartları (`final` grubu) gelsin mi; kapalıyken oyun o gün bitmez |
 | `retail` | nesne | Perakende mağazası: `customers_per_day` (itibar 50'de), `reputation_step` (her bu kadar itibar ±1 müşteri), `shelf_capacity`, `carrier` (`name`, `wage`, `items_per_trip`, `trip_minutes`), `salesperson` (`name`, `wage`, `customer_bonus` oranı, `unlock_day`; sonradan işe alınır), `customers_start` ve `growth_every_days` (yeni mağazanın müşteri artışı), `demand` (ürün → müşteri ilgisi ağırlığı) |
 | `bank` | nesne | Banka: `loan_options` (çekilebilecek tutarlar), `interest` (toplam faiz oranı), `term_days` (vade; her gün eşit taksit), `emergency_interest` (otomatik acil kredi), `limit_by_stage` (aşamaya göre en fazla toplam borç) |
 | `starting_money`, `credit_limit` | sayı | Başlangıç kasası; malzeme alırken inilebilecek en düşük kasa (-credit_limit; 0 = kasa eksiye inmez) |
-| `debt_installments` | liste | `{ "day": 7, "amount": 30000 }`: o günün sonunda ödenir; para yetmezse acil kredi, o da olmazsa iflas |
+| `debt_installments` | liste | `{ "day": 14, "amount": 15000 }`: o günün sonunda ödenir; para yetmezse acil kredi, o da olmazsa iflas |
 | `extra_worker_share` | ondalık (0–1, isteğe bağlı) | Aynı tezgahta en hızlı çalışandan sonrakinin hıza katkı oranı |
 | `defect_fix_chance` | ondalık (0–1) | "fixes_others_defects" özellikli işçinin gelen hatayı düzeltme olasılığı |
 | `stages` | liste | Büyüme aşamaları: `stage`, `name`, `size` (ızgara), `price`, `description` |

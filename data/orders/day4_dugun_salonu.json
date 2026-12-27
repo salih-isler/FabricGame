@@ -4,7 +4,7 @@
   "product": "chair",
   "quantity": 10,
   "unit_price": 1150,
-  "offer_day": 4,
-  "due_day": 6,
+  "offer_day": 12,
+  "due_day": 14,
   "description": "Hafta sonu düğünü var, on sandalye lazım."
 }

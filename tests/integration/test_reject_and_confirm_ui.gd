@@ -2,6 +2,7 @@ extends GutTest
 ## Teklif reddetme ve işten çıkarmadan önce sorulan onay.
 
 const MAIN_SCENE := preload("res://src/main/main.tscn")
+const EARLY_CALENDAR := preload("res://tests/fixtures/early_calendar.gd")
 
 var _main: Node
 var _people: PeopleDialog
@@ -10,7 +11,7 @@ var _confirm: ConfirmDialog
 
 func before_each() -> void:
 	Game.autosave_enabled = false
-	Game.new_game(5)
+	Game.new_game(5, EARLY_CALENDAR.load_data())
 	_main = MAIN_SCENE.instantiate()
 	add_child_autofree(_main)
 	await wait_physics_frames(2)
@@ -37,16 +38,6 @@ func test_rejecting_every_offer_closes_dialog() -> void:
 		assert_eq(economy.offers.size(), left)
 	assert_true(economy.accepted.is_empty())
 	assert_false(UiAnim.is_shown(offers))
-
-
-func test_tutorial_continues_when_all_offers_are_rejected() -> void:
-	var tutorial: TutorialOverlay = _main.get_node("UI/TutorialOverlay")
-	var economy := Game.session.economy
-	tutorial._session = Game.session
-	assert_false(tutorial._offers_answered())
-	for offer in economy.offers.duplicate():
-		economy.reject(offer.id)
-	assert_true(tutorial._offers_answered())
 
 
 func test_fire_waits_for_confirmation() -> void:

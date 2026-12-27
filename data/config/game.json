@@ -37,11 +37,12 @@
   "transport": { "cells_per_minute": 2.5, "output_limit": 2 },
   "storage_base": 24,
   "delivery_base": 24,
-  "order_generation": { "from_day": 8, "base_offers": 2, "per_stage": 1, "reputation_step": 25 },
-  "story_enabled": false,
+  "order_generation": { "from_day": 15, "base_offers": 2, "per_stage": 1, "reputation_step": 25 },
+  "story_enabled": true,
+  "story_finals_enabled": false,
   "retail": {
-    "customers_start": 4,
-    "customers_per_day": 10,
+    "customers_start": 7,
+    "customers_per_day": 12,
     "growth_every_days": 3,
     "reputation_step": 20,
     "shelf_capacity": 20,
@@ -61,5 +62,5 @@
   },
   "starting_money": 6000,
   "credit_limit": 0,
-  "debt_installments": [{ "day": 7, "amount": 15000 }, { "day": 14, "amount": 20000 }, { "day": 21, "amount": 20000 }, { "day": 28, "amount": 25000 }, { "day": 35, "amount": 25000 }, { "day": 42, "amount": 25000 }, { "day": 49, "amount": 30000 }, { "day": 56, "amount": 30000 }, { "day": 63, "amount": 30000 }, { "day": 70, "amount": 30000 }]
+  "debt_installments": [{ "day": 14, "amount": 15000 }, { "day": 21, "amount": 20000 }, { "day": 28, "amount": 20000 }, { "day": 35, "amount": 25000 }, { "day": 42, "amount": 25000 }, { "day": 49, "amount": 25000 }, { "day": 56, "amount": 30000 }, { "day": 63, "amount": 30000 }, { "day": 70, "amount": 30000 }, { "day": 77, "amount": 30000 }]
 }

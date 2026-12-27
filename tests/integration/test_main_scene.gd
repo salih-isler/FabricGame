@@ -2,6 +2,7 @@ extends GutTest
 ## Ana sahnenin bütünüyle açılıp birkaç oyun günü hatasız çalıştığını doğrular (duman testi).
 
 const MAIN_SCENE := preload("res://src/main/main.tscn")
+const EARLY_CALENDAR := preload("res://tests/fixtures/early_calendar.gd")
 
 var _main: Node
 
@@ -9,7 +10,9 @@ var _main: Node
 func before_each() -> void:
 	# Testler gerçek kayıt dosyasına dokunmaz.
 	Game.autosave_enabled = false
-	Game.new_game(5)
+	var data: GameData = EARLY_CALENDAR.load_data()
+	data.config.story_enabled = false
+	Game.new_game(5, data)
 	_main = MAIN_SCENE.instantiate()
 	add_child_autofree(_main)
 	await wait_physics_frames(2)
@@ -88,17 +91,17 @@ func _start_with_tutorial() -> TutorialOverlay:
 func test_tutorial_runs_and_advances() -> void:
 	var tutorial := _start_with_tutorial()
 	assert_true(tutorial.is_running(), "İlk gün öğretici açılır")
-	assert_eq(tutorial.step, 0, "Hikaye kapalı: ilk adım sipariş kabulü")
-	Game.session.economy.accept(Game.session.economy.offers[0].id)
+	assert_eq(tutorial.step, 0, "İlk adım tezgaha dokunmak")
+	(_main.get_node("Workshop") as Workshop).station_tapped.emit(&"cutting")
 	await wait_until(func() -> bool: return tutorial.step >= 1, 2.0)
-	assert_eq(tutorial.step, 1, "Sipariş kabul edilince sonraki adım")
+	assert_eq(tutorial.step, 1, "Tezgah seçilince sonraki adım")
 	Game.settings.tutorial_done = true
 
 
 ## Hikaye açıkken sabah önce kart gelir; teklifler kart cevaplanıp kapanınca açılır.
 func test_popups_open_one_after_another() -> void:
 	_main.queue_free()
-	var data := GameData.load_from(GameData.DEFAULT_ROOT)
+	var data: GameData = EARLY_CALENDAR.load_data()
 	data.config.story_enabled = true
 	Game.new_game(5, data)
 	_main = MAIN_SCENE.instantiate()
@@ -160,7 +163,9 @@ func test_side_menu_drawers() -> void:
 
 func test_intro_letter_before_game() -> void:
 	_main.queue_free()
-	Game.new_game(5)
+	var data: GameData = EARLY_CALENDAR.load_data()
+	data.config.story_enabled = false
+	Game.new_game(5, data)
 	Game.intro_pending = true
 	_main = MAIN_SCENE.instantiate()
 	add_child_autofree(_main)

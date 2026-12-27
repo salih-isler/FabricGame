@@ -1,6 +1,6 @@
 {
   "id": "day7_evening_ledger",
-  "trigger": { "day": 7, "when": "evening" },
+  "trigger": { "day": 14, "when": "evening" },
   "speaker": "Babanın defteri",
   "portrait": "#2c3e50",
   "title": "Açıklanamayan ödeme",

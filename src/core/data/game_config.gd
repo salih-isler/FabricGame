@@ -59,6 +59,8 @@ var orders_per_stage: int
 var orders_reputation_step: int
 ## Hikaye kartları açık mı. Kapalıyken hiç kart gelmez; oyun yalnız iflasla biter.
 var story_enabled := true
+## 28. günün son kartları ("final" grubu) gelsin mi. Kapalıyken oyun o gün bitmez.
+var story_finals_enabled := true
 ## Perakende mağazası: günlük müşteri (itibar 50'de), itibarın her retail_reputation_step
 ## puanında ±1 müşteri, raf kapasitesi, taşıyıcı ve ürün başına müşteri ilgisi (ağırlık).
 var retail_customers_per_day := 0
@@ -143,11 +145,12 @@ static func from_dict(data: Dictionary, reader: DataReader) -> GameConfig:
 		_read_bank(config, reader.read_dict(data, "bank"), reader)
 	if data.has("retail"):
 		_read_retail(config, reader.read_dict(data, "retail"), reader)
-	if data.has("story_enabled"):
-		if data["story_enabled"] is bool:
-			config.story_enabled = data["story_enabled"]
-		else:
-			reader.add_error("'story_enabled' true ya da false olmalı")
+	for key: String in ["story_enabled", "story_finals_enabled"]:
+		if data.has(key):
+			if data[key] is bool:
+				config.set(key, data[key])
+			else:
+				reader.add_error("'%s' true ya da false olmalı" % key)
 	config.starting_money = reader.read_int(data, "starting_money", 0, 100000000)
 	config.credit_limit = reader.read_int(data, "credit_limit", 0, 100000000)
 	for raw in reader.read_array(data, "debt_installments", true):

@@ -4,7 +4,7 @@
   "product": "chair",
   "quantity": 4,
   "unit_price": 1200,
-  "offer_day": 1,
-  "due_day": 2,
+  "offer_day": 8,
+  "due_day": 9,
   "description": "Kafenin bahçesi için dört sandalye. Babanın eski müşterisi."
 }

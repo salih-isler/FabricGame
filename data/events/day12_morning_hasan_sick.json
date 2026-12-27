@@ -1,6 +1,6 @@
 {
   "id": "day12_morning_hasan_sick",
-  "trigger": { "day": 12, "when": "morning" },
+  "trigger": { "day": 21, "when": "morning" },
   "requires": { "flag": "mesai_yapildi" },
   "speaker": "Fatma",
   "portrait": "#16a085",

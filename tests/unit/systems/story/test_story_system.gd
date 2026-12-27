@@ -10,6 +10,8 @@ func before_each() -> void:
 	_data.config.story_enabled = true
 	_data.config.defect_base_chance = 0.0
 	_session = GameSession.new(4, _data)
+	# Üretim yapılmıyor: maaş ve taksitler ödenebilsin diye kasa dolu.
+	_session.economy.money = 10000000
 
 
 func _end_day() -> void:
@@ -43,13 +45,16 @@ func test_real_events_are_valid() -> void:
 	assert_gt(_data.events.size(), 0)
 
 
-func test_intro_card_waits_on_day_one() -> void:
+func test_first_card_waits_with_first_order() -> void:
+	assert_false(_session.story.has_pending(), "İlk hafta kart yok")
+	_to_morning_of(8)
 	assert_true(_session.story.has_pending())
 	assert_eq(_session.story.current().id, &"day1_morning_intro")
 	assert_false(_session.can_start_day())
 
 
 func test_choose_resolves_and_applies_effects() -> void:
+	_to_morning_of(8)
 	var before := _session.workers.workers[&"emre"].morale
 	_session.choose(0)
 	assert_false(_session.story.has_pending())
@@ -59,28 +64,27 @@ func test_choose_resolves_and_applies_effects() -> void:
 
 
 func test_event_seen_only_once() -> void:
+	_to_morning_of(8)
 	_session.choose(0)
-	_session.story.check(1, EventDef.WHEN_MORNING, _session.story_context())
+	_session.story.check(8, EventDef.WHEN_MORNING, _session.story_context())
 	assert_false(_session.story.has_pending())
 
 
-func test_day_two_branch_depends_on_rejects() -> void:
-	# Hatalı ürün yoksa teşekkür, varsa sallanan sandalyeler kartı gelir.
-	_to_morning_of(2)
+func test_branch_depends_on_rejects() -> void:
+	# Hatalı ürün azsa teşekkür, çoksa sallanan sandalyeler kartı gelir.
+	_to_morning_of(9)
+	var context := _session.story_context()
+	_to_morning_of(10)
 	assert_eq(_session.story.current().id, &"day2_morning_happy_customer")
 
-	var other := GameSession.new(4, _data)
-	other.choose(0)
-	other.production.rejected.append(ProductionJob.new(1, _data.products[&"chair"]))
-	other.time.start_workday()
-	while other.time.phase == TimeSystem.Phase.WORKDAY:
-		other.tick_minute()
-	other.advance_day()
-	assert_eq(other.story.current().id, &"day2_morning_wobbly_chairs")
+	var other := StorySystem.new(_data)
+	context.rejected = 30
+	other.check(10, EventDef.WHEN_MORNING, context)
+	assert_eq(other.current().id, &"day2_morning_wobbly_chairs")
 
 
 func test_uncle_offer_sell_ends_game() -> void:
-	_to_morning_of(3)
+	_to_morning_of(12)
 	assert_eq(_session.story.current().id, &"day3_morning_uncle_offer")
 	watch_signals(_session)
 	_session.choose(0)
@@ -90,27 +94,26 @@ func test_uncle_offer_sell_ends_game() -> void:
 
 
 func test_refusing_uncle_sets_flag() -> void:
-	_to_morning_of(3)
+	_to_morning_of(12)
 	_session.choose(1)
 	assert_true(_session.story.has_flag(&"amca_reddedildi"))
 	assert_false(_session.is_over)
 
 
 func test_timed_effect_lasts_and_expires() -> void:
-	# "Seçim ertesi günü değiştiriyor, süresi dolunca bitiyor" şartı: 3. gün kararsızlık 2 gün.
-	_to_morning_of(3)
+	# "Seçim ertesi günü değiştiriyor, süresi dolunca bitiyor" şartı: 12. gün kararsızlık 2 gün.
+	_to_morning_of(12)
 	_session.choose(2)
 	assert_true(_session.effects.has_effect(&"belirsizlik"))
 	_end_day()
 	assert_true(_session.effects.has_effect(&"belirsizlik"), "Ertesi gün sürüyor")
 	_session.advance_day()
-	_session.choose(_first_non_ending_choice())
 	_end_day()
 	assert_false(_session.effects.has_effect(&"belirsizlik"), "İki gün sonunda biter")
 
 
 func test_rush_order_accepted_by_choice() -> void:
-	_to_morning_of(5)
+	_to_morning_of(16)
 	assert_eq(_session.story.current().id, &"day5_morning_rush_order")
 	_session.choose(0)
 	var accepted: Array[StringName] = []
@@ -121,7 +124,7 @@ func test_rush_order_accepted_by_choice() -> void:
 
 
 func test_choice_requirement_disables_option() -> void:
-	_to_morning_of(6)
+	_to_morning_of(20)
 	var event := _session.story.current()
 	assert_eq(event.id, &"day6_morning_saw_breaks")
 	_session.economy.money = 1000
@@ -131,7 +134,7 @@ func test_choice_requirement_disables_option() -> void:
 
 
 func test_saw_breakdown_stops_cutting() -> void:
-	_to_morning_of(6)
+	_to_morning_of(20)
 	_session.economy.money = 50000
 	_session.choose(0)
 	var cutting := _session.production.stations[&"cutting"]
@@ -155,15 +158,15 @@ func _offer_ids() -> Array[StringName]:
 
 
 func test_angry_cafe_skips_later_order() -> void:
-	_session.economy.open_day(6, _session.story_context())
+	_session.economy.open_day(14, _session.story_context())
 	assert_has(_offer_ids(), &"day6_kose_kafe", "Bayrak yokken teklif gelir")
 	_session.story.set_flag(&"kose_kafe_kizgin")
-	_session.economy.open_day(6, _session.story_context())
+	_session.economy.open_day(14, _session.story_context())
 	assert_does_not_have(_offer_ids(), &"day6_kose_kafe", "Kafe kızgınsa teklif gelmez")
 
 
 func test_money_effect_in_day_report() -> void:
-	_to_morning_of(5)
+	_to_morning_of(16)
 	_session.economy.money = 20000
 	var before := _session.economy.money
 	_session.choose(1)
@@ -172,11 +175,9 @@ func test_money_effect_in_day_report() -> void:
 	assert_eq(_session.last_report.other, -1200)
 
 
-func test_ledger_card_on_day_seven_evening() -> void:
+func test_ledger_card_on_installment_evening() -> void:
 	_data.config.debt_installments = {}
-	# Üretim yapılmıyor: maaşlar ödenebilsin diye kasa dolu.
-	_session.economy.money = 1000000
-	_to_morning_of(7)
+	_to_morning_of(14)
 	while _session.story.has_pending():
 		_session.choose(_first_non_ending_choice())
 	_end_day()

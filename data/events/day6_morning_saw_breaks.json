@@ -1,6 +1,6 @@
 {
   "id": "day6_morning_saw_breaks",
-  "trigger": { "day": 6, "when": "morning" },
+  "trigger": { "day": 20, "when": "morning" },
   "speaker": "Emre",
   "portrait": "#e67e22",
   "title": "Testere arızalandı",

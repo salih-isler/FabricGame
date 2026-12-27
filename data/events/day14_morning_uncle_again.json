@@ -1,6 +1,6 @@
 {
   "id": "day14_morning_uncle_again",
-  "trigger": { "day": 14, "when": "morning" },
+  "trigger": { "day": 31, "when": "morning" },
   "speaker": "Necati Amca",
   "portrait": "#6c3483",
   "title": "Amca yine geldi",

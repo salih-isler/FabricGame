@@ -3,6 +3,7 @@ extends GutTest
 
 const HUD_SCENE := preload("res://src/ui/hud/hud.tscn")
 const DAY_END_SCENE := preload("res://src/ui/screens/day_end/day_end_screen.tscn")
+const EARLY_CALENDAR := preload("res://tests/fixtures/early_calendar.gd")
 
 var _session: GameSession
 var _hud: Hud
@@ -10,7 +11,7 @@ var _day_end: DayEndScreen
 
 
 func before_each() -> void:
-	var data := GameData.load_from(GameData.DEFAULT_ROOT)
+	var data: GameData = EARLY_CALENDAR.load_data()
 	# Kart akışı da denensin diye hikaye açık.
 	data.config.story_enabled = true
 	_session = GameSession.new(1, data)

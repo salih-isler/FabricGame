@@ -89,7 +89,14 @@ func is_valid() -> bool:
 	return errors.is_empty()
 
 
-## Kimliğe göre sıralı işçi listesi; arayüzde sabit bir sıra sağlar.
+## Oyunda ilk siparişin gelebileceği gün.
+func first_order_day() -> int:
+	var first := config.orders_from_day
+	for order_id in orders:
+		first = mini(first, orders[order_id].offer_day)
+	return first
+
+
 ## Belirli bir günde teklif edilen siparişler, kimliğe göre sıralı.
 func orders_offered_on(day: int) -> Array[OrderDef]:
 	var result: Array[OrderDef] = []

@@ -1,16 +1,18 @@
 extends GutTest
-## İlk haftayı baştan sona otomatik oynatır. Hem denge hem de hata avı içindir:
-## mantıklı bir oyuncu 7. günü atlatabilmeli, hiçbir şey yapmayan oyuncu iflas etmeli ve
-## hiçbir oyun yolunda değişmezler (invariant) bozulmamalı.
+## İlk iki haftayı baştan sona otomatik oynatır. Hem denge hem de hata avı içindir:
+## mantıklı bir oyuncu ilk taksit gününü (14) atlatabilmeli, hiçbir şey yapmayan
+## oyuncu iflas etmeli ve hiçbir oyun yolunda değişmezler (invariant) bozulmamalı.
 
-const WEEK := 7
+const DAYS := 14
 const SEEDS: Array[int] = [1, 2, 3, 4, 5]
 const LOW_CASH := 6000
+## Mağaza rafında tutulmak istenen adet (ürün başına).
+const STORE_STOCK := 4
 const LOAN_AMOUNT := 10000
 
 
 ## Mantıklı oyuncu: bütün teklifleri kabul eder, işçileri güçlü yanlarına koyar,
-## gün içinde talep kadar ürünü üretime alır.
+## gün içinde siparişler ve mağaza için üretir.
 func _play_sensible(session: GameSession, days: int) -> void:
 	session.workers.assign(&"emre", &"cutting")
 	session.workers.assign(&"fatma", &"sanding")
@@ -59,9 +61,11 @@ func _resolve_story(session: GameSession) -> void:
 
 func _release_for_demand(session: GameSession) -> void:
 	for product_id in session.data.products:
-		var needed := session.economy.demand_for(product_id)
+		var needed := session.economy.demand_for(product_id) + STORE_STOCK
 		var have := (
-			session.production.finished_count(product_id) + _in_production(session, product_id)
+			session.production.finished_count(product_id)
+			+ _in_production(session, product_id)
+			+ session.retail.shelf_count(product_id)
 		)
 		# Hatalılara karşı küçük bir pay.
 		var target := needed + ceili(needed * 0.25)
@@ -104,30 +108,30 @@ func _check_invariants(session: GameSession) -> void:
 		assert_true(order.delivered <= order.definition.quantity, "Fazla teslimat")
 
 
-func test_sensible_player_survives_first_week() -> void:
+func test_sensible_player_survives_first_installment() -> void:
 	for seed_value in SEEDS:
 		var session := GameSession.new(seed_value, GameData.load_from(GameData.DEFAULT_ROOT))
-		_play_sensible(session, WEEK)
+		_play_sensible(session, DAYS)
 		assert_false(
 			session.is_over,
-			"Tohum %d: ilk hafta atlatılamadı (son: %s)" % [seed_value, session.ending_id]
+			"Tohum %d: ilk taksit atlatılamadı (son: %s)" % [seed_value, session.ending_id]
 		)
-		assert_eq(session.time.day, WEEK + 1)
+		assert_eq(session.time.day, DAYS + 1)
 
 
-func test_idle_player_goes_bankrupt_on_day_seven() -> void:
+func test_idle_player_goes_bankrupt() -> void:
 	var session := GameSession.new(1, GameData.load_from(GameData.DEFAULT_ROOT))
 	watch_signals(session)
-	_play_idle(session, WEEK)
+	_play_idle(session, DAYS)
 	assert_true(session.is_over)
 	assert_eq(session.ending_id, GameSession.ENDING_BANKRUPT)
-	assert_eq(session.last_report.day, 7)
+	assert_lte(session.last_report.day, 14)
 	assert_signal_emitted(session, "game_over")
 
 
 func test_sensible_player_completes_most_orders() -> void:
 	var session := GameSession.new(3, GameData.load_from(GameData.DEFAULT_ROOT))
-	_play_sensible(session, WEEK)
+	_play_sensible(session, DAYS)
 	var completed := session.economy.completed.size()
 	var failed := session.economy.failed.size()
 	gut.p("Tamamlanan: %d, kaçan: %d, kasa: %d" % [completed, failed, session.economy.money])
@@ -137,7 +141,7 @@ func test_sensible_player_completes_most_orders() -> void:
 func test_same_seed_same_week() -> void:
 	var first := GameSession.new(11, GameData.load_from(GameData.DEFAULT_ROOT))
 	var second := GameSession.new(11, GameData.load_from(GameData.DEFAULT_ROOT))
-	_play_sensible(first, WEEK)
-	_play_sensible(second, WEEK)
+	_play_sensible(first, DAYS)
+	_play_sensible(second, DAYS)
 	assert_eq(first.economy.money, second.economy.money)
 	assert_eq(first.production.rejected.size(), second.production.rejected.size())

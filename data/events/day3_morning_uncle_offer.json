@@ -1,6 +1,6 @@
 {
   "id": "day3_morning_uncle_offer",
-  "trigger": { "day": 3, "when": "morning" },
+  "trigger": { "day": 12, "when": "morning" },
   "speaker": "Necati Amca",
   "portrait": "#6c3483",
   "title": "Amcanın teklifi",

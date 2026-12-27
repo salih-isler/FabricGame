@@ -9,6 +9,7 @@ var _session: GameSession
 func before_each() -> void:
 	_data = GameData.load_from(GameData.DEFAULT_ROOT)
 	_data.config.story_enabled = true
+	_data.config.story_finals_enabled = true
 	_session = GameSession.new(3, _data)
 	_session.story.pending.clear()
 
@@ -73,7 +74,7 @@ func test_final_choice_ends_game() -> void:
 
 func test_uncle_second_offer_can_sell() -> void:
 	var flags: Array[StringName] = []
-	_session.story.check(14, EventDef.WHEN_MORNING, _context(1, 4, 50.0, flags))
+	_session.story.check(31, EventDef.WHEN_MORNING, _context(1, 4, 50.0, flags))
 	assert_eq(_session.story.current().id, &"day14_morning_uncle_again")
 	_session.choose(0)
 	assert_eq(_session.ending_id, &"sold")
@@ -82,7 +83,7 @@ func test_uncle_second_offer_can_sell() -> void:
 func test_reputation_effect() -> void:
 	var before := _session.economy.reputation
 	var flags: Array[StringName] = []
-	_session.story.check(10, EventDef.WHEN_MORNING, _context(1, 4, 50.0, flags))
+	_session.story.check(27, EventDef.WHEN_MORNING, _context(1, 4, 50.0, flags))
 	assert_eq(_session.story.current().id, &"day10_morning_fatma_design")
 	_session.choose(0)
 	assert_eq(_session.economy.reputation, before + 8)

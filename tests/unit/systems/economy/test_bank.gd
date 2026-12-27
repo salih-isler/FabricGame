@@ -8,6 +8,7 @@ var _session: GameSession
 func before_each() -> void:
 	_data = GameData.load_from(GameData.DEFAULT_ROOT)
 	_data.config.debt_installments = {}
+	_data.config.story_enabled = false
 	_session = GameSession.new(5, _data)
 
 

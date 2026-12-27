@@ -2,6 +2,11 @@
 
 Her karar: tarih, karar, neden, alternatif. En yeni en üstte.
 
+## 2026-12-27: İlk hafta yalnız üretim ve satış; sipariş ve kartlar sonra
+- **Karar (kullanıcı):** 1–7. günlerde sipariş, kart ve taksit yok. 8. günde ilk sipariş (tanıtım kartıyla), 14. güne kadar günde en fazla bir; 10. günden sonra 2–3 günde bir kart (koşula bağlı kartlar araya girebilir); 15. günden sonra üretilen teklifler. Taksitler birer hafta kaydı, tutarlar aynı. 28. günün son kartları `story_finals_enabled: false` ile kapalı.
+- **Sayılar (öneri):** mağaza 7 müşteriyle açılır (4 idi), en çok 12 (10 idi). "Bir teşekkür" kartı en çok 12, "Sallanan sandalyeler" en az 13 hatalı üründe gelir.
+- **Neden:** Oyuncu önce üretimi öğrensin ve büyüsün. Bu karar "hikaye kartları şimdilik kapalı" kararının yerini alır.
+
 ## 2026-12-27: Düğme renkleri anlam taşır
 - **Karar:** Yeşil (`ConfirmButton`) onay ve ilerleme, kırmızı (`DangerButton`) çıkarma ve iptal, mavi seçili olan, gri-mavi sıradan işlem, soluk gri basılamayan düğmedir. Pencereler koyu lacivert-gri. "Kapat" bir şey silmediği için nötrdür.
 - **Neden:** Kullanıcı isteği: sade ve anlaşılır menüler. Renkler `src/ui/theme/main_theme.tres` içinde; düğme yalnız `theme_type_variation` seçer.

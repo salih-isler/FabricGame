@@ -1,7 +1,7 @@
 {
   "id": "day2_morning_happy_customer",
-  "trigger": { "day": 2, "when": "morning" },
-  "requires": { "max_rejected": 0 },
+  "trigger": { "day": 10, "when": "morning" },
+  "requires": { "max_rejected": 12 },
   "speaker": "Köşe Kafe sahibi",
   "portrait": "#a04000",
   "title": "Bir teşekkür",

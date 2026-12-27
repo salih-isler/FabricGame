@@ -1,6 +1,6 @@
 {
   "id": "day19_evening_union",
-  "trigger": { "day": 19, "when": "evening" },
+  "trigger": { "day": 41, "when": "evening" },
   "requires": { "min_stage": 4 },
   "speaker": "İşçi temsilcisi",
   "portrait": "#1a5276",

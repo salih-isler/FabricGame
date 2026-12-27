@@ -1,7 +1,7 @@
 {
   "id": "day2_morning_wobbly_chairs",
-  "trigger": { "day": 2, "when": "morning" },
-  "requires": { "min_rejected": 1 },
+  "trigger": { "day": 10, "when": "morning" },
+  "requires": { "min_rejected": 13 },
   "speaker": "Köşe Kafe sahibi",
   "portrait": "#a04000",
   "title": "Sallanan sandalyeler",

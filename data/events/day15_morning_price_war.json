@@ -1,6 +1,6 @@
 {
   "id": "day15_morning_price_war",
-  "trigger": { "day": 15, "when": "morning" },
+  "trigger": { "day": 33, "when": "morning" },
   "requires": { "min_stage": 2 },
   "speaker": "Toptancı Rıza",
   "portrait": "#7e5109",

@@ -189,7 +189,7 @@ Yapım aşamaları:
 
 ## İlk 7 gün (taslak)
 
-Oyuncu ilk hafta 4 işçiyi tanır ve 7. gün ilk borç taksitini öder.
+Oyuncu ilk hafta 4 işçiyi tanır; yalnız üretir, mağazada satar ve büyür. Siparişler 8. günde, kartlar 10. günde başlar; ilk borç taksiti 14. gündedir.
 
 | İşçi | İlk görünen | Saklı gerçek |
 | --- | --- | --- |
@@ -200,13 +200,14 @@ Oyuncu ilk hafta 4 işçiyi tanır ve 7. gün ilk borç taksitini öder.
 
 | Gün | Olay | Oyuncu ne öğrenir |
 | --- | --- | --- |
-| 1 | Atölye devralınır, ilk sandalye siparişi | İşçi yerleştirme |
-| 2 | Sallanan sandalyeler geri döner | Hata kaynağını bulma |
-| 3 | Amca “sat kurtul” teklifini getirir | İlk hikaye seçimi |
-| 4 | Not defteri ve kart basma sistemi açılır | Bilgi doğruluğunu artırma |
-| 5 | Acil 20 masa siparişi | Mesai seçimi ve ertesi gün etkisi |
-| 6 | Testere arızalanır: tamir mi, yenisi mi? | Para yönetimi |
-| 7 | Taksit günü, defterde açıklanamayan bir ödeme çıkar | Haftanın sonucu ve merak |
+| 1–7 | Üretim, mağaza satışı, makine ve büyüme | İşçi yerleştirme, para yönetimi |
+| 8 | İlk sipariş (14. güne kadar günde en fazla bir) | Teslim tarihi ve itibar |
+| 10 | Kafeden teşekkür ya da sallanan sandalyeler | Hata kaynağını bulma |
+| 12 | Amca “sat kurtul” teklifini getirir | İlk hikaye seçimi |
+| 14 | İlk taksit; defterde açıklanamayan bir ödeme çıkar | Merak |
+| 16 | Acil 12 masa siparişi | Mesai seçimi ve ertesi gün etkisi |
+| 20 | Testere arızalanır: tamir mi, yenisi mi? | Para yönetimi |
+| 23 | Not defteri ve kart basma sistemi hatırlatılır | Bilgi doğruluğunu artırma |
 
 # Claude Code yol haritası
 

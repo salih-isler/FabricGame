@@ -1,6 +1,6 @@
 {
   "id": "day20_morning_press",
-  "trigger": { "day": 20, "when": "morning" },
+  "trigger": { "day": 43, "when": "morning" },
   "requires": { "min_stage": 5 },
   "speaker": "Gazeteci",
   "portrait": "#7b241c",

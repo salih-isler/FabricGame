@@ -1,10 +1,10 @@
 {
   "id": "day4_morning_new_tools",
-  "trigger": { "day": 4, "when": "morning" },
+  "trigger": { "day": 23, "when": "morning" },
   "speaker": "Fatma",
   "portrait": "#16a085",
   "title": "Yeni aletler",
-  "text": "Fatma çay molasında yanına geldi: \"Şehirdeki atölyelerde herkes kart basıyor, ustabaşları defter tutuyor. Kim ne kadar çalışıyor, kim nerede zorlanıyor, görüyorlar.\" Mağazada artık not defteri ve kart basma sistemi var.",
+  "text": "Fatma çay molasında yanına geldi: \"Şehirdeki atölyelerde herkes kart basıyor, ustabaşları defter tutuyor. Kim ne kadar çalışıyor, kim nerede zorlanıyor, görüyorlar.\" Mağazada not defteri ve kart basma sistemi var.",
   "choices": [
     {
       "text": "Mantıklı, bakacağım",

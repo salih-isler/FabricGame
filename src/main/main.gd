@@ -135,7 +135,6 @@ func _play_intro(session: GameSession) -> void:
 
 func _start_tutorial(session: GameSession) -> void:
 	var targets: Dictionary[String, Control] = {
-		"orders": _side_menu.tab_button("orders"),
 		"slots": _station_panel.get_node("%Slots"),
 		"start": _hud.get_node("%StartDayButton"),
 		"production": _side_menu.tab_button("production"),

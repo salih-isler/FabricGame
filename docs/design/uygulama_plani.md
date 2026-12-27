@@ -94,7 +94,7 @@ Her görevde: mantık + birim testi → görüntü → yerel kontrol (GUT, gdfor
 ## 6. Durum (2026-12-25)
 
 Oyun ilk tasarımdan şu yöne döndü (kullanıcı kararları, ayrıntı: `docs/decisions/kararlar.md`):
-hikaye kartları şimdilik kapalı, oynanış öne çıktı; ürünler fabrikanın yanındaki kendi
+ilk hafta yalnız üretim, satış ve büyüme; sipariş ve hikaye kartları 8. günden sonra gelir; ürünler fabrikanın yanındaki kendi
 mağazamızda satılıyor; siparişler sürüyor (kargo kamyonu); kasa eksiye inmiyor, banka kredisi var;
 oyun uzun sürüyor ve yalnız iflasla bitiyor. 309 otomatik test.
 
@@ -109,11 +109,11 @@ oyun uzun sürüyor ve yalnız iflasla bitiyor. 309 otomatik test.
 | Makine deposu ve sürükle-bırak yerleştirme | Tamam |
 | Yeşil özellik çubukları | Tamam |
 | Günlük hedefler | Kullanıcı ileride tanımlayacak |
-| Hikaye kartları | Kapalı (`story_enabled: false`); oynanış oturunca geri açılacak |
+| Hikaye kartları | Açık: 8. günden sonra seyrek gelir; 28. günün sonları kapalı (`story_finals_enabled: false`) |
 | Telefon denemesi, oyuncu denemesi, Google Play | Kullanıcıda (yayın listesi) |
 
 **Kalite güvencesi**
-- 8 haftalık büyüme simülasyonu: 6/6 tohumda iflas yok (dar kasayla).
+- 8 haftalık büyüme simülasyonu: ilk taksitten sonra yatırım yapan bot 6/6 tohumda ayakta (dar kasayla).
 - Gün gün döküm: `godot --headless --path . -s tools/sim/day_by_day.gd -- <tohum> <gün>`.
 - Kaos testleri: rastgele oyuncu (12 gün, 8 tohum) ve parası bol rastgele oyuncu (28 gün, 5 tohum) değişmezleri bozmaz.
 - Mağaza, banka, makine deposu, kamyon ve müşteri ziyareti için birim ve entegrasyon testleri.
@@ -121,5 +121,6 @@ oyun uzun sürüyor ve yalnız iflasla bitiyor. 309 otomatik test.
 **Bilinen eksikler / teknik borç**
 - Bazı oyuncu metinleri GDScript içinde; çeviri altyapısıyla birlikte veri dosyasına taşınacak.
 - Çizimler ve sesler geçici (kodla çizim, sentez ses).
-- Hikaye kapalıyken bazı olay tabanlı ürünler/özellikler (Fatma'nın tasarımı, Emre'nin kursu) devreye girmez.
+- Büyüme yeterince kazandırmıyor: hiç yatırım yapmayan bot 12/12, ilk haftadan yatırım yapan bot 7/12 tohumda 8 haftayı atlatır.
+- Sipariş ve kart kimlikleri eski günleri taşır (`day1_...`); kayıtlarda geçtikleri için değişmedi, gerçek gün dosyanın içindedir.
 - Bütün denge sayıları öneridir; oyuncu denemesiyle ayarlanacak.

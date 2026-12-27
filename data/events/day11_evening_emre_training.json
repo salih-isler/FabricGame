@@ -1,6 +1,6 @@
 {
   "id": "day11_evening_emre_training",
-  "trigger": { "day": 11, "when": "evening" },
+  "trigger": { "day": 29, "when": "evening" },
   "requires": { "min_originals": 1 },
   "speaker": "Emre",
   "portrait": "#e67e22",

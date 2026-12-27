@@ -1,12 +1,13 @@
 extends GutTest
 ## Sipariş üretimi, itibar ve ihracat (görev 4.4, 4.5).
+const EARLY_CALENDAR := preload("res://tests/fixtures/early_calendar.gd")
 
 var _data: GameData
 var _session: GameSession
 
 
 func before_each() -> void:
-	_data = GameData.load_from(GameData.DEFAULT_ROOT)
+	_data = EARLY_CALENDAR.load_data()
 	_data.config.defect_base_chance = 0.0
 	_session = GameSession.new(17, _data)
 	_session.choose(0)
@@ -69,13 +70,14 @@ func test_more_offers_with_stage_reputation_and_sales() -> void:
 	assert_eq(OrderGenerator.offer_count(_data, 1, 0, 0), OrderGenerator.MIN_OFFERS)
 
 
-func test_session_generates_offers_from_day_eight() -> void:
-	_session.time.day = 7
+func test_session_generates_offers_from_start_day() -> void:
+	var start := _data.config.orders_from_day
+	_session.time.day = start - 1
 	_next_morning()
 	if _session.is_over:
 		pass_test("Taksit ödenemedi; bu test üretimi denetler")
 		return
-	assert_eq(_session.time.day, 8)
+	assert_eq(_session.time.day, start)
 	assert_true(_session.economy.offers.any(func(o: OrderDef) -> bool: return o.generated))
 
 

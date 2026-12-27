@@ -2,12 +2,13 @@ extends GutTest
 ## Kayıt ve yükleme (görev 2.7): yüklenen oyun aynı durumda olmalı ve aynı şekilde sürmeli.
 
 const TEST_PATH := "user://test_savegame.json"
+const EARLY_CALENDAR := preload("res://tests/fixtures/early_calendar.gd")
 
 var _data: GameData
 
 
 func before_each() -> void:
-	_data = GameData.load_from(GameData.DEFAULT_ROOT)
+	_data = EARLY_CALENDAR.load_data()
 	# Bekleyen kartın kayda girdiği de denensin diye hikaye açık.
 	_data.config.story_enabled = true
 	SaveSystem.delete_save(TEST_PATH)

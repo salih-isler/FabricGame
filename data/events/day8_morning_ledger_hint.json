@@ -1,6 +1,6 @@
 {
   "id": "day8_morning_ledger_hint",
-  "trigger": { "day": 8, "when": "morning" },
+  "trigger": { "day": 18, "when": "morning" },
   "requires": { "flag": "defter_bulundu" },
   "speaker": "Hasan Usta",
   "portrait": "#5d6d7e",

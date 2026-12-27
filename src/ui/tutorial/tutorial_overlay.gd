@@ -47,7 +47,6 @@ func start(
 	_targets = targets
 	_steps = [
 		["Önce kartı oku ve bir seçim yap.", "", _card_done],
-		["Teklifler penceresinden bir siparişi kabul et.", "orders", _offers_answered],
 		["Atölyede bir tezgaha dokun: penceresi sağda açılır.", "", _station_selected],
 		[
 			"Tezgah penceresinde + kutusuna dokun ve listeden bir çalışan seç: tezgaha yürür.",
@@ -68,8 +67,8 @@ func start(
 		["Zamanı hızlandırmak için 2× ya da 4×'e dokun.", "speed", _sped_up],
 		[
 			(
-				"Bir çalışana dokununca sağda değerlerinin tahmini görünür; izledikçe daralır. "
-				+ "Gün sonunda biten ürünler siparişlere teslim edilir. Bol şans!"
+				"Biten ürünler mağazada satılır, parası hemen kasaya girer. Biriktir: "
+				+ "üst çubuktaki Mağaza'dan makine al, fabrikayı büyüt. Bol şans!"
 			),
 			"",
 			Callable()
@@ -147,11 +146,6 @@ func _finish() -> void:
 
 func _card_done() -> bool:
 	return not _session.story.has_pending()
-
-
-## Bütün teklifler reddedildiyse de geçilir; yoksa öğretici burada takılırdı.
-func _offers_answered() -> bool:
-	return not _session.economy.accepted.is_empty() or _session.economy.offers.is_empty()
 
 
 func _station_selected() -> bool:

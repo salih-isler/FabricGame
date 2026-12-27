@@ -7,6 +7,8 @@ extends RefCounted
 signal event_queued(event: EventDef)
 signal event_resolved(event: EventDef, choice: EventDef.Choice)
 
+const FINAL_GROUP := "final"
+
 var flags: Array[StringName] = []
 var seen: Array[StringName] = []
 var pending: Array[EventDef] = []
@@ -26,6 +28,8 @@ func check(day: int, when: StringName, context: StoryContext) -> void:
 		if event.id in seen or event in pending:
 			continue
 		if not _data.config.story_enabled:
+			continue
+		if event.group == FINAL_GROUP and not _data.config.story_finals_enabled:
 			continue
 		if not event.requirements.is_met(context):
 			continue

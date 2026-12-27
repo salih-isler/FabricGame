@@ -1,6 +1,6 @@
 {
   "id": "day17_morning_theft",
-  "trigger": { "day": 17, "when": "morning" },
+  "trigger": { "day": 35, "when": "morning" },
   "requires": { "min_stage": 2 },
   "speaker": "Murat",
   "portrait": "#2e4053",

@@ -1,10 +1,10 @@
 {
   "id": "day5_morning_rush_order",
-  "trigger": { "day": 5, "when": "morning" },
+  "trigger": { "day": 16, "when": "morning" },
   "speaker": "Toptancı Rıza",
   "portrait": "#7e5109",
   "title": "Acil iş",
-  "text": "Toptancı Rıza kapıda: \"On iki masa, yedinci günün sonuna kadar. İyi para veriyorum ama yetiştiremeyeceksen şimdi söyle.\" Bu iş, normal mesaiyle zor yetişir.",
+  "text": "Toptancı Rıza kapıda: \"On iki masa, öbür günün akşamına kadar. İyi para veriyorum ama yetiştiremeyeceksen şimdi söyle.\" Bu iş, normal mesaiyle zor yetişir.",
   "choices": [
     {
       "text": "Kabul et, iki gün fazla mesai",

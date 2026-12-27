@@ -1,14 +1,14 @@
 {
   "id": "day1_morning_intro",
-  "trigger": { "day": 1, "when": "morning" },
+  "trigger": { "day": 8, "when": "morning" },
   "speaker": "Hasan Usta",
   "portrait": "#5d6d7e",
-  "title": "Babanın atölyesi",
-  "text": "Hoş geldin evlat. Baban bu atölyeyi otuz yıl ayakta tuttu. Şimdi borç var, sipariş az, amcan da \"sat kurtul\" diyor. Yedi gün sonra bankaya ilk taksit ödenecek. Ne yapacaksın?",
+  "title": "İlk sipariş",
+  "text": "Bir haftada tezgahları döndürdün evlat, mağaza da satıyor. Mahalle duymuş: Köşe Kafe sipariş vermek istiyor. Bankanın ilk taksiti de haftaya. Hazır mıyız?",
   "choices": [
     {
-      "text": "Atölyeyi ayakta tutacağım",
-      "result": "Önce sabah siparişlerini seç. Sonra bir işçiye, ardından bir tezgaha dokunarak onu oraya yerleştir. \"Günü başlat\"a bas ve aşağıdan üretime al. Kimin neye yatkın olduğunu izleyerek öğreneceksin.",
+      "text": "Hazırız, siparişleri alalım",
+      "result": "Sabahları gelen teklifleri kabul et ya da reddet. Kabul ettiklerini son gününe kadar üret: gün sonunda kamyon götürür, parası kasaya girer. Yetişmezse itibarın düşer. Siparişten artan ürünler yine mağazada satılır.",
       "effects": [{ "type": "morale", "amount": 3 }]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "id": "day10_morning_fatma_design",
-  "trigger": { "day": 10, "when": "morning" },
+  "trigger": { "day": 27, "when": "morning" },
   "requires": { "min_originals": 1 },
   "speaker": "Fatma",
   "portrait": "#16a085",

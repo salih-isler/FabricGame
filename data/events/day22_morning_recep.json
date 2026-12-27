@@ -1,6 +1,6 @@
 {
   "id": "day22_morning_recep",
-  "trigger": { "day": 22, "when": "morning" },
+  "trigger": { "day": 37, "when": "morning" },
   "requires": { "flag": "defter_bulundu" },
   "speaker": "Recep Usta",
   "portrait": "#626567",

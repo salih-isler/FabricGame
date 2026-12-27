@@ -1,13 +1,14 @@
 extends GutTest
 ## Büyüme (Aşama 3): makine alma ve yerleştirme, ikinci hat, yeni ürünler, depo, teslimat,
 ## atölyeyi genişletme.
+const EARLY_CALENDAR := preload("res://tests/fixtures/early_calendar.gd")
 
 var _data: GameData
 var _session: GameSession
 
 
 func before_each() -> void:
-	_data = GameData.load_from(GameData.DEFAULT_ROOT)
+	_data = EARLY_CALENDAR.load_data()
 	_data.config.defect_base_chance = 0.0
 	_data.config.fatigue_per_minute = 0.0
 	_session = GameSession.new(9, _data)

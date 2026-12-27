@@ -1,6 +1,6 @@
 {
   "id": "day9_morning_murat_rival",
-  "trigger": { "day": 9, "when": "morning" },
+  "trigger": { "day": 25, "when": "morning" },
   "requires": { "min_originals": 1 },
   "speaker": "Emre",
   "portrait": "#e67e22",

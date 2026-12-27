@@ -1,6 +1,6 @@
 {
   "id": "day24_morning_truth",
-  "trigger": { "day": 24, "when": "morning" },
+  "trigger": { "day": 39, "when": "morning" },
   "requires": { "flag": "recep_bulundu" },
   "speaker": "Hasan Usta",
   "portrait": "#5d6d7e",

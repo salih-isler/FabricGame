@@ -1,13 +1,14 @@
 extends GutTest
 ## Perakende mağazası: taşıyıcı fazla stoku rafa götürür, müşteri raftan alır ya da eli boş gider,
 ## satış parası kasaya girer, siparişlerin ihtiyacına dokunulmaz.
+const EARLY_CALENDAR := preload("res://tests/fixtures/early_calendar.gd")
 
 var _data: GameData
 var _session: GameSession
 
 
 func before_each() -> void:
-	_data = GameData.load_from(GameData.DEFAULT_ROOT)
+	_data = EARLY_CALENDAR.load_data()
 	_session = GameSession.new(3, _data)
 	_session.story.pending.clear()
 

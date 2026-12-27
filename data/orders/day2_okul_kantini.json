@@ -4,7 +4,7 @@
   "product": "chair",
   "quantity": 8,
   "unit_price": 1100,
-  "offer_day": 2,
-  "due_day": 4,
+  "offer_day": 10,
+  "due_day": 12,
   "description": "Kantine sekiz sandalye. Ucuz olsun, dayanıklı olsun."
 }

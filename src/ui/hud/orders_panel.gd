@@ -64,6 +64,12 @@ func _refresh() -> void:
 			label.add_theme_color_override("font_color", LATE_COLOR)
 		_lines.add_child(label)
 	_empty_label.visible = economy.accepted.is_empty()
+	var first_day := _session.data.first_order_day()
+	_empty_label.text = (
+		"Siparişler %d. günde başlar." % first_day
+		if _session.time.day < first_day
+		else "Kabul edilmiş sipariş yok."
+	)
 	_offers_button.text = "Teklifler (%d) · İtibar %d" % [economy.offers.size(), economy.reputation]
 	_offers_button.disabled = economy.offers.is_empty()
 	var effect_lines: PackedStringArray = []
